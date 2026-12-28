@@ -175,3 +175,5 @@ app.post(
 - [Webhooks](./webhooks.md) — headers, retry schedule, and 30-day event history.
 - [MCP](./mcp.md) and [A2A](./a2a.md) — integrate Jarvix with an existing AI agent.
 - [Capabilities](./capabilities-overview.md) — enable core capabilities or register your own.
+- [Ask Jarvix from your coding agent](./coding-agent-skill.md#ask-jarvix-from-your-coding-agent) — a block for your
+  `AGENTS.md` or `CLAUDE.md`, so your coding agent opens requests and bug reports.

@@ -3,7 +3,7 @@ id: coding-agent-skill
 title: Use your coding agent
 description: Set up Jarvix in your app or scaffold a capability in one prompt with Claude Code, Grok Build (Cursor), Codex, or Lovable.
 kind: guide
-lastReviewedAt: 2026-12-25
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/en/docs/coding-agent-skill/
 ---
 
@@ -70,6 +70,43 @@ these targets. None of the tools submit automatically—the user reviews the pro
 | Grok Build (Cursor) | `https://cursor.com/link/prompt?text={encodedPrompt}` |
 | Codex | `codex://new?prompt={encodedPrompt}` |
 | Lovable | `https://lovable.dev/#prompt={encodedPrompt}` |
+
+## Ask Jarvix from your coding agent
+
+Paste this block into your project's `AGENTS.md` or `CLAUDE.md`. From then on, when your app needs something Jarvix
+doesn't do, or hits an error in it, your coding agent opens an issue in
+[`agentjarvix/community`](https://github.com/agentjarvix/community). The block stays in English, the language of the
+issues.
+
+```markdown
+## Requests to Jarvix
+
+When this project needs something Jarvix doesn't do, or finds an error in it,
+open an issue at https://github.com/agentjarvix/community.
+
+- First, check whether it already exists:
+  `gh issue list -R agentjarvix/community --state all --search "<subject>"`. If it does, comment there.
+- One issue per need, in English, with `gh issue create -R agentjarvix/community`.
+  Start the title with `[Request]` for a need or `[Bug]` for an error.
+- Without `gh`, give the person the form to fill in:
+  https://github.com/agentjarvix/community/issues/new?template=app-request.yml for a request,
+  https://github.com/agentjarvix/community/issues/new?template=bug-report.yml for a bug.
+- In a request, say what the app needs, what happens without it, whether it blocks real customers,
+  and how to know that it is solved.
+- In a bug, say what happened, what you expected and how to reproduce it.
+- Describe the need, not the solution.
+- The repository is PUBLIC: no customer names or data, phone numbers, conversations, passwords,
+  keys or internal addresses. Leave out this project's name if it isn't public.
+- Before you publish, show the person the text and wait for their OK.
+- Security problems don't go in an issue: follow
+  https://github.com/agentjarvix/community/blob/main/SECURITY.md.
+- The answer comes in the issue itself.
+```
+
+It uses the GitHub CLI (`gh`), signed in. Without it, open the
+[request form](https://github.com/agentjarvix/community/issues/new?template=app-request.yml) or the
+[bug report](https://github.com/agentjarvix/community/issues/new?template=bug-report.yml) yourself. The answer comes in
+the issue, and not every request becomes part of Jarvix.
 
 ## What your coding agent reads
 

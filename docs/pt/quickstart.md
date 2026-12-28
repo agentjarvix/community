@@ -176,3 +176,5 @@ app.post(
 - [Webhooks](./webhooks.md) — cabeçalhos, novas tentativas e histórico de 30 dias.
 - [MCP](./mcp.md) e [A2A](./a2a.md) — integre o Jarvix a um agente de IA que você já tem.
 - [Capabilities](./capabilities-overview.md) — ligue capabilities do núcleo ou registre a sua.
+- [Peça ao Jarvix pelo seu agente de código](./coding-agent-skill.md#peça-ao-jarvix-pelo-seu-agente-de-código) — um
+  bloco para o seu `AGENTS.md` ou `CLAUDE.md`, para o seu agente de código abrir pedidos e relatos de bug.
