@@ -51,7 +51,7 @@ of instructions. When a required rule is missing, Jarvix asks your app via `QUES
 | **Jarvix (Jarvix Runtime)** | The agent runtime (`jarvix-runtime`, `@agentjarvix/runtime`). | Closed source. Hosted service (AI included, pay as you go). |
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Shared contracts, Zod schemas, webhook verification, and access helpers (`@agentjarvix/sdk`). | Open source (Apache-2.0; `npm install @agentjarvix/sdk`), pull requests welcome. |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | What the agent knows how to do: work with people, understand the owner and their business, and act in the real world (Agent Plugins format). | Open source (Apache-2.0), pull requests welcome. |
-| **Jarvix Services** | Multi-tenant MCP services for cities, providers, reminders, and finances. | Private repository. |
+| **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Multi-tenant MCP services for cities, providers, reminders, and finances. | Open source (Apache-2.0), pull requests welcome. |
 | **Jarvix Assistant** | Personal assistant on WhatsApp built on top of Jarvix Runtime. | Product. |
 
 ## Open standards

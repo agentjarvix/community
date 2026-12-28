@@ -42,8 +42,8 @@ resolverlo, devolviendo el resultado estructurado y la evidencia a tu webhook.
 - **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** — paquetes configurables en código
   abierto (Apache-2.0) de lo que el agente sabe hacer: trabajar con personas, entender al dueño y su negocio y actuar
   en el mundo real (en formato Agent Plugins).
-- **Jarvix Services** — servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas (repositorio
-  privado).
+- **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** — servicios MCP multi-tenant en código abierto
+  (Apache-2.0) para ciudades, proveedores, recordatorios y finanzas.
 - **Jarvix Assistant** — el asistente personal en WhatsApp, construido con Jarvix.
 
 ¿Preguntas? Escribe a [contact@agentjarvix.com](mailto:contact@agentjarvix.com).

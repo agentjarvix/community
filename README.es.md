@@ -215,7 +215,7 @@ Sin servidores y sin claves de proveedores de IA: la IA viene incluida. Pagas po
 |---|---|---|
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Contratos y tipos para integrar y para escribir capacidades. `npm i @agentjarvix/sdk` | Código abierto (Apache-2.0) |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | Lo que el agente sabe hacer, en el formato abierto Agent Plugins. | Código abierto (Apache-2.0) |
-| **[Jarvix Services](https://agentjarvix.com/es/servicios/)** | Servicios MCP listos: ciudades, prestadores, recordatorios, finanzas. Funcionan con cualquier agente. | Privado |
+| **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Servicios MCP listos: ciudades, prestadores, recordatorios, finanzas. Funcionan con cualquier agente. | Código abierto (Apache-2.0) |
 | **[Jarvix Docs](docs/)** | La fuente de la documentación pública. | Público |
 
 El Jarvix Runtime es de código cerrado y corre alojado.

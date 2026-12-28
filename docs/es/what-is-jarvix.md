@@ -53,7 +53,7 @@ de inventarla.
 | **Jarvix (Jarvix Runtime)** | El agent runtime (`jarvix-runtime`, `@agentjarvix/runtime`). | Código cerrado. Servicio alojado (IA incluida, pago por uso). |
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Contratos compartidos, esquemas Zod, verificación de webhook y utilidades de acceso (`@agentjarvix/sdk`). | Código abierto (Apache-2.0; `npm install @agentjarvix/sdk`), abierto a pull requests. |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | Lo que el agente sabe hacer: trabajar con personas, entender al dueño y su negocio y actuar en el mundo real (formato Agent Plugins). | Código abierto (Apache-2.0), abierto a pull requests. |
-| **Jarvix Services** | Servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas. | Repositorio privado. |
+| **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas. | Código abierto (Apache-2.0), abierto a pull requests. |
 | **Jarvix Assistant** | Asistente personal en WhatsApp construido sobre Jarvix Runtime. | Producto. |
 
 ## Estándares abiertos
