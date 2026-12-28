@@ -1,0 +1,95 @@
+name: Request from an app
+description: Your app needs Jarvix to do something it doesn't do yet. Describe the need, not the mechanism.
+title: "[Request] "
+labels:
+  - "type: request"
+  - "status: needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when an app built on Jarvix, yours or one you work on, needs something concrete. Tell us what the app needs and what happens without it. You don't need to propose how Jarvix should build it.
+
+        Still exploring an open idea? Start in [Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) instead.
+
+        **This issue is public.** Leave out customer data, people's names, phone numbers, message contents, credentials, tokens and internal addresses. Describe the case in general terms.
+  - type: textarea
+    id: need
+    attributes:
+      label: What does your app need?
+      description: The outcome the app needs from Jarvix, in one or two sentences.
+      placeholder: "For example: our app needs to confirm appointments with people who answer only by voice note."
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: What happens while it doesn't exist?
+      description: What breaks, what someone does by hand, or what the app can't offer today.
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Does it block real customers?
+      options:
+        - Yes, it blocks customers today
+        - It slows customers down, but they can work around it
+        - Not yet, it blocks something the app is about to offer
+        - No, it would be an improvement
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Workaround
+      description: Optional. How the app handles it today, if at all.
+    validations:
+      required: false
+  - type: textarea
+    id: done
+    attributes:
+      label: How will you know it's solved?
+      description: Optional. What the app should be able to do, or what the result should contain, when this is done.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Your best guess. We'll adjust it during triage.
+      options:
+        - Runtime (requests, work, conversations, approvals, memory)
+        - Channels (WhatsApp, Telegram, Teams, Slack, Discord)
+        - Capabilities
+        - Services
+        - SDK
+        - Console
+        - Docs
+        - Jarvix Assistant
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How does the app connect to Jarvix?
+      multiple: true
+      options:
+        - REST API and webhooks
+        - MCP
+        - A2A
+        - SDK
+        - Console
+        - Not connected yet
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and discussions for this need.
+          required: true
+        - label: I removed customer data, names, phone numbers, credentials and internal addresses.
+          required: true

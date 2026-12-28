@@ -1,0 +1,40 @@
+title: "[Show and tell] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share what you built with Jarvix, or a lesson you learned. Only include what you're allowed to publish, and never real conversations, customer data or phone numbers.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What did you build or learn?
+    validations:
+      required: true
+  - type: textarea
+    id: jarvix
+    attributes:
+      label: How does Jarvix help?
+      description: The objective, the channels, the capabilities or services you used.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Links, screenshots or code
+      description: Optional. Screenshots with invented or blurred names and numbers.
+    validations:
+      required: false
+  - type: textarea
+    id: lesson
+    attributes:
+      label: What should another builder take away?
+      description: Optional.
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Publication
+      options:
+        - label: I'm allowed to publish everything here, and it contains no real conversations, customer data or phone numbers.
+          required: true

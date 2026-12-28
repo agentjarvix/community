@@ -1,0 +1,61 @@
+title: "[Question] "
+labels:
+  - "type: question"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask a focused question with enough context for the community to help. Check the [docs](https://agentjarvix.com/en/docs/) first.
+
+        **This is public.** Leave out customer data, people's names, phone numbers, tokens, webhook secrets and internal addresses.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What do you want to understand or build?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What you were doing and what you already tried. Sanitized code and payloads help.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Runtime (requests, work, conversations, approvals, memory)
+        - Channels
+        - Capabilities
+        - Services
+        - SDK
+        - Console
+        - Docs
+        - Jarvix Assistant
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How do you connect?
+      multiple: true
+      options:
+        - REST API and webhooks
+        - MCP
+        - A2A
+        - SDK
+        - Console
+        - Not connected yet
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public content
+      options:
+        - label: I removed private or sensitive information.
+          required: true

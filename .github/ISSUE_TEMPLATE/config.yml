@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Share an idea
+    url: https://github.com/agentjarvix/community/discussions/categories/ideas
+    about: An open idea starts in Discussions, where people can add context and vote.
+  - name: Ask a question
+    url: https://github.com/agentjarvix/community/discussions/categories/q-a
+    about: Ask how something works or how to build something with Jarvix.
+  - name: Read the docs
+    url: https://agentjarvix.com/en/docs/
+    about: Guides and references in English, Portuguese and Spanish.
+  - name: Report a security vulnerability
+    url: https://github.com/agentjarvix/community/security/advisories/new
+    about: Report it privately. Never disclose a vulnerability in a public issue.

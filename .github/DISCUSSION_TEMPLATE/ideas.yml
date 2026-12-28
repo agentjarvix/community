@@ -1,0 +1,64 @@
+title: "[Idea] "
+labels:
+  - "type: idea"
+  - "status: needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape Jarvix. Search existing ideas first, and add your context to a matching one when you find it.
+
+        An idea can be open: a problem, a hunch, a kind of work people still do by hand. When it turns into a concrete need for your app, use the [request form](https://github.com/agentjarvix/community/issues/new?template=app-request.yml).
+
+        **This is public.** Leave out customer data, people's names, phone numbers, credentials and internal addresses.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What work with people is hard today, and who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Focus on the outcome, not on how to build it.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Runtime (requests, work, conversations, approvals, memory)
+        - Channels
+        - Capabilities
+        - Services
+        - SDK
+        - Console
+        - Docs
+        - Jarvix Assistant
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: direction
+    attributes:
+      label: Suggested direction
+      description: Optional. A possible solution, conversation or example.
+    validations:
+      required: false
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you handle it today?
+      description: Optional.
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public content
+      options:
+        - label: I searched for similar ideas and removed private or sensitive information.
+          required: true

@@ -1,0 +1,65 @@
+name: Documentation
+description: Something in the docs is wrong, missing or unclear.
+title: "[Docs] "
+labels:
+  - "type: documentation"
+  - "area: docs"
+  - "status: needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping the docs. A fix to the text can also go straight to [agentjarvix/jarvix-docs](https://github.com/agentjarvix/jarvix-docs) as a pull request.
+
+        This issue is public: leave out customer data, credentials and internal addresses.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page.
+      placeholder: "https://agentjarvix.com/en/docs/quickstart/"
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Português
+        - Español
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What's the problem?
+      options:
+        - Something is wrong
+        - Something is missing
+        - It's hard to understand
+        - An example or a link doesn't work
+        - The translation doesn't match
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe it
+      description: What the page says, and what you expected to find.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested text
+      description: Optional.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I removed customer data, credentials and internal addresses.
+          required: true

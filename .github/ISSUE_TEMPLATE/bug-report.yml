@@ -1,0 +1,121 @@
+name: Bug report
+description: Report a problem in Jarvix that you can reproduce.
+title: "[Bug] "
+labels:
+  - "type: bug"
+  - "status: needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it. Search existing issues first.
+
+        **This report is public.** Leave out customer data, people's names, phone numbers, message contents, credentials, tokens, webhook secrets and internal addresses. For a security problem, use the [private vulnerability report](https://github.com/agentjarvix/community/security/advisories/new) instead.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you saw, and its impact.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Send a request with...
+        2. The person replies...
+        3. The webhook receives...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Runtime (requests, work, conversations, approvals, memory)
+        - Channels
+        - Capabilities
+        - Services
+        - SDK
+        - Console
+        - Docs
+        - Jarvix Assistant
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel
+      multiple: true
+      options:
+        - WhatsApp
+        - Telegram
+        - Microsoft Teams
+        - Slack
+        - Discord
+        - Not channel-related
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How do you connect?
+      multiple: true
+      options:
+        - REST API and webhooks
+        - MCP
+        - A2A
+        - SDK
+        - Console
+        - Jarvix Assistant on WhatsApp
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: API version or SDK version, whichever applies.
+      placeholder: "For example: API v1"
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did it happen?
+      description: Date and time with time zone. It helps us find the event without any private data.
+      placeholder: "For example: 2026-12-28 14:05 UTC-3"
+    validations:
+      required: false
+  - type: input
+    id: request-id
+    attributes:
+      label: Request or work ID
+      description: Optional. The ID Jarvix returned, never a token or a secret.
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional. Sanitized logs or screenshots, with names, numbers and messages removed.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched for an existing issue about this problem.
+          required: true
+        - label: I removed customer data, names, phone numbers, credentials and internal addresses.
+          required: true
+        - label: This is not a security vulnerability.
+          required: true
