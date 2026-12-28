@@ -239,6 +239,7 @@ The Jarvix Runtime itself is closed source and runs hosted.
 | If you want to… | Go here |
 |---|---|
 | Ask your app's need: something Jarvix should do for your product | [Request from an app](https://github.com/agentjarvix/community/issues/new?template=app-request.yml) |
+| Let your coding agent open requests and bug reports | [Ask Jarvix from your coding agent](https://agentjarvix.com/en/docs/coding-agent-skill/#ask-jarvix-from-your-coding-agent) |
 | Suggest an idea and discuss it | [Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) |
 | Ask how something works | [Q&A](https://github.com/agentjarvix/community/discussions/categories/q-a) |
 | Share what you built with Jarvix | [Show and tell](https://github.com/agentjarvix/community/discussions/categories/show-and-tell) |

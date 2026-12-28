@@ -12,6 +12,10 @@ a Markdown version for AI agents ([llms.txt](https://agentjarvix.com/llms.txt)).
 Use the [request form](https://github.com/agentjarvix/community/issues/new?template=app-request.yml). Tell us what the
 app needs, what happens without it and whether it blocks real customers.
 
+Working with a coding agent? Paste the block in
+[Ask Jarvix from your coding agent](https://agentjarvix.com/en/docs/coding-agent-skill/#ask-jarvix-from-your-coding-agent)
+into your project's `AGENTS.md` or `CLAUDE.md`, and it opens the request for you.
+
 ## Ideas
 
 Start in [Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas). Focus on the problem and the
