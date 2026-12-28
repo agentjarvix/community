@@ -49,9 +49,9 @@ of instructions. When a required rule is missing, Jarvix asks your app via `QUES
 | Component | Role | Licensing and availability |
 | --- | --- | --- |
 | **Jarvix (Jarvix Runtime)** | The agent runtime (`jarvix-runtime`, `@agentjarvix/runtime`). | Closed source. Hosted service (AI included, pay as you go). |
-| **Jarvix SDK** | Shared contracts, schemas, webhook verification, and access helpers. | Private repository (not published on npm yet). |
-| **Jarvix Capabilities** | What the agent knows how to do: work with people, understand the owner and their business, and act in the real world (Agent Plugins format). | Open source (Apache-2.0), community catalog. |
-| **Jarvix Services** | Multi-tenant MCP services for cities, providers, reminders, and finances. | Open source (Apache-2.0), community PRs. |
+| **Jarvix SDK** | Shared contracts, schemas, webhook verification, and access helpers. | Private repository. |
+| **Jarvix Capabilities** | What the agent knows how to do: work with people, understand the owner and their business, and act in the real world (Agent Plugins format). | Private repository. |
+| **Jarvix Services** | Multi-tenant MCP services for cities, providers, reminders, and finances. | Private repository. |
 | **Jarvix Assistant** | Personal assistant on WhatsApp built on top of Jarvix Runtime. | Product. |
 
 ## Open standards

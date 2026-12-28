@@ -3,15 +3,15 @@ id: capabilities-catalog
 title: Capabilities catalog
 description: Reference for Jarvix capabilities across working with people, understanding the owner and their business, and acting in the real world.
 kind: reference
-lastReviewedAt: 2026-12-26
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/en/docs/capabilities-catalog/
 ---
 
 # Capabilities catalog
 
-Jarvix capabilities are modular packages maintained in `jarvix-capabilities` (Apache-2.0) that teach the agent what it
-knows how to do across three fronts: **working with people**, **understanding the owner and their business**, and
-**acting in the real world**. Each tenant turns on only the capabilities it needs.
+Jarvix capabilities are modular packages that teach the agent what it knows how to do across three fronts: **working
+with people**, **understanding the owner and their business**, and **acting in the real world**. Each tenant turns on
+only the capabilities it needs.
 
 Talking with several people for one objective is built into the Runtime itself (controlled by `maximumActiveContacts`
 on the tenant) and is not a capability.

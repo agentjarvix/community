@@ -38,10 +38,10 @@ devolvendo o resultado estruturado e a evidência no seu webhook.
 
 - **Jarvix (Jarvix Runtime)** — agent runtime de código fechado, oferecido como serviço hospedado (IA inclusa, pague
   pelo uso).
-- **Jarvix SDK** — contratos compartilhados, schemas e utilitários de webhook e acesso (atualmente privado).
-- **Jarvix Capabilities** — pacotes abertos e configuráveis do que o agente sabe fazer: lidar com pessoas, entender o
-  dono e o negócio dele e agir no mundo real (no formato Agent Plugins).
-- **Jarvix Services** — serviços MCP abertos e multi-tenant para cidades, prestadores, lembretes e finanças.
+- **Jarvix SDK** — contratos compartilhados, schemas e utilitários de webhook e acesso (repositório privado).
+- **Jarvix Capabilities** — pacotes configuráveis do que o agente sabe fazer: lidar com pessoas, entender o dono e o
+  negócio dele e agir no mundo real (no formato Agent Plugins; repositório privado).
+- **Jarvix Services** — serviços MCP multi-tenant para cidades, prestadores, lembretes e finanças (repositório privado).
 - **Jarvix Assistant** — o assistente pessoal no WhatsApp, construído com o Jarvix.
 
 Dúvidas? Escreva para [contact@agentjarvix.com](mailto:contact@agentjarvix.com).

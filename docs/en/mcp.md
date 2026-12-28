@@ -62,8 +62,81 @@ On every MCP tool call, **Jarvix Runtime fills the caller context headers—neve
 | `x-jarvix-message` | Triggering message ID (UUIDv7), when woken by a person's message. |
 | `x-jarvix-tenant-access` | Set to `true` only in a private chat with someone listed in `tenantDataPeople`. |
 
-Values are percent-encoded. Decode each header value with `decodeURIComponent` in your MCP server (and split
-comma-separated lists such as `x-jarvix-person-groups` and `x-jarvix-group-members` after reading them).
+Values are percent-encoded. **Verify the caller before reading any `x-jarvix-*` header:** on every MCP tool call,
+Jarvix Runtime sends an OAuth 2.0 Bearer JWT in `Authorization: Bearer <token>` (obtained via `client_credentials` with
+a signed `private_key_jwt` assertion for your server's configured scope and/or audience). Check that JWT first against
+the OAuth provider's JWKS (`RS256`, `ES256`, or `PS256`), verifying `iss`, `aud`, `exp`, and `client_id`, and return
+`401` whenever the credential is missing or invalid. Only trust `x-jarvix-application` to name another application when
+the verified JWT belongs to Jarvix Runtime; otherwise bind the call to the token's own `client_id`.
+
+For list headers (`x-jarvix-person-groups` and `x-jarvix-group-members`), Runtime percent-encodes each ID separately
+before joining them with commas, so an ID can contain an encoded comma (`%2C`). Always **split on `,` first, then
+decode each item** with `decodeURIComponent` (an empty header `""` means an empty list `[]`; an absent header means no
+list was sent):
+
+```ts
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
+const jwks = createRemoteJWKSet(new URL(process.env.OAUTH_JWKS_URI!));
+
+function decodeHeader(headers: Headers, name: string): string | undefined {
+  const raw = headers.get(name);
+  return raw === null ? undefined : decodeURIComponent(raw);
+}
+
+function decodeIdList(headers: Headers, name: string): string[] | undefined {
+  const raw = headers.get(name);
+  if (raw === null) return undefined;
+  // Split on "," BEFORE decoding: Runtime encodes each ID individually, so an ID may contain "%2C".
+  return raw === "" ? [] : raw.split(",").map((item) => decodeURIComponent(item.trim()));
+}
+
+async function authenticateMcpCall(request: Request) {
+  const auth = request.headers.get("authorization");
+  if (!auth?.startsWith("Bearer ")) return new Response("Unauthorized", { status: 401 });
+
+  let clientId: unknown;
+  try {
+    const { payload } = await jwtVerify(auth.slice(7), jwks, {
+      issuer: process.env.OAUTH_ISSUER!,
+      audience: process.env.MCP_AUDIENCE!,
+      algorithms: ["RS256", "ES256", "PS256"],
+      requiredClaims: ["exp"],
+    });
+    clientId = payload.client_id;
+  } catch {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  if (typeof clientId !== "string" || !clientId) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  // Only trust x-jarvix-application when the verified JWT belongs to Jarvix Runtime.
+  const trustedRuntime = clientId === process.env.JARVIX_RUNTIME_CLIENT_ID;
+  try {
+    const namedApp = decodeHeader(request.headers, "x-jarvix-application");
+    if (trustedRuntime && !namedApp) return new Response("Bad Request", { status: 400 });
+    if (!trustedRuntime && namedApp && namedApp !== clientId) {
+      return new Response("Forbidden", { status: 403 });
+    }
+    const tenant = decodeHeader(request.headers, "x-jarvix-tenant");
+    if (!tenant) return new Response("Bad Request", { status: 400 });
+
+    return {
+      application: namedApp ?? clientId,
+      tenant,
+      person: decodeHeader(request.headers, "x-jarvix-person"),
+      personGroups: decodeIdList(request.headers, "x-jarvix-person-groups"),
+      group: decodeHeader(request.headers, "x-jarvix-group"),
+      groupMembers: decodeIdList(request.headers, "x-jarvix-group-members"),
+      tenantAccess: request.headers.get("x-jarvix-tenant-access") === "true",
+    };
+  } catch {
+    return new Response("Bad Request", { status: 400 });
+  }
+}
+```
 
 ## Passing files without going through the model
 

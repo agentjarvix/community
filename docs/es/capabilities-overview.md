@@ -33,12 +33,13 @@ núcleo de Jarvix Runtime. Son comportamientos nativos o ajustes del tenant, no 
 
 ## Tres tipos de capability
 
-- **Núcleo (`CORE`)** — mantenidas por el equipo de Jarvix en `jarvix-capabilities` y ejecutadas dentro del proceso del
-  Runtime. Consulta el [Catálogo de capabilities](./capabilities-catalog.md).
+- **Núcleo (`CORE`)** — mantenidas por el equipo de Jarvix y ejecutadas dentro del proceso del Runtime. Consulta el
+  [Catálogo de capabilities](./capabilities-catalog.md).
 - **Aplicación (`APPLICATION`)** — capabilities solo de instrucciones registradas por tu app mediante
   `PUT /v1/capabilities/{name}`. Guardan tus reglas de negocio y solo son visibles para los tenants de tu aplicación.
-- **Comunidad (`COMMUNITY`)** — capabilities abiertas en formato Agent Plugins publicadas mediante pull request en el
-  catálogo de `jarvix-capabilities` y ejecutadas en procesos aislados con `access` declarado.
+- **Comunidad (`COMMUNITY`)** — capabilities en formato Agent Plugins ejecutadas en procesos aislados con `access`
+  declarado. Para proponer o publicar una capability de la comunidad, abre una discusión en
+  [Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas).
 
 ## Activar y desactivar capabilities
 

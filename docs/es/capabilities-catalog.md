@@ -3,15 +3,15 @@ id: capabilities-catalog
 title: Catálogo de capabilities
 description: Referencia de las capabilities de Jarvix para trabajar con personas, entender al dueño y su negocio y actuar en el mundo real.
 kind: reference
-lastReviewedAt: 2026-12-26
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/es/docs/capabilities-catalog/
 ---
 
 # Catálogo de capabilities
 
-Las capabilities de Jarvix son paquetes modulares mantenidos en `jarvix-capabilities` (Apache-2.0) que reúnen lo que el
-agente sabe hacer en tres frentes: **trabajar con personas**, **entender al dueño y su negocio** y **actuar en el mundo
-real**. Cada tenant activa solo las capabilities que necesita.
+Las capabilities de Jarvix son paquetes modulares que reúnen lo que el agente sabe hacer en tres frentes: **trabajar
+con personas**, **entender al dueño y su negocio** y **actuar en el mundo real**. Cada tenant activa solo las
+capabilities que necesita.
 
 Conversar con varias personas por un mismo objetivo forma parte del propio Runtime (controlado por
 `maximumActiveContacts` en el tenant) y no es una capability.

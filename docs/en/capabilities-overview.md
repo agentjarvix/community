@@ -33,12 +33,13 @@ Runtime. They are tenant settings or always-on behavior, not capabilities to ins
 
 ## Three kinds of capabilities
 
-- **Core (`CORE`)** — built and maintained by the Jarvix team in `jarvix-capabilities` and run inside the Runtime
-  process. See the [Core capabilities catalog](./capabilities-catalog.md).
+- **Core (`CORE`)** — built and maintained by the Jarvix team and run inside the Runtime process. See the
+  [Core capabilities catalog](./capabilities-catalog.md).
 - **Application (`APPLICATION`)** — instruction-only capabilities registered by your application via
   `PUT /v1/capabilities/{name}`. They hold your business rules and are visible only to your application's tenants.
-- **Community (`COMMUNITY`)** — open capabilities in the Agent Plugins format published via pull request to the
-  `jarvix-capabilities` catalog and run in isolated processes with declared `access`.
+- **Community (`COMMUNITY`)** — capabilities in the Agent Plugins format that run in isolated processes with declared
+  `access`. To propose or publish a community capability, start a discussion in
+  [Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas).
 
 ## Turning capabilities on and off
 

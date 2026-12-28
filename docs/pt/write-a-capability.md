@@ -15,7 +15,7 @@ seguem o formato aberto **Agent Plugins** (`plugin.json` mais `skills/{name}/SKI
 
 ## Dois arquivos para uma capability da comunidade
 
-Capabilities da comunidade em `jarvix-capabilities` usam esta estrutura de dois arquivos no formato Agent Plugins:
+Capabilities da comunidade usam esta estrutura de dois arquivos no formato Agent Plugins:
 
 ```text
 pesquisa-de-satisfacao/
@@ -52,7 +52,7 @@ Nunca insista mais de uma vez. Ponha a nota e o comentário no resumo do trabalh
 ## Registrar uma capability da aplicação via API
 
 Sua aplicação também pode registrar capabilities só de instruções diretamente em
-`PUT https://api.agentjarvix.com/v1/capabilities/{name}`, sem pull request nem reinício do Runtime:
+`PUT https://api.agentjarvix.com/v1/capabilities/{name}`, sem reiniciar o Runtime:
 
 ```bash
 curl -X PUT https://api.agentjarvix.com/v1/capabilities/pesquisa-de-satisfacao \
@@ -79,7 +79,7 @@ curl -X PUT https://api.agentjarvix.com/v1/capabilities/pesquisa-de-satisfacao \
   }'
 ```
 
-Aqui o `kind` é `APPLICATION`, porque a capability é só do seu app; no `plugin.json` do repositório ele é `COMMUNITY`.
+Aqui o `kind` é `APPLICATION`, porque a capability é só do seu app; em um `plugin.json` empacotado ele é `COMMUNITY`.
 O `runs: ["WORK"]` faz o texto valer apenas durante um trabalho, e não em conversas comuns.
 
 Registrar não liga a capability: cada tenant liga as que quiser via `PATCH /v1/tenants/{externalTenantId}`.
@@ -96,9 +96,10 @@ Registrar não liga a capability: cada tenant liga as que quiser via `PATCH /v1/
 
 ## Publicar no catálogo da comunidade
 
-Capabilities da comunidade entram no catálogo de `jarvix-capabilities` no GitHub por pull request com versão fixa e
-acessos declarados em `access`. Nenhuma capability pode contatar quem pediu para não ser contatado nem misturar dados
-de tenants diferentes.
+Para propor ou publicar uma capability da comunidade (`kind: "COMMUNITY"`), abra uma discussão em
+[Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) no repositório `agentjarvix/community`.
+Capabilities da comunidade rodam em processos isolados com versão fixa e acessos declarados em `access`. Nenhuma
+capability pode contatar quem pediu para não ser contatado nem misturar dados de tenants diferentes.
 
 ## Próximos passos
 

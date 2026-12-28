@@ -1,7 +1,7 @@
 ---
 id: services-overview
 title: Services
-description: Understand Jarvix Services—open multi-tenant MCP services for cities, providers, reminders, and finances.
+description: Understand Jarvix Services—multi-tenant MCP services for cities, providers, reminders, and finances.
 kind: guide
 lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/en/docs/services-overview/
@@ -12,21 +12,22 @@ canonicalUrl: https://agentjarvix.com/en/docs/services-overview/
 **Jarvix Services** are standalone, multi-tenant **MCP** applications that own domain subjects—their data, business
 rules, and tests. While Jarvix Runtime owns how to talk with people, Services own the subjects the agent works with.
 
-Services are open source (Apache-2.0 in `jarvix-services`) and work with **any** agent or application, with or without
-Jarvix Runtime.
+Jarvix Services work with **any** agent or application, with or without Jarvix Runtime.
 
 ## How Services work
 
 - **No built-in agent:** Services never talk to people directly. When something happens in a service—such as a reminder
   coming due—it emits a signed webhook notice (Standard Webhooks) to your application, and your application decides
   whether to ask Jarvix Runtime to talk to the person.
-- **Multi-tenant from day 0:** Every call carries the verified application and `x-jarvix-tenant` (plus `x-jarvix-person`
-  and `x-jarvix-group` when relevant) using your application's own IDs. One application can never reach another's data.
-- **OAuth access:** Services validate the same short-lived OAuth Bearer JWTs as Jarvix Runtime.
+- **Verified OAuth access first:** Every call must carry a valid OAuth 2.0 Bearer JWT in `Authorization: Bearer`.
+  Services verify that credential first (returning `401` if missing or invalid) before reading any `x-jarvix-*` header.
+- **Multi-tenant from day 0:** Once the caller is verified, `x-jarvix-tenant` (plus `x-jarvix-person` and
+  `x-jarvix-group` when relevant) scopes the call using your application's own IDs. One application can never reach
+  another's data. See [MCP](./mcp.md) for credential verification and header decoding.
 - **File passing:** Receipts, PDFs, and spreadsheets pass between Jarvix Runtime and a Service as MCP file resources
   without going through the language model.
 
-## Services in `jarvix-services`
+## Core Services
 
 | Service | What it owns | Status |
 | --- | --- | --- |

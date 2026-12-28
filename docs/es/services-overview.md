@@ -1,7 +1,7 @@
 ---
 id: services-overview
 title: Services
-description: Conoce los Jarvix Services—servicios MCP abiertos y multi-tenant para ciudades, proveedores, recordatorios y finanzas.
+description: Conoce los Jarvix Services—servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas.
 kind: guide
 lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/es/docs/services-overview/
@@ -13,22 +13,23 @@ Los **Jarvix Services** son aplicaciones **MCP** independientes y multi-tenant d
 propios datos, reglas y pruebas. Mientras Jarvix Runtime se encarga de cómo hablar con personas, los Services se
 encargan de los temas con los que trabaja el agente.
 
-Los Services son de código abierto (Apache-2.0 en `jarvix-services`) y funcionan con **cualquier** agente o
-aplicación, con o sin Jarvix Runtime.
+Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin Jarvix Runtime.
 
 ## Cómo funcionan los Services
 
 - **Sin agente propio:** Un Service nunca habla directamente con personas. Cuando ocurre algo—como un recordatorio que
   vence—envía un aviso firmado (Standard Webhooks) a tu aplicación, y tu app decide si pedirle a Jarvix Runtime que
   hable con la persona.
-- **Multi-tenant desde el día 0:** Cada llamada lleva la aplicación verificada y `x-jarvix-tenant` (además de
-  `x-jarvix-person` y `x-jarvix-group` cuando corresponde), con los IDs de tu app. Una aplicación nunca accede a datos
-  de otra.
-- **Acceso OAuth:** Los Services validan los mismos tokens OAuth Bearer JWT de corta duración que Jarvix Runtime.
+- **Acceso OAuth verificado primero:** Cada llamada debe incluir un JWT Bearer OAuth 2.0 válido en
+  `Authorization: Bearer`. Los Services validan esa credencial primero (respondiendo `401` si falta o es inválida)
+  antes de leer cualquier cabecera `x-jarvix-*`.
+- **Multi-tenant desde el día 0:** Una vez verificado quien llama, `x-jarvix-tenant` (además de `x-jarvix-person` y
+  `x-jarvix-group` cuando corresponde) acota la llamada a los IDs de tu app. Una aplicación nunca accede a datos de
+  otra. Consulta [MCP](./mcp.md) para ver la verificación de la credencial y la lectura de cabeceras.
 - **Archivos:** Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y un Service como recursos de archivo MCP,
   sin pasar por el modelo de lenguaje.
 
-## Services en `jarvix-services`
+## Services del núcleo
 
 | Service | Qué cubre | Estado |
 | --- | --- | --- |

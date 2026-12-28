@@ -15,7 +15,7 @@ formato abierto **Agent Plugins** (`plugin.json` más `skills/{name}/SKILL.md`),
 
 ## Dos archivos para una capability de la comunidad
 
-Las capabilities de la comunidad en `jarvix-capabilities` usan esta estructura de dos archivos en formato Agent Plugins:
+Las capabilities de la comunidad usan esta estructura de dos archivos en formato Agent Plugins:
 
 ```text
 encuesta-de-satisfaccion/
@@ -53,7 +53,7 @@ las palabras de la persona.
 ## Registrar una capability de aplicación vía API
 
 Tu aplicación también puede registrar capabilities solo de instrucciones directamente en
-`PUT https://api.agentjarvix.com/v1/capabilities/{name}`, sin pull request ni reinicio del Runtime:
+`PUT https://api.agentjarvix.com/v1/capabilities/{name}`, sin reiniciar el Runtime:
 
 ```bash
 curl -X PUT https://api.agentjarvix.com/v1/capabilities/encuesta-de-satisfaccion \
@@ -80,7 +80,7 @@ curl -X PUT https://api.agentjarvix.com/v1/capabilities/encuesta-de-satisfaccion
   }'
 ```
 
-Aquí el `kind` es `APPLICATION`, porque la capability es solo de tu app; en el `plugin.json` del repositorio es
+Aquí el `kind` es `APPLICATION`, porque la capability es solo de tu app; en un `plugin.json` empaquetado es
 `COMMUNITY`. `runs: ["WORK"]` hace que las instrucciones apliquen solo durante un trabajo, no en conversaciones
 comunes.
 
@@ -98,9 +98,10 @@ Registrar no activa la capability: cada tenant activa las que quiera con `PATCH 
 
 ## Publicar en el catálogo de la comunidad
 
-Las capabilities de la comunidad entran al catálogo de `jarvix-capabilities` en GitHub por pull request con versión
-fija y accesos declarados en `access`. Ninguna capability puede contactar a quien pidió no ser contactado ni mezclar
-datos de tenants distintos.
+Para proponer o publicar una capability de la comunidad (`kind: "COMMUNITY"`), abre una discusión en
+[Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) en el repositorio `agentjarvix/community`.
+Las capabilities de la comunidad se ejecutan en procesos aislados con versión fija y accesos declarados en `access`.
+Ninguna capability puede contactar a quien pidió no ser contactado ni mezclar datos de tenants distintos.
 
 ## Siguientes pasos
 

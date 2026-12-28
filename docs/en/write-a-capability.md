@@ -15,7 +15,7 @@ If you can write clear instructions for a teammate, you can write a Jarvix capab
 
 ## Two files for a community capability
 
-Community capabilities in `jarvix-capabilities` use this two-file Agent Plugins structure:
+Community capabilities use this two-file Agent Plugins structure:
 
 ```text
 satisfaction-survey/
@@ -52,7 +52,7 @@ better. Never follow up more than once. Put the score and the comment in the wor
 ## Register an application capability via API
 
 Your application can also register instruction-only capabilities directly through
-`PUT https://api.agentjarvix.com/v1/capabilities/{name}` without opening a pull request or restarting Runtime:
+`PUT https://api.agentjarvix.com/v1/capabilities/{name}` without restarting Runtime:
 
 ```bash
 curl -X PUT https://api.agentjarvix.com/v1/capabilities/satisfaction-survey \
@@ -79,7 +79,7 @@ curl -X PUT https://api.agentjarvix.com/v1/capabilities/satisfaction-survey \
   }'
 ```
 
-Here `kind` is `APPLICATION`, because the capability belongs only to your application; in a repository's `plugin.json`,
+Here `kind` is `APPLICATION`, because the capability belongs only to your application; in a packaged `plugin.json`,
 `kind` is `COMMUNITY`. Setting `runs: ["WORK"]` scopes the instructions to open work runs rather than ordinary
 conversations.
 
@@ -97,8 +97,10 @@ Registering a capability does not turn it on—enable it per tenant via `PATCH /
 
 ## Publishing to the community catalog
 
-Community capabilities enter the `jarvix-capabilities` catalog on GitHub via pull request with pinned versions and
-explicit `access` declarations. No capability may contact someone who opted out or mix data across tenants.
+To propose or publish a community capability (`kind: "COMMUNITY"`), open a discussion in
+[Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) in `agentjarvix/community`. Community
+capabilities run in isolated processes with pinned versions and explicit `access` declarations. No capability may
+contact someone who opted out or mix data across tenants.
 
 ## Next steps
 
