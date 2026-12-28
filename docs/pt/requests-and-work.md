@@ -22,8 +22,8 @@ aguarda (`REQUESTER`, `EXTERNAL`, `INTERVENTION` ou `null`).
 - **`CONVERSATION`** — pede ao Jarvix uma conversa única e objetiva com uma pessoa. Exige `goal`.
 - **`FACT`** — informa um fato do domínio (por exemplo, uma mensalidade vencida) para que uma capability ligada que
   acorda com `APPLICATION_FACT` reaja a ele. Exige `fact`.
-- **`MESSAGE`** — envia um texto palavra por palavra, uma vez, para uma `person` no privado, com `texts` em 1 a 10
-  idiomas (escolhido pelo idioma da conversa, ou o padrão do tenant). Não abre trabalho (`work: []`).
+- **`MESSAGE`** — envia um texto palavra por palavra, uma vez, para uma `person` no privado ou para um `groupId`, com
+  `texts` em 1 a 10 idiomas (escolhido pelo idioma da conversa, ou o padrão do tenant). Não abre trabalho (`work: []`).
 
 ## Mandar um objetivo
 

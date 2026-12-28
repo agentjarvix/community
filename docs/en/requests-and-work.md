@@ -22,8 +22,8 @@ Work has only two states: `OPEN` and `CLOSED`. When `status` is `OPEN`, `waiting
 - **`CONVERSATION`** — ask Jarvix to handle a single focused conversation with one person. Requires `goal`.
 - **`FACT`** — notify Jarvix of a domain event (for example, an overdue invoice) so an enabled capability that wakes on
   `APPLICATION_FACT` reacts to it. Requires `fact`.
-- **`MESSAGE`** — send a text word for word, once, to one `person` in private, with `texts` in 1 to 10 languages (picked
-  for the conversation's language, or the tenant's default). Opens no work (`work: []`).
+- **`MESSAGE`** — send a text word for word, once, to one `person` in private or to one `groupId`, with `texts` in 1 to
+  10 languages (picked for the conversation's language, or the tenant's default). Opens no work (`work: []`).
 
 ## Send an objective
 
