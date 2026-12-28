@@ -235,7 +235,7 @@ O Jarvix Runtime tem código fechado e roda hospedado.
 | Se você quer… | Vá para |
 |---|---|
 | Pedir o que o seu app precisa que o Jarvix faça | [Pedido de um app](https://github.com/agentjarvix/community/issues/new?template=app-request.yml) |
-| Deixar o seu agente de código abrir pedidos e relatos de bug | [Peça ao Jarvix pelo seu agente de código](https://agentjarvix.com/pt/docs/coding-agent-skill/) |
+| Deixar o seu agente de código abrir pedidos e relatos de bug | [Peça ao Jarvix pelo seu agente de código](https://agentjarvix.com/pt/docs/coding-agent-skill/#pe%C3%A7a-ao-jarvix-pelo-seu-agente-de-c%C3%B3digo) |
 | Sugerir uma ideia e discutir | [Ideias](https://github.com/agentjarvix/community/discussions/categories/ideas) |
 | Perguntar como algo funciona | [Perguntas e respostas](https://github.com/agentjarvix/community/discussions/categories/q-a) |
 | Mostrar o que você fez com o Jarvix | [Mostre o que fez](https://github.com/agentjarvix/community/discussions/categories/show-and-tell) |
