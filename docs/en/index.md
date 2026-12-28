@@ -38,8 +38,9 @@ work is resolved, returning the structured result and evidence to your webhook.
 
 - **Jarvix (Jarvix Runtime)** — closed-source agent runtime, offered as our hosted service (AI included, pay as you go).
 - **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** (`@agentjarvix/sdk`) — open-source (Apache-2.0) contracts, schemas, and webhook/access helpers (`npm install @agentjarvix/sdk`).
-- **Jarvix Capabilities** — toggleable packages of what the agent knows how to do: work with people, understand the
-  owner and their business, and act in the real world (in the Agent Plugins format; private repository).
+- **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** — open-source (Apache-2.0) toggleable
+  packages of what the agent knows how to do: work with people, understand the owner and their business, and act in the
+  real world (in the Agent Plugins format).
 - **Jarvix Services** — multi-tenant MCP services for cities, providers, reminders, and finances (private repository).
 - **Jarvix Assistant** — the personal assistant on WhatsApp built with Jarvix.
 

@@ -215,7 +215,7 @@ No servers and no AI provider keys: the AI is included. You pay for what you use
 | Project | What it is | Status |
 |---|---|---|
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Contracts and types to integrate and to write capabilities. `npm i @agentjarvix/sdk` | Open source (Apache-2.0) |
-| **[Jarvix Capabilities](https://agentjarvix.com/en/capabilities/)** | What the agent knows how to do, in the open Agent Plugins format. | Private |
+| **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | What the agent knows how to do, in the open Agent Plugins format. | Open source (Apache-2.0) |
 | **[Jarvix Services](https://agentjarvix.com/en/services/)** | Ready-made MCP services: cities, providers, reminders, finances. Work with any agent. | Private |
 | **[Jarvix Docs](docs/)** | The source of the public documentation. | Public |
 
