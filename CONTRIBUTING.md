@@ -12,7 +12,7 @@ reply that came out wrong. A well-described problem is worth more than a finishe
 | A question about how something works | [Q&A](https://github.com/agentjarvix/community/discussions/categories/q-a) |
 | Something you built and want to show | [Show and tell](https://github.com/agentjarvix/community/discussions/categories/show-and-tell) |
 | A problem you can reproduce | [Bug report](https://github.com/agentjarvix/community/issues/new?template=bug-report.yml) |
-| An error or a gap in the docs | [Documentation](https://github.com/agentjarvix/community/issues/new?template=documentation.yml), or a pull request to [jarvix-docs](https://github.com/agentjarvix/jarvix-docs) |
+| An error or a gap in the docs | [Documentation](https://github.com/agentjarvix/community/issues/new?template=documentation.yml), or a pull request that changes [`docs/`](docs/) |
 | A security concern | [Private vulnerability report](https://github.com/agentjarvix/community/security/advisories/new), never in public |
 
 Search before posting. If someone already raised it, vote and add what's missing instead of opening a duplicate.

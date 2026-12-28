@@ -217,7 +217,7 @@ No servers and no AI provider keys: the AI is included. You pay for what you use
 | **[Jarvix SDK](https://agentjarvix.com/en/developers/)** | Contracts and types to integrate and to write capabilities. | Private |
 | **[Jarvix Capabilities](https://agentjarvix.com/en/capabilities/)** | What the agent knows how to do, in the open Agent Plugins format. | Private |
 | **[Jarvix Services](https://agentjarvix.com/en/services/)** | Ready-made MCP services: cities, providers, reminders, finances. Work with any agent. | Private |
-| **[Jarvix Docs](https://github.com/agentjarvix/jarvix-docs)** | The source of the public documentation. | Public |
+| **[Jarvix Docs](docs/)** | The source of the public documentation. | Public |
 
 The Jarvix Runtime itself is closed source and runs hosted.
 
@@ -265,8 +265,7 @@ For AI agents and coding agents: [llms.txt](https://agentjarvix.com/llms.txt) ·
 ## About this repository
 
 This is Jarvix's public community hub: ideas, requests, bugs, questions and announcements. The Jarvix Runtime source
-is closed and maintained separately; the documentation source lives in
-[agentjarvix/jarvix-docs](https://github.com/agentjarvix/jarvix-docs).
+is closed and maintained separately. The source of the documentation lives here too, in [`docs/`](docs/).
 
 Before participating, read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md),
 [SUPPORT.md](SUPPORT.md) and [SECURITY.md](SECURITY.md). Everything posted here is public: never include customer

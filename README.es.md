@@ -216,7 +216,7 @@ Sin servidores y sin claves de proveedores de IA: la IA viene incluida. Pagas po
 | **[Jarvix SDK](https://agentjarvix.com/es/desarrolladores/)** | Contratos y tipos para integrar y para escribir capacidades. | Privado |
 | **[Jarvix Capabilities](https://agentjarvix.com/es/capacidades/)** | Lo que el agente sabe hacer, en el formato abierto Agent Plugins. | Privado |
 | **[Jarvix Services](https://agentjarvix.com/es/servicios/)** | Servicios MCP listos: ciudades, prestadores, recordatorios, finanzas. Funcionan con cualquier agente. | Privado |
-| **[Jarvix Docs](https://github.com/agentjarvix/jarvix-docs)** | La fuente de la documentación pública. | Público |
+| **[Jarvix Docs](docs/)** | La fuente de la documentación pública. | Público |
 
 El Jarvix Runtime es de código cerrado y corre alojado.
 
@@ -265,8 +265,7 @@ Para agentes de IA y agentes de código: [llms.txt](https://agentjarvix.com/llms
 ## Sobre este repositorio
 
 Este es el espacio público de la comunidad de Jarvix: ideas, pedidos, bugs, preguntas y anuncios. El código del Jarvix
-Runtime es cerrado y se mantiene aparte; la fuente de la documentación está en
-[agentjarvix/jarvix-docs](https://github.com/agentjarvix/jarvix-docs).
+Runtime es cerrado y se mantiene aparte. La fuente de la documentación también está aquí, en [`docs/`](docs/).
 
 Antes de participar, lee [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md),
 [SUPPORT.md](SUPPORT.md) y [SECURITY.md](SECURITY.md). Todo lo que se publica aquí es público: nunca incluyas datos de
