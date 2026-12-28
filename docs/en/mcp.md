@@ -10,8 +10,8 @@ canonicalUrl: https://agentjarvix.com/en/docs/mcp/
 # MCP
 
 Jarvix supports the **Model Context Protocol (MCP)** in both directions: your agent can call Jarvix as a per-tenant MCP
-server, and Jarvix can call your application's MCP server (and [Jarvix Services](./services-overview.md)) to read data
-and take approved actions.
+server (serving MCP revisions `2026-07-28` and `2025-11-25` at the same address), and Jarvix can call your
+application's MCP server (and [Jarvix Services](./services-overview.md)) to read data and take approved actions.
 
 ## Call Jarvix over MCP
 
@@ -37,6 +37,43 @@ a Bearer JWT valid for **10 minutes** and renew it before expiry.
 Work opened through MCP shares the same `OPEN`/`CLOSED` states and signed webhook notices as REST and A2A. Tenant,
 people, and group management stay in the REST API.
 
+Both MCP revisions (`2026-07-28` and `2025-11-25`) use the same address and Bearer access. Your client library chooses
+the revision—there is nothing to configure in the Runtime—and both receive the same ten tools, JSON results, and error
+codes. The four [Jarvix Services](./services-overview.md) also serve both revisions at the same address. Only `POST` is
+accepted; any other HTTP method returns `405` with `Allow: POST`. A call can be up to 16 MiB (larger than the biggest
+request the contract accepts). Files are not sent over MCP: upload them via `POST /v1/tenants/{externalTenantId}/files`
+and pass only the `fileId` in your request.
+
+### Available MCP tools
+
+All ten tools return the same JSON payloads and refusals as the corresponding REST endpoints:
+
+| Tool | Description |
+| --- | --- |
+| `send_request` | Send an `OBJECTIVE`, `CONVERSATION`, `FACT`, or `MESSAGE` (wrapped in `request`). Idempotent on `externalRequestId`. |
+| `change_request` | Update an open request in flight (only changed fields; lists replace, `null` removes). |
+| `cancel_request` | Cancel a request's open work and notify contacted participants. |
+| `answer_question` | Answer a `QUESTION_ASKED` event (wrapped in `answer`, or `{ "unknown": true }` to ask `team`). |
+| `name_approver` | Set or replace who gives a pending OK from `APPROVAL_REQUESTED`. |
+| `confirm_objective` | Confirm or reject a `CONFIRMATION_REQUESTED` outcome (wrapped in `confirmation`). |
+| `finish_or_cancel_work` | Settle open work (`FINISH` or `CANCEL`, optionally scoped to a `capability`). |
+| `get_work` | Read one piece of work (open or closed) with participants, approvals, and outcome. |
+| `list_work` | List the tenant's work in progress, optionally filtered by `capability`. |
+| `list_outbox_events` | List undelivered webhook events kept for the tenant. |
+
+### Handling MCP errors
+
+Always check the **error code**, never the error text:
+
+- **Tool refusals:** returned as a tool result with `isError: true`, where the text contains the same refusal JSON as
+  the REST API. Inspect the `error` field (for example `"invalid_request"` or `"unknown_work"`), never the `message`
+  text.
+- **MCP protocol errors:** inspect the numeric JSON-RPC error code—`-32602` for an unknown tool and `-32603` for an
+  internal Runtime failure. Check the code, never the text.
+- **Unknown tenant (`404`):** both revisions receive HTTP `404` with `{"error":"unknown_tenant"}`. When the official
+  MCP client is pinned to `2026-07-28`, it displays its own `"Version negotiation failed"` text instead—another reason
+  to check the error code and never the text.
+
 ## Let Jarvix call your application's MCP tools
 
 Your application's MCP server is not a capability—Jarvix uses its tools for your application's tenants (or a chosen
@@ -52,7 +89,8 @@ On every MCP tool call, **Jarvix Runtime fills the caller context headers—neve
 | --- | --- |
 | `x-jarvix-application` | Verified application ID. |
 | `x-jarvix-tenant` | Tenant's `externalTenantId`. |
-| `x-jarvix-person` | Person's `externalPersonId` (or Runtime's `personId` if none was set). |
+| `x-jarvix-person` | Person's `externalPersonId`, or Runtime's `personId` if the person has no `externalPersonId`. |
+| `x-jarvix-runtime-person` | Runtime's own `personId` (UUIDv7), sent on every tool call that has a person—always Runtime's ID, even when `x-jarvix-person` carries your `externalPersonId`. |
 | `x-jarvix-time-zone` | Person's IANA time zone, when known. |
 | `x-jarvix-person-groups` | Comma-separated group IDs of the person in a private chat. |
 | `x-jarvix-group` | Group ID when the call originates from a group conversation. |
@@ -75,7 +113,9 @@ decode each item** with `decodeURIComponent` (an empty header `""` means an empt
 list was sent).
 
 In Node.js 26.15.1+, install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk`) and use `createAccessVerifier` and
-`readServiceCaller` from `@agentjarvix/sdk/access` to perform both checks safely:
+`readServiceCaller` from `@agentjarvix/sdk/access` to perform both checks safely (`readServiceCaller` returns
+`x-jarvix-person` as `personId`; read `x-jarvix-runtime-person` directly from `request.headers` if your server also
+needs Runtime's internal person ID):
 
 ```ts
 import {

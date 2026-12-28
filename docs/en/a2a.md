@@ -25,18 +25,38 @@ curl https://api.agentjarvix.com/v1/tenants/northside-fitness/a2a/.well-known/ag
 The card advertises:
 
 - **Name:** `Jarvix Runtime`
-- **Transport:** JSON-RPC at `https://api.agentjarvix.com/v1/tenants/{externalTenantId}/a2a`
+- **Transport:** JSON-RPC at `POST https://api.agentjarvix.com/v1/tenants/{externalTenantId}/a2a` (every `POST` must
+  include `A2A-Version: 1.0`; without it, the call counts as version `0.3` and is refused as an unsupported version)
 - **Authentication:** `Authorization: Bearer $JARVIX_TOKEN`—use your application key directly in servers and tools
-  (never in browser/page code; a revoked key stops working in up to 10 minutes), or exchange it for a short-lived
+  (never in browser or page code; a revoked key stops working in up to 10 minutes), or exchange it for a short-lived
   10-minute OAuth Bearer JWT.
-- **Skill:** `work` (`application/json` input; `application/json` and `text/plain` output)
+- **Skill:** one skill, `work` ("Work with people")
+- **Input mode:** `application/json`
+- **Output modes:** `application/json` and `text/plain`
+- **Capabilities:** no streaming (`streaming: false`), no push notifications (`pushNotifications: false`), and no extended
+  Agent Card (`extendedAgentCard: false`)
+
+## How tasks map to work
+
+- **Structured JSON data part:** Every `SendMessage` call must carry a single `application/json` data part. Plain-text
+  messages are refused. Without a `taskId`, send a `Request` matching `@agentjarvix/sdk/contract` to start work (a
+  `FACT` or `MESSAGE` that opens no work returns a message without a task). With an existing `taskId`, send the matching API call
+  fields for that work: answer a question (`questionId`), confirm an objective (`confirmed`), name an approver
+  (`approvalId`), or change the request.
+- **Immediate answer, async updates via webhook:** Jarvix does not stream or send A2A push notifications. Every
+  JSON-RPC call returns immediately, while ongoing progress and `WORK_CLOSED` arrive at your application's
+  [webhook](./webhooks.md).
+- **Listing and reading tasks:** `ListTasks` returns **only work in progress** (open tasks). To read a closed task,
+  call `GetTask` with its task ID (`workId`). `CancelTask` cancels an open request-backed work.
+- **Error handling:** A domain refusal is a JSON-RPC error whose `message` contains the REST API's refusal JSON as a
+  string: parse it and check its `error` field.
 
 ## When to use A2A vs REST or MCP
 
 | Protocol | Best fit |
 | --- | --- |
-| **REST + webhooks** | Backend services sending structured requests and handling `WORK_CLOSED` asynchronously. |
-| **MCP** | Calling Jarvix as a per-tenant tool server and letting Runtime call your app's tools or Jarvix Services. |
+| **REST + webhooks** | Backend services sending structured requests, managing tenants/people/groups/files, and handling `WORK_CLOSED` asynchronously. |
+| **MCP** | An agent calling Jarvix's ten work tools directly and exposing your app's MCP tools to Jarvix. |
 | **A2A** | Agent-to-agent delegation where your orchestrator hands off human conversations to Jarvix over JSON-RPC. |
 
 Every piece of work opened via A2A, MCP, or REST remains visible under `GET /v1/tenants/{externalTenantId}/work` and

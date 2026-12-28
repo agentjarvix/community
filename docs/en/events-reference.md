@@ -60,8 +60,11 @@ Tenant events have `workId: null`, `externalRequestId: null`, and `sequence: nul
 | `PERSON_ERASED` | A person and all of their data have been erased from the tenant. | `personId`, `externalPersonId`, `erasedAt` |
 | `TALKED_WITH` | Opt-in via your application registration (not toggled by API): someone talked with a person or in a group. Never includes message text. | `talked`, `forPerson`, `groupId` |
 | `CONTACT_CHECKED` | Opt-in via your application registration (not toggled by API): channel lookup confirmed an address is `REGISTERED` or `UNREGISTERED`. | `person`, `address` (E.164), `result` |
+| `DO_NOT_CONTACT` | The person asked not to be written to. Runtime then only answers messages they initiate, until they say it may write again. | `person` |
+| `ADDRESS_PROVEN` | Answer to `POST /people/prove-address` once the person confirms the code. Nothing moved yet—call `POST /people/identify` to assign the address (while `openWorkIds` is non-empty, the address does not move). | `person`, `address`, `currentPerson`, `openWorkIds` |
 | `CONVERSATION_WITH_TEAM` | The tenant's team took over a chat (`TEAM_TYPED`) or Human Handover passed it (`HANDOVER`). | `conversationId`, `withWhom`, `cause`, `summary?` |
 | `CONVERSATION_BACK` | Runtime resumed answering in a conversation returned by `APPLICATION` or `TEAM_MESSAGE`. | `conversationId`, `cause` |
+| `GROUP_MEMBER_JOINED` | Opt-in via your application registration (not toggled by API): sent once for each person who enters a group by writing there (never for members added by your app), and also when a person your tenant already knows adds Runtime to a group without writing anything (in that case `sourceMessageId` matches no stored message). | `groupId`, `groupName`, `person`, `participation`, `sourceMessageId`, `firstMember`, `newPerson`, `talkedInPrivate`, `personalAccount` |
 
 ## Next steps
 

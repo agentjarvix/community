@@ -27,6 +27,8 @@ Os Jarvix Services funcionam com **qualquer** agente ou aplicativo, com ou sem o
 - **Multi-tenant desde o dia 0:** Com o chamador verificado, `x-jarvix-tenant` (além de `x-jarvix-person` e
   `x-jarvix-group` quando aplicável) delimita a chamada pelos IDs do seu app. Uma aplicação nunca alcança dados de
   outra. Veja [MCP](./mcp.md) para verificação da credencial e leitura dos cabeçalhos.
+- **Revisões MCP (`2026-07-28` e `2025-11-25`):** Os quatro Jarvix Services servem as duas revisões MCP no mesmo
+  endereço; sua biblioteca cliente escolhe a revisão sem nenhuma configuração no servidor.
 - **Troca de arquivos:** Recibos, PDFs e planilhas trafegam entre o Jarvix Runtime e um Service como recursos de
   arquivo MCP, sem passar pelo modelo de linguagem.
 

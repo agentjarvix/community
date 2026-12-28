@@ -3,7 +3,7 @@ id: requests-and-work
 title: Requests and work
 description: Send objectives, conversations, and facts; configure mandates, approvals, result schemas, changes, and cancellations.
 kind: guide
-lastReviewedAt: 2026-12-25
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/en/docs/requests-and-work/
 ---
 
@@ -15,13 +15,15 @@ to people across channels, waiting for replies, requesting approvals, and return
 Work has only two states: `OPEN` and `CLOSED`. When `status` is `OPEN`, `waitingFor` reports what it is waiting on
 (`REQUESTER`, `EXTERNAL`, `INTERVENTION`, or `null`).
 
-## Three request kinds
+## Four request kinds
 
 - **`OBJECTIVE`** — hand Jarvix a goal to achieve (for example, collecting three quotes or rescheduling appointments).
   Requires `goal`.
 - **`CONVERSATION`** — ask Jarvix to handle a single focused conversation with one person. Requires `goal`.
 - **`FACT`** — notify Jarvix of a domain event (for example, an overdue invoice) so an enabled capability that wakes on
   `APPLICATION_FACT` reacts to it. Requires `fact`.
+- **`MESSAGE`** — send a text word for word, once, to one `person` in private, with `texts` in 1 to 10 languages (picked
+  for the conversation's language, or the tenant's default). Opens no work (`work: []`).
 
 ## Send an objective
 
@@ -79,7 +81,7 @@ const response = await fetch(
 const { work } = await response.json(); // work[0].workId, work[0].status === "OPEN"
 ```
 
-The response body is `{ work: [...], next: null }` (a `FACT` request starts with `work: []`). `PATCH` and `cancel`
+The response body is `{ work: [...], next: null }` (`FACT` and `MESSAGE` requests start with `work: []`). `PATCH` and `cancel`
 return the same `{ work: [...], next: null }` shape.
 
 ## Talking with several people
@@ -88,6 +90,16 @@ Talking with several people for one objective is built into Jarvix Runtime—it 
 candidates in `people` (or let Jarvix discover them via a service); the runtime talks to up to `maximumActiveContacts`
 at the same time (tenant default `3`), skips unregistered numbers, keeps each offer separate with its message as
 evidence, and politely lets remaining contacts know when one option is chosen.
+
+## Groups and files in a request
+
+- **Writing in groups (`groups`):** Pass up to 20 entries in `groups`, each with `{ groupId, text }`. The work may
+  write in those groups, and any message sent to a group is written **only from that `text`**—the rest of the request
+  stays private.
+- **Sending files (`files`):** Upload the file first with `POST /v1/tenants/{externalTenantId}/files?fileName=...`
+  (raw file bytes as the body and the file's MIME type in `Content-Type`), which returns `201 Created` with
+  `{ fileId, contentType, byteSize, fileName? }`. Reference uploaded files in `files: [{ fileId, caption? }]` on the
+  request (up to 20 files). The Runtime sends request files **only in private chats, never in a group**.
 
 ## Mandate and approvals
 
@@ -116,7 +128,7 @@ Setting `validOutsideHours: true` is allowed only when `urgency` is `HIGH` or `E
 ## Changing, cancelling, and closing work
 
 - **Change in flight:** `PATCH /v1/tenants/{externalTenantId}/requests/{externalRequestId}` updates fields such as
-  `goal`, `people`, `approver`, `deadline`, `capabilitySettings`, or `resultSchema`.
+  `goal`, `people`, `groups`, `files`, `approver`, `deadline`, `capabilitySettings`, or `resultSchema`.
 - **Cancel:** `POST /v1/tenants/{externalTenantId}/requests/{externalRequestId}/cancel` closes the work as `CANCELLED`
   and sends a short message to anyone already contacted saying it is no longer needed. Always send a JSON body—even
   `{}`—with `Content-Type: application/json` (`reason` is optional); sending no body returns `400`.

@@ -59,8 +59,11 @@ Eventos do tenant têm `workId: null`, `externalRequestId: null` e `sequence: nu
 | `PERSON_ERASED` | Uma pessoa e todos os seus dados foram apagados do tenant. | `personId`, `externalPersonId`, `erasedAt` |
 | `TALKED_WITH` | Opcional no cadastro da aplicação (não há rota de API para ligar): alguém conversou com uma pessoa ou em um grupo. Nunca traz o texto da conversa. | `talked`, `forPerson`, `groupId` |
 | `CONTACT_CHECKED` | Opcional no cadastro da aplicação (não há rota de API para ligar): verificação de canal confirmou endereço `REGISTERED` ou `UNREGISTERED`. | `person`, `address` (E.164), `result` |
+| `DO_NOT_CONTACT` | A pessoa pediu para não receber mensagens. O Runtime então apenas responde mensagens iniciadas por ela, até ela dizer que pode voltar a escrever. | `person` |
+| `ADDRESS_PROVEN` | Resposta a `POST /people/prove-address` depois que a pessoa confirma o código. Nada foi movido ainda—chame `POST /people/identify` para atribuir o endereço (enquanto `openWorkIds` não estiver vazio, o endereço não muda). | `person`, `address`, `currentPerson`, `openWorkIds` |
 | `CONVERSATION_WITH_TEAM` | A equipe assumiu o chat manualmente (`TEAM_TYPED`) ou o Human Handover passou a conversa (`HANDOVER`). | `conversationId`, `withWhom`, `cause`, `summary?` |
 | `CONVERSATION_BACK` | O Runtime voltou a responder na conversa devolvida por `APPLICATION` ou `TEAM_MESSAGE`. | `conversationId`, `cause` |
+| `GROUP_MEMBER_JOINED` | Opcional no cadastro da aplicação (não há rota de API para ligar): enviado uma vez para cada pessoa que entra em um grupo escrevendo lá (nunca para membros adicionados pelo app), e também quando uma pessoa já conhecida pelo tenant adiciona o Runtime a um grupo sem escrever nada (nesse caso `sourceMessageId` não corresponde a nenhuma mensagem armazenada). | `groupId`, `groupName`, `person`, `participation`, `sourceMessageId`, `firstMember`, `newPerson`, `talkedInPrivate`, `personalAccount` |
 
 ## Próximos passos
 

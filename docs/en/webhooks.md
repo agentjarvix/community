@@ -121,5 +121,5 @@ Secrets are 24–64 base64-encoded bytes, with or without the `whsec_` prefix.
 
 ## Next steps
 
-- Inspect all 17 event types and payloads in the [Events reference](./events-reference.md).
+- Inspect all 20 event types and payloads in the [Events reference](./events-reference.md).
 - Connect over [MCP](./mcp.md) or [A2A](./a2a.md) to combine webhooks with agent protocols.

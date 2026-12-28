@@ -17,8 +17,8 @@ delivers the structured result and evidence to your webhook.
 ## Request, conversation, result
 
 1. **Your app sends a request** to `POST /v1/tenants/{externalTenantId}/requests` with `kind` set to `OBJECTIVE`,
-   `CONVERSATION`, or `FACT`. Jarvix returns `{ work: [...], next: null }` (for example `work[0].workId` with
-   `status: "OPEN"`, or `work: []` for a `FACT`).
+   `CONVERSATION`, `FACT`, or `MESSAGE`. Jarvix returns `{ work: [...], next: null }` (for example `work[0].workId`
+   with `status: "OPEN"`, or `work: []` for a `FACT` or `MESSAGE`).
 2. **Jarvix does the talking**, one-on-one or in groups, across channels. It can talk to several people in parallel for
    one objective, follow up, negotiate within declared limits, and emit `APPROVAL_REQUESTED` whenever it needs an OK.
 3. **Jarvix closes the work** and delivers `WORK_CLOSED` to your webhook with `outcome.result` (`RESOLVED`, `FAILED`,

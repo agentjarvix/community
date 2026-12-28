@@ -3,7 +3,7 @@ id: requests-and-work
 title: Pedidos y trabajo
 description: Envía objetivos, conversaciones y hechos; configura mandato, aprobaciones, esquema de resultado, cambios y cancelación.
 kind: guide
-lastReviewedAt: 2026-12-25
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/es/docs/requests-and-work/
 ---
 
@@ -15,13 +15,15 @@ con personas en los canales, esperar respuestas, pedir visto bueno y devolver un
 Un trabajo tiene solo dos estados: `OPEN` y `CLOSED`. Mientras `status` es `OPEN`, `waitingFor` indica qué está
 esperando (`REQUESTER`, `EXTERNAL`, `INTERVENTION` o `null`).
 
-## Tres tipos de pedido
+## Cuatro tipos de pedido
 
 - **`OBJECTIVE`** — entrega a Jarvix un objetivo completo (por ejemplo, conseguir tres presupuestos o confirmar citas).
   Exige `goal`.
 - **`CONVERSATION`** — pide a Jarvix una conversación puntual con una persona. Exige `goal`.
 - **`FACT`** — comunica un hecho del dominio (por ejemplo, un pago vencido) para que una capability activa que despierta
   con `APPLICATION_FACT` reaccione a él. Exige `fact`.
+- **`MESSAGE`** — envía un texto palabra por palabra, una vez, a una `person` en privado, con `texts` en 1 a 10 idiomas
+  (elegido según el idioma de la conversación, o el del tenant). No abre trabajo (`work: []`).
 
 ## Mandar un objetivo
 
@@ -79,7 +81,7 @@ const response = await fetch(
 const { work } = await response.json(); // work[0].workId, work[0].status === "OPEN"
 ```
 
-El cuerpo de respuesta es `{ work: [...], next: null }` (un pedido `FACT` empieza con `work: []`). `PATCH` y `cancel`
+El cuerpo de respuesta es `{ work: [...], next: null }` (los pedidos `FACT` y `MESSAGE` empiezan con `work: []`). `PATCH` y `cancel`
 responden con la misma forma `{ work: [...], next: null }`.
 
 ## Conversar con varias personas
@@ -88,6 +90,16 @@ Hablar con varias personas por un mismo objetivo forma parte del núcleo de Jarv
 active. Pasa los contactos en `people` (o deja que Jarvix los busque con un service); el runtime habla hasta con
 `maximumActiveContacts` personas a la vez (valor por defecto `3`), omite números sin registro, guarda cada oferta por
 separado con su mensaje como evidencia y avisa con cortesía a los demás cuando se elige una opción.
+
+## Grupos y archivos en un pedido
+
+- **Escribir en grupos (`groups`):** Pasa hasta 20 entradas en `groups`, cada una con `{ groupId, text }`. El trabajo
+  puede escribir en esos grupos, y cualquier mensaje enviado a un grupo se redacta **solo a partir de ese `text`**—el
+  resto del pedido se mantiene privado.
+- **Enviar archivos (`files`):** Sube el archivo primero con `POST /v1/tenants/{externalTenantId}/files?fileName=...`
+  (bytes sin procesar en el cuerpo y el tipo MIME en `Content-Type`), que devuelve `201 Created` con
+  `{ fileId, contentType, byteSize, fileName? }`. Referencia los archivos subidos en `files: [{ fileId, caption? }]` en
+  el pedido (hasta 20 archivos). El Runtime envía archivos de pedido **solo en chats privados, nunca en grupos**.
 
 ## Mandato y aprobaciones
 
@@ -116,7 +128,7 @@ Por defecto (`validOutsideHours: false`), Jarvix solo inicia contacto dentro de 
 ## Cambiar, cancelar y cerrar el trabajo
 
 - **Cambiar en curso:** `PATCH /v1/tenants/{externalTenantId}/requests/{externalRequestId}` actualiza campos como
-  `goal`, `people`, `approver`, `deadline`, `capabilitySettings` o `resultSchema`.
+  `goal`, `people`, `groups`, `files`, `approver`, `deadline`, `capabilitySettings` o `resultSchema`.
 - **Cancelar:** `POST /v1/tenants/{externalTenantId}/requests/{externalRequestId}/cancel` cierra el trabajo como
   `CANCELLED` y envía un mensaje breve a quienes ya fueron contactados avisando que ya no hace falta. Envía siempre un
   cuerpo JSON—incluso `{}`—con `Content-Type: application/json` (`reason` es opcional); sin cuerpo devuelve `400`.

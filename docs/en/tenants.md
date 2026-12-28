@@ -3,7 +3,7 @@ id: tenants
 title: Tenants
 description: Create, read, update, and deactivate isolated customer tenants with their own contact hours, personality, groups, and capabilities.
 kind: guide
-lastReviewedAt: 2026-12-25
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/en/docs/tenants/
 ---
 
@@ -76,10 +76,13 @@ exists for your application.
 
 ## Deactivating a tenant or disabling a capability
 
-When you set `status` to `INACTIVE`—or disable a capability with work in progress—nothing new starts. List open work
-with `GET /v1/tenants/{externalTenantId}/work` and tell Jarvix whether to finish or cancel it with
-`POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }` or `{ "decision": "CANCEL" }`,
-optionally scoped by `capability`).
+- **Deactivating a tenant (`status: "INACTIVE"`):** Nothing new starts. Work already in progress finishes, and the
+  tenant's people are still answered about it.
+- **Disabling a capability:** Nothing new starts with that capability, while work already in progress finishes with it.
+
+In both cases, you can list open work with `GET /v1/tenants/{externalTenantId}/work` and tell Jarvix explicitly to
+finish or cancel it with `POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }` or
+`{ "decision": "CANCEL" }`, optionally scoped by `capability`).
 
 ## Next steps
 

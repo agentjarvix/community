@@ -121,5 +121,5 @@ Los secretos tienen entre 24 y 64 bytes en base64, con o sin el prefijo `whsec_`
 
 ## Siguientes pasos
 
-- Consulta los 17 tipos de eventos en la [Referencia de eventos](./events-reference.md).
+- Consulta los 20 tipos de eventos en la [Referencia de eventos](./events-reference.md).
 - Revisa [MCP](./mcp.md) y [A2A](./a2a.md) para combinar webhooks con protocolos de agentes.

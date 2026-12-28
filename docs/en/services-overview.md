@@ -25,6 +25,8 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
 - **Multi-tenant from day 0:** Once the caller is verified, `x-jarvix-tenant` (plus `x-jarvix-person` and
   `x-jarvix-group` when relevant) scopes the call using your application's own IDs. One application can never reach
   another's data. See [MCP](./mcp.md) for credential verification and header decoding.
+- **MCP revisions (`2026-07-28` and `2025-11-25`):** All four Jarvix Services serve both MCP revisions at the same
+  address; your client library chooses the revision with nothing to configure on the server.
 - **File passing:** Receipts, PDFs, and spreadsheets pass between Jarvix Runtime and a Service as MCP file resources
   without going through the language model.
 
