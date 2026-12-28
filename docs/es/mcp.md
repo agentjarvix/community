@@ -73,76 +73,60 @@ lo contrario, vincula la llamada al propio `client_id` del token.
 En las cabeceras de lista (`x-jarvix-person-groups` y `x-jarvix-group-members`), Runtime codifica cada ID por separado
 antes de unirlos con comas, por lo que un ID puede contener una coma codificada (`%2C`). **Divide siempre por `,`
 primero y decodifica cada elemento después** con `decodeURIComponent` (una cabecera vacía `""` indica una lista vacía
-`[]`; una cabecera ausente indica que no se envió lista):
+`[]`; una cabecera ausente indica que no se envió lista).
+
+En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk`) y usa `createAccessVerifier` y
+`readServiceCaller` de `@agentjarvix/sdk/access` para hacer ambas comprobaciones de forma segura:
 
 ```ts
-import { createRemoteJWKSet, jwtVerify } from "jose";
+import {
+  AccessKeysUnavailable,
+  AccessRefused,
+  CallerHeaderInvalid,
+  CallerRefused,
+  createAccessVerifier,
+  readServiceCaller,
+  type ServiceCaller,
+} from "@agentjarvix/sdk/access";
 
-const jwks = createRemoteJWKSet(new URL(process.env.OAUTH_JWKS_URI!));
+const verify = createAccessVerifier({
+  issuer: process.env.OAUTH_ISSUER!,
+  audience: process.env.MCP_AUDIENCE!,
+  jwksUri: process.env.OAUTH_JWKS_URI!,
+});
 
-function decodeHeader(headers: Headers, name: string): string | undefined {
-  const raw = headers.get(name);
-  return raw === null ? undefined : decodeURIComponent(raw);
-}
-
-function decodeIdList(headers: Headers, name: string): string[] | undefined {
-  const raw = headers.get(name);
-  if (raw === null) return undefined;
-  // Divide por "," ANTES de decodificar: Runtime codifica cada ID por separado, así que un ID puede contener "%2C".
-  return raw === "" ? [] : raw.split(",").map((item) => decodeURIComponent(item.trim()));
-}
-
-async function authenticateMcpCall(request: Request) {
+async function authenticateMcpCall(request: Request): Promise<ServiceCaller | Response> {
   const auth = request.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return new Response("Unauthorized", { status: 401 });
 
-  let clientId: unknown;
+  let applicationId: string;
   try {
-    const { payload } = await jwtVerify(auth.slice(7), jwks, {
-      issuer: process.env.OAUTH_ISSUER!,
-      audience: process.env.MCP_AUDIENCE!,
-      algorithms: ["RS256", "ES256", "PS256"],
-      requiredClaims: ["exp"],
+    applicationId = await verify(auth.slice(7));
+  } catch (error) {
+    if (error instanceof AccessRefused) return new Response("Unauthorized", { status: 401 });
+    if (error instanceof AccessKeysUnavailable) return new Response("Service Unavailable", { status: 503 });
+    throw error;
+  }
+
+  try {
+    // Solo confía en x-jarvix-application cuando el JWT verificado pertenezca a Jarvix Runtime.
+    return readServiceCaller(request.headers, {
+      applicationId,
+      trusted: applicationId === process.env.JARVIX_RUNTIME_CLIENT_ID,
     });
-    clientId = payload.client_id;
-  } catch {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
-  if (typeof clientId !== "string" || !clientId) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
-  // Solo confía en x-jarvix-application cuando el JWT verificado pertenezca a Jarvix Runtime.
-  const trustedRuntime = clientId === process.env.JARVIX_RUNTIME_CLIENT_ID;
-  try {
-    const namedApp = decodeHeader(request.headers, "x-jarvix-application");
-    if (trustedRuntime && !namedApp) return new Response("Bad Request", { status: 400 });
-    if (!trustedRuntime && namedApp && namedApp !== clientId) {
-      return new Response("Forbidden", { status: 403 });
-    }
-    const tenant = decodeHeader(request.headers, "x-jarvix-tenant");
-    if (!tenant) return new Response("Bad Request", { status: 400 });
-
-    return {
-      application: namedApp ?? clientId,
-      tenant,
-      person: decodeHeader(request.headers, "x-jarvix-person"),
-      personGroups: decodeIdList(request.headers, "x-jarvix-person-groups"),
-      group: decodeHeader(request.headers, "x-jarvix-group"),
-      groupMembers: decodeIdList(request.headers, "x-jarvix-group-members"),
-      tenantAccess: request.headers.get("x-jarvix-tenant-access") === "true",
-    };
-  } catch {
-    return new Response("Bad Request", { status: 400 });
+  } catch (error) {
+    if (error instanceof CallerRefused) return new Response("Forbidden", { status: 403 });
+    if (error instanceof CallerHeaderInvalid) return new Response("Bad Request", { status: 400 });
+    throw error;
   }
 }
 ```
 
 ## Archivos sin pasar por el modelo
 
-Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y servidores MCP como recursos de archivo MCP, sin que sus
-bytes pasen por el modelo de lenguaje.
+Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y servidores MCP como recursos de archivo MCP
+(`@agentjarvix/sdk/mcp`; consulta el [README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para
+ver qué instalar junto), sin que sus bytes pasen por el modelo de lenguaje.
 
 ## Siguientes pasos
 

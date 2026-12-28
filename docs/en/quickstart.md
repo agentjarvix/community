@@ -121,35 +121,33 @@ cancellation.
 
 ## 5. Verify and handle the webhook
 
-Jarvix signs webhook deliveries in the open **Standard Webhooks** format. Verify every incoming event against the
-**raw request body** before parsing JSON (for example with the public `standardwebhooks` package via
-`npm i standardwebhooks`, or any Standard Webhooks library), deduplicate on `notice.id`, and persist the event
-**before** answering `200`. Raise Express's default 100 KB body limit (for example `1mb`), because a `413` response is
-treated as final without retry:
+Install the SDK with `npm install @agentjarvix/sdk` (requires Node.js 26.15.1 or later, ES modules; other runtimes
+can use any Standard Webhooks library). Verify every incoming event against the **raw request body** before parsing
+JSON, parse it with `ReceivedOutboxEventSchema`, deduplicate on `notice.id`, and persist the event **before**
+answering `200`. Raise Express's default 100 KB body limit (for example `1mb`), because a `413` response is treated as
+final without retry:
 
 ```ts
-import { Webhook } from "standardwebhooks";
+import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
+import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
-const webhook = new Webhook(secret);
 
 // Standard Webhooks: verify the signature against the raw body before parsing the JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
-    const notice = webhook.verify(
-      req.body,
-      Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
-      ),
-    ) as {
-      id: string;
-      event: string;
-      workId: string | null;
-      payload: Record<string, any>;
-    };
+    const notice = ReceivedOutboxEventSchema.parse(
+      verifyWebhook({
+        headers: Object.fromEntries(
+          Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
+        ),
+        body: req.body,
+        secret,
+      }),
+    );
     // The same event can arrive twice: persist and deduplicate on notice.id before answering 200.
     await recordNoticeIfNew(notice);
 

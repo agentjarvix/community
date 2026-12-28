@@ -20,7 +20,8 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
   coming due—it emits a signed webhook notice (Standard Webhooks) to your application, and your application decides
   whether to ask Jarvix Runtime to talk to the person.
 - **Verified OAuth access first:** Every call must carry a valid OAuth 2.0 Bearer JWT in `Authorization: Bearer`.
-  Services verify that credential first (returning `401` if missing or invalid) before reading any `x-jarvix-*` header.
+  Services verify that credential first (returning `401` if missing or invalid) before reading any `x-jarvix-*` header
+  (`createAccessVerifier` and `readServiceCaller` in `@agentjarvix/sdk/access`).
 - **Multi-tenant from day 0:** Once the caller is verified, `x-jarvix-tenant` (plus `x-jarvix-person` and
   `x-jarvix-group` when relevant) scopes the call using your application's own IDs. One application can never reach
   another's data. See [MCP](./mcp.md) for credential verification and header decoding.

@@ -122,35 +122,33 @@ duplicar. Veja [Pedidos e trabalho](./requests-and-work.md) para mandato, aprova
 
 ## 5. Verifique e processe o webhook
 
-O Jarvix assina os avisos de webhook no padrão aberto **Standard Webhooks**. Valide todo aviso recebido usando o
-**corpo cru da requisição** antes de ler o JSON (por exemplo com o pacote público `standardwebhooks` via
-`npm i standardwebhooks`, ou qualquer biblioteca Standard Webhooks), ignore duplicatas por `notice.id` e salve o evento
+Instale o SDK com `npm install @agentjarvix/sdk` (exige Node.js 26.15.1 ou superior, ES modules; outros runtimes
+podem usar qualquer biblioteca Standard Webhooks). Valide todo aviso recebido usando o **corpo cru da requisição**
+antes de ler o JSON, faça parse com `ReceivedOutboxEventSchema`, ignore duplicatas por `notice.id` e salve o evento
 **antes** de responder `200`. Aumente o limite padrão de 100 KB do Express (por exemplo `1mb`), pois uma resposta `413`
 é tratada como erro definitivo sem nova tentativa:
 
 ```ts
-import { Webhook } from "standardwebhooks";
+import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
+import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
-const webhook = new Webhook(secret);
 
 // Standard Webhooks: verifique a assinatura com o corpo cru, antes de ler o JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
-    const notice = webhook.verify(
-      req.body,
-      Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
-      ),
-    ) as {
-      id: string;
-      event: string;
-      workId: string | null;
-      payload: Record<string, any>;
-    };
+    const notice = ReceivedOutboxEventSchema.parse(
+      verifyWebhook({
+        headers: Object.fromEntries(
+          Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
+        ),
+        body: req.body,
+        secret,
+      }),
+    );
     // O mesmo aviso pode chegar duas vezes: salve e deduplice por notice.id antes de responder 200.
     await recordNoticeIfNew(notice);
 

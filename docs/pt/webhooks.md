@@ -42,38 +42,37 @@ Todo envelope de evento também inclui `id` (UUIDv7), `externalTenantId`, `exter
 começou no chat ou em eventos do tenant), `sequence` (crescente dentro do trabalho; `null` em eventos do tenant) e
 `createdAt` (instante UTC em formato ISO).
 
-## Verificar assinaturas com Standard Webhooks
+## Verificar assinaturas com `@agentjarvix/sdk/webhook`
 
-Verifique sempre a assinatura com o **corpo cru da requisição** antes de ler o JSON, recusando cargas adulteradas e
-entregas com mais de cinco minutos. Você pode usar qualquer biblioteca Standard Webhooks (como `standardwebhooks` no
-npm via `npm i standardwebhooks`) ou validar o HMAC-SHA256 diretamente sobre
-`webhook-id + "." + webhook-timestamp + "." + rawBody` usando o segredo decodificado de base64 (sem o prefixo
-`whsec_`). Salve o evento **antes** de responder `200` e aumente o limite padrão de 100 KB do Express (por exemplo
-`1mb`), pois uma resposta `413` é tratada como erro definitivo sem nova tentativa.
+Instale o SDK com `npm install @agentjarvix/sdk` (exige Node.js 26.15.1 ou superior, ES modules). Verifique sempre a
+assinatura com o **corpo cru da requisição** antes de ler o JSON e faça o parse da carga verificada com
+`ReceivedOutboxEventSchema`. `verifyWebhook` lança `WebhookRefused` para cargas adulteradas e entregas com mais de
+cinco minutos. Em outras linguagens ou runtimes, use qualquer biblioteca Standard Webhooks ou valide o HMAC-SHA256
+diretamente sobre `webhook-id + "." + webhook-timestamp + "." + rawBody` usando o segredo decodificado de base64 (sem o
+prefixo `whsec_`). Salve o evento **antes** de responder `200` e aumente o limite padrão de 100 KB do Express (por
+exemplo `1mb`), pois uma resposta `413` é tratada como erro definitivo sem nova tentativa.
 
 ```ts
-import { Webhook } from "standardwebhooks";
+import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
+import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
-const webhook = new Webhook(secret);
 
 // Standard Webhooks: verifique a assinatura com o corpo cru, antes de ler o JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
-    const notice = webhook.verify(
-      req.body,
-      Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
-      ),
-    ) as {
-      id: string;
-      event: string;
-      workId: string | null;
-      payload: Record<string, any>;
-    };
+    const notice = ReceivedOutboxEventSchema.parse(
+      verifyWebhook({
+        headers: Object.fromEntries(
+          Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
+        ),
+        body: req.body,
+        secret,
+      }),
+    );
     // O mesmo aviso pode chegar duas vezes: salve e deduplice por notice.id antes de responder 200.
     await recordNoticeIfNew(notice);
 

@@ -10,12 +10,12 @@ canonicalUrl: https://agentjarvix.com/es/docs/events-reference/
 # Referencia de eventos
 
 Cada aviso entregado por Jarvix Runtime—o consultado como evento no entregado en
-`GET /v1/tenants/{externalTenantId}/events`—usa el sobre JSON de evento descrito abajo.
+`GET /v1/tenants/{externalTenantId}/events`—sigue el contrato `OutboxEventSchema` en `@agentjarvix/sdk/contract`.
 
 ## Sobre común y cabeceras
 
 Cabeceras de entrega (Standard Webhooks): `webhook-id`, `webhook-timestamp` y `webhook-signature`. Consulta
-[Webhooks](./webhooks.md) para verificar firmas con Standard Webhooks y revisar la política de 8 reintentos (~28 horas).
+[Webhooks](./webhooks.md) para verificar firmas con `verifyWebhook` y revisar la política de 8 reintentos (~28 horas).
 
 | Campo | Tipo | Descripción |
 | --- | --- | --- |
@@ -28,8 +28,9 @@ Cabeceras de entrega (Standard Webhooks): `webhook-id`, `webhook-timestamp` y `w
 | `createdAt` | `string` (ISO UTC) | Marca temporal de creación del evento. |
 | `payload` | `object` | Carga específica del evento. |
 
-Controla nombres de `event` desconocidos sin fallar en tu endpoint de webhook para mantener compatibilidad cuando una
-versión más nueva del Runtime agregue nuevos tipos de evento.
+Usa `ReceivedOutboxEventSchema` de `@agentjarvix/sdk/contract` para leer eventos con compatibilidad futura: eventos
+nuevos de versiones futuras del Runtime llegan como `event: "UNKNOWN"` con el nombre original en `unknownEvent`, sin
+fallar.
 
 ## Eventos de trabajo
 

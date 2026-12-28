@@ -123,35 +123,33 @@ cancelación.
 
 ## 5. Verifica y procesa el webhook
 
-Jarvix firma las entregas de webhook en el formato abierto **Standard Webhooks**. Verifica cada aviso recibido con el
-**cuerpo sin procesar** antes de leer el JSON (por ejemplo con el paquete público `standardwebhooks` vía
-`npm i standardwebhooks`, o cualquier biblioteca de Standard Webhooks), descarta duplicados usando `notice.id` y guarda
-el evento **antes** de responder `200`. Aumenta el límite por defecto de 100 KB de Express (por ejemplo `1mb`), ya que
-un `413` se considera definitivo sin reintento:
+Instala el SDK con `npm install @agentjarvix/sdk` (requiere Node.js 26.15.1 o superior, ES modules; otros entornos
+pueden usar cualquier biblioteca de Standard Webhooks). Verifica cada aviso recibido con el **cuerpo sin procesar**
+antes de leer el JSON, analízalo con `ReceivedOutboxEventSchema`, descarta duplicados usando `notice.id` y guarda el
+evento **antes** de responder `200`. Aumenta el límite por defecto de 100 KB de Express (por ejemplo `1mb`), ya que un
+`413` se considera definitivo sin reintento:
 
 ```ts
-import { Webhook } from "standardwebhooks";
+import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
+import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
-const webhook = new Webhook(secret);
 
 // Standard Webhooks: verifica la firma con el cuerpo sin procesar, antes de leer el JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
-    const notice = webhook.verify(
-      req.body,
-      Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
-      ),
-    ) as {
-      id: string;
-      event: string;
-      workId: string | null;
-      payload: Record<string, any>;
-    };
+    const notice = ReceivedOutboxEventSchema.parse(
+      verifyWebhook({
+        headers: Object.fromEntries(
+          Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
+        ),
+        body: req.body,
+        secret,
+      }),
+    );
     // El mismo aviso puede llegar dos veces: guarda y deduplica por notice.id antes de responder 200.
     await recordNoticeIfNew(notice);
 

@@ -1,7 +1,7 @@
 ---
 id: api-reference
 title: Referencia de la API
-description: Referencia completa de endpoints HTTP, MCP y A2A de Jarvix Runtime, autenticación y errores.
+description: Referencia completa de endpoints HTTP, MCP y A2A de Jarvix Runtime, autenticación, errores y módulos de @agentjarvix/sdk.
 kind: reference
 lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/es/docs/api-reference/
@@ -100,6 +100,21 @@ quedan restringidos a la aplicación autenticada.
 | `GET` | `/v1/tenants/{externalTenantId}/a2a/.well-known/agent-card.json` | Agent Card A2A del tenant. |
 | `POST` | `/v1/tenants/{externalTenantId}/a2a` | Endpoint A2A JSON-RPC de tareas del tenant. |
 | `GET` | `/health` | Comprobación de salud sin autenticación (`200`). |
+
+## SDK en TypeScript (`@agentjarvix/sdk`)
+
+El SDK de código abierto en TypeScript ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk),
+Apache-2.0) ofrece contratos tipados, esquemas Zod, verificación Standard Webhooks, validación de acceso OAuth y
+cabeceras, utilidades de MCP y definiciones de capabilities:
+
+```sh
+npm install @agentjarvix/sdk
+```
+
+Requiere **Node.js 26.15.1 o superior** y solo publica ES modules, con imports por submódulo (sin importación de la
+raíz). Mientras la versión empiece en `0`, instala una versión exacta. Consulta el
+[README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para la lista completa de submódulos y qué
+necesita instalado cada uno.
 
 ## Siguientes pasos
 

@@ -42,38 +42,37 @@ Every event envelope also includes `id` (UUIDv7), `externalTenantId`, `externalR
 chat or for tenant events), `sequence` (monotonically increasing per work; `null` for tenant events), and `createdAt`
 (UTC ISO timestamp).
 
-## Verify signatures with Standard Webhooks
+## Verify signatures with `@agentjarvix/sdk/webhook`
 
-Always verify the signature against the **raw request body** before parsing JSON, rejecting tampered payloads and
-deliveries older than five minutes. You can use any Standard Webhooks library (such as `standardwebhooks` on npm via
-`npm i standardwebhooks`) or verify the HMAC-SHA256 signature directly over
+Install the SDK with `npm install @agentjarvix/sdk` (requires Node.js 26.15.1 or later, ES modules). Always verify the
+signature against the **raw request body** before parsing JSON, then parse the verified payload with
+`ReceivedOutboxEventSchema`. `verifyWebhook` throws `WebhookRefused` on tampered payloads and deliveries older than
+five minutes. In other languages or runtimes, use any Standard Webhooks library or verify HMAC-SHA256 directly over
 `webhook-id + "." + webhook-timestamp + "." + rawBody` using the base64-decoded secret (without the `whsec_` prefix).
 Save the event **before** returning `200`, and raise Express's default 100 KB limit (for example `1mb`), because a `413`
 response is treated as final without retry.
 
 ```ts
-import { Webhook } from "standardwebhooks";
+import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
+import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
-const webhook = new Webhook(secret);
 
 // Standard Webhooks: verify the signature against the raw body before parsing the JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
   async (req, res) => {
-    const notice = webhook.verify(
-      req.body,
-      Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
-      ),
-    ) as {
-      id: string;
-      event: string;
-      workId: string | null;
-      payload: Record<string, any>;
-    };
+    const notice = ReceivedOutboxEventSchema.parse(
+      verifyWebhook({
+        headers: Object.fromEntries(
+          Object.entries(req.headers).map(([name, value]) => [name, String(value)]),
+        ),
+        body: req.body,
+        secret,
+      }),
+    );
     // The same event can arrive twice: persist and deduplicate on notice.id before answering 200.
     await recordNoticeIfNew(notice);
 

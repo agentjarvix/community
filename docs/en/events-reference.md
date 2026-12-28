@@ -10,12 +10,12 @@ canonicalUrl: https://agentjarvix.com/en/docs/events-reference/
 # Events reference
 
 Every notice delivered by Jarvix Runtime—or fetched as an undelivered event from
-`GET /v1/tenants/{externalTenantId}/events`—uses the JSON event envelope below.
+`GET /v1/tenants/{externalTenantId}/events`—follows `OutboxEventSchema` in `@agentjarvix/sdk/contract`.
 
 ## Common envelope and headers
 
 Delivery headers (Standard Webhooks): `webhook-id`, `webhook-timestamp`, and `webhook-signature`. See
-[Webhooks](./webhooks.md) for Standard Webhooks verification and the 8-attempt (~28-hour) retry schedule.
+[Webhooks](./webhooks.md) for verification with `verifyWebhook` and the 8-attempt (~28-hour) retry schedule.
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -28,8 +28,9 @@ Delivery headers (Standard Webhooks): `webhook-id`, `webhook-timestamp`, and `we
 | `createdAt` | `string` (UTC ISO) | Event creation timestamp. |
 | `payload` | `object` | Event-specific payload. |
 
-Handle unknown `event` names gracefully in your webhook handler so your integration stays forward-compatible when a
-newer Runtime version adds new event types.
+Use `ReceivedOutboxEventSchema` from `@agentjarvix/sdk/contract` to parse incoming events forward-compatibly: events
+added by a newer Runtime version arrive as `event: "UNKNOWN"` with the original name in `unknownEvent` instead of
+throwing.
 
 ## Work events
 

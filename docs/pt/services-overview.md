@@ -22,7 +22,8 @@ Os Jarvix Services funcionam com **qualquer** agente ou aplicativo, com ou sem o
   Runtime para falar com a pessoa.
 - **Acesso OAuth verificado primeiro:** Toda chamada precisa trazer um JWT Bearer OAuth 2.0 válido em
   `Authorization: Bearer`. Os Services validam essa credencial primeiro (respondendo `401` quando ausente ou inválida)
-  antes de ler qualquer cabeçalho `x-jarvix-*`.
+  antes de ler qualquer cabeçalho `x-jarvix-*` (`createAccessVerifier` e `readServiceCaller` em
+  `@agentjarvix/sdk/access`).
 - **Multi-tenant desde o dia 0:** Com o chamador verificado, `x-jarvix-tenant` (além de `x-jarvix-person` e
   `x-jarvix-group` quando aplicável) delimita a chamada pelos IDs do seu app. Uma aplicação nunca alcança dados de
   outra. Veja [MCP](./mcp.md) para verificação da credencial e leitura dos cabeçalhos.
