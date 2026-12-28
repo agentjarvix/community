@@ -72,11 +72,21 @@ form asks you to confirm it.
 
 ## Pull requests
 
-This repository holds the community pages, forms and images, not product code. Pull requests can improve the text,
-the forms, the diagrams and the images. Keep them focused and fill in the template.
+This repository holds the community pages, forms, images and the public documentation under [`docs/`](docs/), not
+product code. Pull requests can improve the docs, the community text, the forms, the diagrams and the images. Keep them
+focused and fill in the template.
+
+For changes under `docs/`, follow the editorial rules in [`docs/README.md`](docs/README.md): update all three locales
+(`en`, `pt` and `es`), advance `releaseId` in `docs/catalog.yaml` chained to `previousReleaseId`, and run
+`pnpm install --frozen-lockfile --ignore-scripts`, `pnpm docs:validate` and `pnpm test`.
 
 Images come in a light and a dark version, with alt text, and no text that exists only inside an image. Diagrams use
 Mermaid, so anyone can edit them.
+
+## Licensing
+
+Documentation content under `docs/` is licensed under [CC BY 4.0](docs/LICENSE). Validation scripts and repository
+tooling are licensed under [Apache-2.0](LICENSE).
 
 ## Language
 

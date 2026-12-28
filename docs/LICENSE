@@ -1,0 +1,12 @@
+Jarvix documentation is licensed under the Creative Commons Attribution 4.0 International license.
+
+Copyright (c) 2026 Jarvix.
+
+You are free to share and adapt this documentation for any purpose, provided that you give appropriate credit,
+provide a link to the license, and indicate if changes were made.
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Jarvix trademarks, third-party assets, the closed-source Jarvix Runtime software, and repository
+source code are not covered by this documentation license unless explicitly stated. Repository tooling and
+validation scripts are licensed under the Apache License 2.0 (see `/LICENSE`).

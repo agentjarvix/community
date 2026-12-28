@@ -1,0 +1,63 @@
+---
+id: capabilities-overview
+title: Capabilities
+description: Learn what Jarvix Capabilities are, how they differ from Services, and how apps and tenants toggle them.
+kind: guide
+lastReviewedAt: 2026-12-28
+canonicalUrl: https://agentjarvix.com/en/docs/capabilities-overview/
+---
+
+# Capabilities
+
+A **capability** is a modular package of what the agent knows how to do: **work with people**, **understand the owner
+and their business**, and **act in the real world**—from following up and negotiating to answering with business
+information, browsing websites, placing phone calls, handling email and calendar, making approved purchases and
+payments, and acting on outside signals.
+
+Capabilities are distinct from [Services](./services-overview.md):
+
+| | Capability | Service |
+| --- | --- | --- |
+| **Role** | What the agent knows how to do: work with people, understand the owner and their business, and act in the real world | A domain subject, with its own data, rules, and tests |
+| **Format** | Agent Plugins (`plugin.json`, `skills/`, optional MCP tools) | Standalone multi-tenant MCP application for any agent |
+| **Activation** | Turned on and off per application, tenant, and request | Connected over MCP to any app or agent |
+| **Examples** | Follow-up, Negotiation, Interview, Business Information, Media Reading, Learning, Web Search, Browser, Phone Calls, Email, Calendar, Purchases and Payments, External Signals | Cities of World, Providers, Reminders, Finances |
+
+Negotiating a price is a capability. The catalog of businesses that sell the service is a Service.
+
+## What is not a capability
+
+Talking with several people for one objective, participating in groups (`groupsEnabled`), requesting approvals
+(`approvalEnabled`), and answering people who write outside an open work (`answersStrangers`) are built into Jarvix
+Runtime. They are tenant settings or always-on behavior, not capabilities to install or turn on.
+
+## Three kinds of capabilities
+
+- **Core (`CORE`)** — built and maintained by the Jarvix team in `jarvix-capabilities` and run inside the Runtime
+  process. See the [Core capabilities catalog](./capabilities-catalog.md).
+- **Application (`APPLICATION`)** — instruction-only capabilities registered by your application via
+  `PUT /v1/capabilities/{name}`. They hold your business rules and are visible only to your application's tenants.
+- **Community (`COMMUNITY`)** — open capabilities in the Agent Plugins format published via pull request to the
+  `jarvix-capabilities` catalog and run in isolated processes with declared `access`.
+
+## Turning capabilities on and off
+
+Activation flows top-down across three levels:
+
+1. **Application** defines which capabilities its tenants are allowed to use (and fills any required model aliases).
+2. **Tenant** enables or disables individual capabilities—and overrides their settings—via
+   `PATCH /v1/tenants/{externalTenantId}` under `capabilities`.
+3. **Request** may narrow the active set with `capabilities` or override settings for that work with
+   `capabilitySettings`.
+
+If a capability declares `requires`, enabling it automatically enables the capabilities it needs (for example,
+enabling [Notice with Confirmation](./capabilities-catalog.md#notice-with-confirmation) also enables
+[Follow-up](./capabilities-catalog.md#follow-up)). Turning off a required capability while a dependent capability
+remains enabled is refused, and the refusal names the capability that needs it. Turning off a capability lets work
+already in progress finish with it, or your application can settle open work via
+`POST /v1/tenants/{externalTenantId}/work/settle`.
+
+## Next steps
+
+- Browse all capabilities in the [Capabilities catalog](./capabilities-catalog.md).
+- Build and register an instruction-only capability in [Write a capability](./write-a-capability.md).

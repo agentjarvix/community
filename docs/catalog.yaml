@@ -1,0 +1,221 @@
+schemaVersion: 1
+releaseId: docs-2026-12-28.2
+previousReleaseId: docs-2026-12-28.1
+sourceRepository: agentjarvix/community
+locales:
+  - slug: en
+    languageTag: en
+    label: English
+  - slug: pt
+    languageTag: pt-BR
+    label: Português
+  - slug: es
+    languageTag: es
+    label: Español
+navigation:
+  - id: start
+    labels:
+      en: Start
+      pt: Começar
+      es: Empezar
+    documents:
+      - what-is-jarvix
+      - quickstart
+      - coding-agent-skill
+      - channels
+  - id: build
+    labels:
+      en: Integrate
+      pt: Integrar
+      es: Integrar
+    documents:
+      - tenants
+      - requests-and-work
+      - webhooks
+      - mcp
+      - a2a
+  - id: capabilities
+    labels:
+      en: Capabilities
+      pt: Capabilities
+      es: Capabilities
+    documents:
+      - capabilities-overview
+      - capabilities-catalog
+      - write-a-capability
+  - id: services
+    labels:
+      en: Services
+      pt: Services
+      es: Services
+    documents:
+      - services-overview
+  - id: reference
+    labels:
+      en: Reference
+      pt: Referência
+      es: Referencia
+    documents:
+      - api-reference
+      - events-reference
+documents:
+  - id: docs-home
+    kind: landing
+    slug: ""
+    path: index.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: what-is-jarvix
+    kind: guide
+    slug: what-is-jarvix
+    path: what-is-jarvix.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: quickstart
+    kind: tutorial
+    slug: quickstart
+    path: quickstart.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: coding-agent-skill
+    kind: guide
+    slug: coding-agent-skill
+    path: coding-agent-skill.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: channels
+    kind: guide
+    slug: channels
+    path: channels.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: tenants
+    kind: guide
+    slug: tenants
+    path: tenants.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: requests-and-work
+    kind: guide
+    slug: requests-and-work
+    path: requests-and-work.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: webhooks
+    kind: guide
+    slug: webhooks
+    path: webhooks.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: mcp
+    kind: guide
+    slug: mcp
+    path: mcp.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: a2a
+    kind: guide
+    slug: a2a
+    path: a2a.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: capabilities-overview
+    kind: guide
+    slug: capabilities-overview
+    path: capabilities-overview.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: capabilities-catalog
+    kind: reference
+    slug: capabilities-catalog
+    path: capabilities-catalog.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: write-a-capability
+    kind: tutorial
+    slug: write-a-capability
+    path: write-a-capability.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: services-overview
+    kind: guide
+    slug: services-overview
+    path: services-overview.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: api-reference
+    kind: reference
+    slug: api-reference
+    path: api-reference.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete
+  - id: events-reference
+    kind: reference
+    slug: events-reference
+    path: events-reference.md
+    status: published
+    availability: available
+    owner: Jarvix
+    searchable: true
+    agentReadable: true
+    translationStatus: complete

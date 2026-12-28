@@ -1,0 +1,107 @@
+---
+id: api-reference
+title: Referência da API
+description: Referência completa dos endpoints HTTP, MCP e A2A do Jarvix Runtime, autenticação e erros.
+kind: reference
+lastReviewedAt: 2026-12-28
+canonicalUrl: https://agentjarvix.com/pt/docs/api-reference/
+---
+
+# Referência da API
+
+URL base do serviço hospedado: `https://api.agentjarvix.com`.
+
+Todas as rotas em `/v1/*` autenticam com `Authorization: Bearer $JARVIX_TOKEN` e usam corpos em JSON
+(`Content-Type: application/json`). O caminho simples é usar a **chave da aplicação** diretamente em servidores e
+ferramentas (nunca no código de uma página no navegador; uma chave revogada para de funcionar em até 10 minutos). Se
+preferir acessos curtos, troque a chave no endpoint de token OAuth 2.0 por um JWT Bearer válido por **10 minutos** e
+renove-o antes de expirar. Parâmetros de caminho (como `externalTenantId` ou `externalRequestId`) ficam restritos à
+aplicação autenticada.
+
+## Respostas de erro
+
+| Status | Formato do corpo | Significado |
+| --- | --- | --- |
+| `400` | `{ "error": "invalid_request", "fields": [{ "field", "message" }] }` | Falha de validação de schema, divergência entre corpo e caminho ou pré-condição de domínio (como pessoa nova sem `addresses` ou capability desligada em `capabilitySettings`). |
+| `401` | `{ "error": "unauthorized" }` | JWT Bearer ausente, inválido ou expirado. |
+| `404` | `{ "error": "unknown_tenant" }` (ou `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | Recurso não existe para esta aplicação. |
+| `409` | `{ "error": "tenant_exists" }` (ou `request_conflict` com `fields`, `capability_installed`, `missing_model`, `group_not_on_tenant_number`) | Conflito com o estado atual do recurso ou regra de domínio. |
+| `503` | `{ "error": "access_check_unavailable" }` ou `{ "error": "conversation_busy" }` (com `Retry-After: 30`) | Indisponibilidade temporária na verificação de acesso ou conversa ativa bloqueando exclusão—tente novamente após o intervalo. |
+
+## Tenants
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/v1/tenants` | Cria um tenant (`201 Created`, ou `409 tenant_exists`). `status` não é aceito em `POST` (`400`). |
+| `GET` | `/v1/tenants/{externalTenantId}` | Lê a configuração completa do tenant. |
+| `PATCH` | `/v1/tenants/{externalTenantId}` | Atualiza configurações do tenant (`null` restaura o padrão de campos opcionais; `status` é aceito aqui). Cada chave em `capabilities` substitui a entrada inteira daquela capability. |
+
+## Pedidos e trabalho
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/requests` | Envia `OBJECTIVE`, `CONVERSATION` ou `FACT` (`201` criado, `200` reenvio idempotente). Retorna `{ work: [...], next: null }` (`work: []` para `FACT`). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/requests/{externalRequestId}` | Altera um pedido aberto (`goal`, `people`, `approver`, `deadline`, `capabilitySettings`, `resultSchema`, etc.). Retorna `{ work: [...], next: null }`. |
+| `POST` | `/v1/tenants/{externalTenantId}/requests/{externalRequestId}/cancel` | Cancela um pedido aberto e avisa os participantes já contatados. Exige corpo JSON (mesmo `{}`; `reason` é opcional; sem corpo retorna `400`). Retorna `{ work: [...], next: null }`. |
+| `GET` | `/v1/tenants/{externalTenantId}/work` | Lista trabalhos em andamento (query: `capability`, cursor `after`). |
+| `GET` | `/v1/tenants/{externalTenantId}/work/{workId}` | Lê um trabalho com participantes, aprovações e resultado. |
+| `POST` | `/v1/tenants/{externalTenantId}/questions/{questionId}/answer` | Responde um `QUESTION_ASKED` (`{ "answer" }` ou `{ "unknown": true }`, `204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/work/{workId}/approvals/{approvalId}/approver` | Define ou substitui quem aprova um OK pendente (`204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/work/{workId}/confirm` | Confirma ou recusa um `CONFIRMATION_REQUESTED` (`{ "confirmed": true }` ou `{ "confirmed": false, "reason" }`, `204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/work/settle` | Conclui ou cancela trabalhos abertos (`{ "decision": "FINISH" | "CANCEL", "capability"?: "..." }`, `204`). |
+
+## Eventos (outbox)
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `GET` | `/v1/tenants/{externalTenantId}/events` | Lista **apenas eventos não entregues** guardados por até 30 dias (query: `workId`, cursor `after`). |
+
+## Pessoas
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/people/find` | Busca uma pessoa conhecida por endereço de canal no corpo (mantém telefones fora dos logs de URL). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/people` | Atualiza `name` e/ou `timeZone` de uma pessoa. |
+| `POST` | `/v1/tenants/{externalTenantId}/people/identify` | Vincula endereços a uma pessoa ou associa seu `externalPersonId` a um `personId` do Runtime. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/people` | Apaga tudo sobre uma pessoa no tenant (`204`, ou `503 conversation_busy` com `Retry-After: 30`; emite `PERSON_ERASED`). |
+
+## Grupos
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `GET` | `/v1/tenants/{externalTenantId}/groups` | Lista grupos de uma pessoa (exige `externalPersonId` ou `personId` na query, senão `400`; cursor `after` opcional). |
+| `POST` | `/v1/tenants/{externalTenantId}/groups` | Cria um grupo lógico da aplicação com membros conhecidos (`201`). |
+| `GET` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Lê detalhes e membros de um grupo. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Renomeia um grupo. |
+| `PUT` | `/v1/tenants/{externalTenantId}/groups/{groupId}/participation` | Altera como o Runtime participa de um grupo de WhatsApp no número do tenant. |
+| `PUT` | `/v1/tenants/{externalTenantId}/groups/{groupId}/members` | Adiciona um membro ao grupo. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/groups/{groupId}/members` | Remove um membro do grupo. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Apaga um grupo com sua conversa, arquivos e memória (`204`, ou `503 conversation_busy` com `Retry-After: 30`). |
+
+## Conversas
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/conversations/return` | Devolve ao Jarvix Runtime uma conversa que estava com a equipe do tenant (`204`). |
+
+## Capabilities da aplicação
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `PUT` | `/v1/capabilities/{name}` | Cria (`201`) ou substitui (`200`) uma capability da aplicação feita só de instruções. |
+| `GET` | `/v1/capabilities` | Lista os manifestos das capabilities registradas pela sua aplicação. |
+| `GET` | `/v1/capabilities/{name}` | Lê uma capability registrada com seu manifesto e instruções. |
+
+## MCP, A2A e saúde
+
+| Método | Caminho | Descrição |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/mcp` | Servidor MCP Streamable HTTP sem estado do tenant (outros métodos retornam `405 Allow: POST`). |
+| `GET` | `/v1/tenants/{externalTenantId}/a2a/.well-known/agent-card.json` | Agent Card A2A do tenant. |
+| `POST` | `/v1/tenants/{externalTenantId}/a2a` | Endpoint A2A JSON-RPC de tarefas do tenant. |
+| `GET` | `/health` | Verificação de saúde sem autenticação (`200`). |
+
+## Próximos passos
+
+- Consulte todos os 17 eventos de webhook na [Referência de eventos](./events-reference.md).
+- Veja exemplos completos em [Pedidos e trabalho](./requests-and-work.md) e [Webhooks](./webhooks.md).

@@ -1,0 +1,48 @@
+---
+id: services-overview
+title: Services
+description: Understand Jarvix Services—open multi-tenant MCP services for cities, providers, reminders, and finances.
+kind: guide
+lastReviewedAt: 2026-12-28
+canonicalUrl: https://agentjarvix.com/en/docs/services-overview/
+---
+
+# Services
+
+**Jarvix Services** are standalone, multi-tenant **MCP** applications that own domain subjects—their data, business
+rules, and tests. While Jarvix Runtime owns how to talk with people, Services own the subjects the agent works with.
+
+Services are open source (Apache-2.0 in `jarvix-services`) and work with **any** agent or application, with or without
+Jarvix Runtime.
+
+## How Services work
+
+- **No built-in agent:** Services never talk to people directly. When something happens in a service—such as a reminder
+  coming due—it emits a signed webhook notice (Standard Webhooks) to your application, and your application decides
+  whether to ask Jarvix Runtime to talk to the person.
+- **Multi-tenant from day 0:** Every call carries the verified application and `x-jarvix-tenant` (plus `x-jarvix-person`
+  and `x-jarvix-group` when relevant) using your application's own IDs. One application can never reach another's data.
+- **OAuth access:** Services validate the same short-lived OAuth Bearer JWTs as Jarvix Runtime.
+- **File passing:** Receipts, PDFs, and spreadsheets pass between Jarvix Runtime and a Service as MCP file resources
+  without going through the language model.
+
+## Services in `jarvix-services`
+
+| Service | What it owns | Status |
+| --- | --- | --- |
+| **`cities-of-world`** | World cities, geographic borders, and resolving which city a name refers to (exact matches first, up to 10 candidates, state/country disambiguation). | Core service |
+| **`providers`** | Service-provider catalog (Overture businesses and search across catalog, Google Places, and web), per-person history, and blocked providers. Depends on `cities-of-world`. | Core service |
+| **`reminders`** | Lists, tasks, reminders, daily summaries, and scheduled routines for a person or a group. Notifies your app when something is due. | Core service |
+| **`finances`** | Cashbooks, income/expense movements (double-entry model without exposing accounting jargon), computed balances, summaries, and reimbursement exports. | Core service |
+
+## Using a Service with or without Jarvix Runtime
+
+- **With Jarvix Runtime:** Connect the Service as an MCP server for your application (or for selected tenants). Runtime
+  forwards caller context via `x-jarvix-*` headers on every tool call. See [MCP](./mcp.md).
+- **Without Jarvix Runtime:** Call the Service directly from your own backend or AI agent over MCP with an OAuth Bearer
+  token and `x-jarvix-tenant` header.
+
+## Next steps
+
+- See the exact `x-jarvix-*` caller headers in [MCP](./mcp.md).
+- Review how Services and Capabilities complement each other in [Capabilities](./capabilities-overview.md).
