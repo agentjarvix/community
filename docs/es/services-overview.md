@@ -41,9 +41,9 @@ Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin 
 | **`reminders`** | Listas, tareas, recordatorios, resumen diario y rutinas periódicas de una persona o grupo. Avisa a tu app cuando vence algo. | Service del núcleo |
 | **`finances`** | Libros de caja, entradas y salidas (modelo de partida doble sin jerga contable), saldos calculados, resúmenes y exportaciones para reembolsos. | Service del núcleo |
 
-## Recordatorios y rutinas
+## Recordatorios, rutinas y próximos pasos en grupos
 
-El service `reminders` sigue tres reglas diseñadas para conversaciones privadas y en grupo:
+El service `reminders` sigue cuatro reglas diseñadas para conversaciones privadas y en grupo:
 
 - **Grupo o privado:** Lo que nace en un grupo va al grupo, y lo privado queda en privado. Un recordatorio de grupo sin
   responsable llega en un único mensaje al grupo y nunca insiste. Un recordatorio asignado (y el aviso de asignación)
@@ -62,6 +62,10 @@ El service `reminders` sigue tres reglas diseñadas para conversaciones privadas
   esa persona; cualquier miembro controla la de un grupo). Por defecto admite hasta 10 rutinas activas por persona y 10
   por grupo. Un fallo se avisa una vez mientras sigue la próxima ejecución; tres fallos seguidos pausan la rutina, y
   dos ejecuciones de la misma rutina nunca corren a la vez.
+- **Próximos pasos en grupos:** Cuando las personas de un grupo acuerdan tareas sin dirigirse a Jarvix, Jarvix espera a
+  que la conversación se calme, envía un solo mensaje al grupo con quién hace qué y pregunta si debe anotarlas—las
+  guarda solo tras un sí y no avisa a nadie en privado. Los avisos simples del día a día (como algo que se terminó o
+  completar una tarea ya guardada) siguen siendo automáticos, sin preguntar.
 
 ## Usar un Service con o sin Jarvix Runtime
 
