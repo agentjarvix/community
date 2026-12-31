@@ -3,7 +3,7 @@ id: channels
 title: Canais
 description: Conecte WhatsApp (oficial e Web), Telegram, Microsoft Teams, Slack e Discord e mantenha as sessões dos tenants saudáveis.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/pt/docs/channels/
 ---
 
@@ -39,6 +39,12 @@ Cada tenant conecta seus próprios números e bots como parte da configuração 
   número novo começa com volume menor e cresce na primeira semana, reservando parte da cota para responder quem escreve.
 - **Endereços:** Endereços do WhatsApp usam formato E.164 (por exemplo `+5545900000000`). O Jarvix identifica pessoas
   pelos seus próprios IDs ou pelo seu `externalPersonId`, não apenas pelo telefone.
+- **Participação em grupos:** Em grupos de WhatsApp, um desejo dito ao grupo para que o assistente faça algo conta como
+  pedido e é respondido, enquanto elogios ou conversas sobre o assistente ficam em silêncio e não abrem trabalho.
+- **Cópias de mensagens e exclusão:** A conexão do WhatsApp mantém uma cópia das mensagens enviadas e recebidas no
+  número separada do armazenamento de conversas do Runtime (atualmente sem prazo automático de expiração). Apagar uma
+  pessoa no Runtime não remove as mensagens dela da conexão do WhatsApp, e o agente avisa a pessoa sobre isso antes de
+  apagar seus dados.
 
 ## Conteúdo portável entre canais
 

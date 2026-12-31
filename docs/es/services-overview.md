@@ -3,7 +3,7 @@ id: services-overview
 title: Services
 description: Conoce los Jarvix Services—servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/es/docs/services-overview/
 ---
 
@@ -40,6 +40,32 @@ Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin 
 | **`providers`** | Catálogo de proveedores (negocios de Overture y búsqueda unificada en catálogo, Google Places y web), historial por persona y proveedores bloqueados. Depende de `cities-of-world`. | Service del núcleo |
 | **`reminders`** | Listas, tareas, recordatorios, resumen diario y rutinas periódicas de una persona o grupo. Avisa a tu app cuando vence algo. | Service del núcleo |
 | **`finances`** | Libros de caja, entradas y salidas (modelo de partida doble sin jerga contable), saldos calculados, resúmenes y exportaciones para reembolsos. | Service del núcleo |
+
+## Recordatorios, rutinas y próximos pasos en grupos
+
+El service `reminders` sigue cuatro reglas diseñadas para conversaciones privadas y en grupo:
+
+- **Grupo o privado:** Lo que nace en un grupo va al grupo, y lo privado queda en privado. Un recordatorio de grupo sin
+  responsable llega en un único mensaje al grupo y nunca insiste. Un recordatorio asignado (y el aviso de asignación)
+  también va al grupo nombrando al responsable; si insiste, las repeticiones van en privado solo al responsable. Quien
+  no está en el grupo recibe lo suyo en privado. Las personas pueden pedir cambiar el destino (entre grupo y privado;
+  sin responsable, solo quien lo creó puede moverlo a privado). Si Jarvix no puede escribir en el grupo, el
+  responsable—o quien lo creó si no hay responsable—recibe un aviso privado.
+- **Una alerta, un mensaje:** Cada alerta de recordatorio (en privado o en un grupo) sale como un único mensaje fijo
+  con su título y notas—ningún modelo la reescribe, y la conversación sigue normalmente cuando la persona responde.
+  Cuando insiste, Jarvix elige el próximo momento entre 15 minutos y 7 días adelante (respetando lo que la persona
+  indique sobre horarios y pasando insistencias nocturnas a la mañana siguiente).
+- **Rutinas:** Las rutinas programadas pertenecen al service `reminders` (aparte del resumen diario). A la hora fijada,
+  Jarvix ejecuta un trabajo por su cuenta y envía el resultado adonde se pidió la rutina—al grupo o en privado, con
+  opción de cambiarlo. Informa solo lo que cambió, o envía una línea corta si no hay novedades. Por conversación, las
+  personas pueden ver, pausar, reanudar, ejecutar ahora o borrar una rutina (las rutinas personales pertenecen solo a
+  esa persona; cualquier miembro controla la de un grupo). Por defecto admite hasta 10 rutinas activas por persona y 10
+  por grupo. Un fallo se avisa una vez mientras sigue la próxima ejecución; tres fallos seguidos pausan la rutina, y
+  dos ejecuciones de la misma rutina nunca corren a la vez.
+- **Próximos pasos en grupos:** Cuando las personas de un grupo acuerdan tareas sin dirigirse a Jarvix, Jarvix espera a
+  que la conversación se calme, envía un solo mensaje al grupo con quién hace qué y pregunta si debe anotarlas—las
+  guarda solo tras un sí y no avisa a nadie en privado. Los avisos simples del día a día (como algo que se terminó o
+  completar una tarea ya guardada) siguen siendo automáticos, sin preguntar.
 
 ## Usar un Service con o sin Jarvix Runtime
 

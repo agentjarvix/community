@@ -3,7 +3,7 @@ id: capabilities-catalog
 title: Catálogo de capabilities
 description: Referência das capabilities do Jarvix para lidar com pessoas, entender o dono e o negócio e agir no mundo real.
 kind: reference
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/pt/docs/capabilities-catalog/
 ---
 
@@ -21,13 +21,17 @@ no tenant) e não é uma capability.
 ### Follow-up
 
 Escreve novamente por conta própria no momento certo quando alguém não respondeu ou quando um trabalho aberto precisa
-de atenção. O ritmo e os limites de insistência seguem a configuração do tenant ou do pedido. Não insiste em trabalhos
-abertos por `Delegated Conversations`.
+de atenção. O ritmo e os limites de insistência seguem a configuração do tenant ou do pedido, insistindo no máximo três
+vezes sem resposta. Um follow-up sobre uma pessoa que nasceu em um grupo vai para esse grupo enquanto ela estiver lá
+(caso contrário no privado, podendo mudar de lugar a pedido nas duas direções). Quando um caso ganha uma nova data, o
+novo follow-up substitui os follow-ups agendados para a data anterior, mantendo intactos os compromissos sobre outros
+assuntos do mesmo caso. Não insiste em trabalhos abertos por `Delegated Conversations`.
 
 ### Delegated Conversations
 
 Permite que alguém em uma conversa peça ao Jarvix para avisar, perguntar ou combinar algo com outra pessoa (por
-exemplo, "avisa o Lucas que o ensaio mudou para as 20h"). Abre um trabalho próprio e retorna o resultado a quem pediu.
+exemplo, "avisa o Lucas que o ensaio mudou para as 20h"). Abre um trabalho próprio e devolve o resultado—bem como
+eventual resposta tardia após o encerramento—para onde o pedido foi feito (no grupo quando pedido lá, ou no privado).
 
 ### Notice with Confirmation
 
@@ -64,6 +68,12 @@ puro no chat.
 Responde com o que o dono e a equipe autorizada cadastraram sobre o negócio: horários, preços, documentos, políticas e
 regras (como descontos máximos). Busca fatos e documentos quando precisa, mantém as regras sempre presentes e pergunta
 à aplicação dados que mudam o tempo todo, como horários livres.
+
+Ao estudar sites e documentos do negócio (**Business Knowledge**), o estudo roda em duas passagens (páginas principais
+como início, sobre e preços primeiro, e o restante depois), confere cada afirmação contra o trecho exato citado e
+mantém as propostas separadas até a confirmação do dono (limites de valor nunca são extraídos de uma página sem
+perguntar). Com vários pods do Runtime rodando em paralelo, apenas um pod executa um estudo por vez, outro continua das
+partes não lidas se o primeiro parar, e desativar o tenant interrompe um estudo em andamento de forma limpa.
 
 ### Media Reading
 

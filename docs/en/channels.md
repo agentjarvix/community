@@ -3,7 +3,7 @@ id: channels
 title: Channels
 description: Connect WhatsApp (official and Web), Telegram, Microsoft Teams, Slack, and Discord and keep tenant sessions healthy.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/en/docs/channels/
 ---
 
@@ -39,6 +39,12 @@ Each tenant connects its own numbers and bots as part of tenant setup. The Runti
   with a lower daily volume and ramps up over its first week, reserving capacity for replies to people who write in.
 - **Addresses:** WhatsApp addresses use E.164 phone numbers (for example `+12125550199` or `+5545900000000`). Jarvix
   identifies people by its own IDs or your `externalPersonId`, not by phone number alone.
+- **Group participation:** In WhatsApp groups, a wish expressed to the group that the assistant do something counts as
+  a request to it, while praise or casual talk about the assistant stays silent and opens no work.
+- **Message copies and erasure:** The WhatsApp connection keeps a copy of messages sent and received on the number
+  separately from the Runtime's conversation store (currently with no automatic expiration deadline). Erasing one
+  person in the Runtime does not remove their messages from the WhatsApp connection, and the agent warns the person
+  about this before erasing their data.
 
 ## Portable content across channels
 

@@ -3,7 +3,7 @@ id: tenants
 title: Tenants
 description: Create, read, update, and deactivate isolated customer tenants with their own contact hours, personality, groups, and capabilities.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/en/docs/tenants/
 ---
 
@@ -83,6 +83,20 @@ exists for your application.
 In both cases, you can list open work with `GET /v1/tenants/{externalTenantId}/work` and tell Jarvix explicitly to
 finish or cancel it with `POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }` or
 `{ "decision": "CANCEL" }`, optionally scoped by `capability`).
+
+## Erasing a person or a tenant
+
+- **Erasing a person:** Cancels the person's open work first (letting contacted participants know it is no longer
+  needed), then removes the person's records and memory in that tenant. A person can ask the agent directly in private
+  chat to forget them, or an operator can run the Runtime's person-erasure command.
+- **Erasing a tenant:** The Runtime's tenant-erasure command shows matching IDs and counts before any deletion is
+  confirmed. Once confirmed, it closes the tenant to new messages, waits for active work to finish, releases its
+  WhatsApp number, erases its memory, removes its database records, and queues stored files for removal—safely
+  resuming from where it stopped if interrupted.
+- **WhatsApp copy of messages:** When a person asks an agent to erase their data (or is erased in the Runtime), the
+  agent warns that the WhatsApp connection keeps a copy of messages separately from the Runtime's per-person erasure
+  (currently with no automatic expiration deadline; releasing or erasing the whole number removes the account's data
+  from the connection).
 
 ## Next steps
 

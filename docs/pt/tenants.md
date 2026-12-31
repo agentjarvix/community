@@ -3,7 +3,7 @@ id: tenants
 title: Clientes (tenants)
 description: Crie, consulte, atualize e desative tenants isolados com horários de contato, personalidade, grupos e capabilities próprias.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/pt/docs/tenants/
 ---
 
@@ -84,6 +84,20 @@ existir na sua aplicação.
 Nos dois casos, você pode listar os trabalhos abertos em `GET /v1/tenants/{externalTenantId}/work` e dizer
 explicitamente ao Jarvix para concluí-los ou cancelá-los com `POST /v1/tenants/{externalTenantId}/work/settle`
 (`{ "decision": "FINISH" }` ou `{ "decision": "CANCEL" }`, opcionalmente filtrado por `capability`).
+
+## Apagar uma pessoa ou um tenant
+
+- **Apagar uma pessoa:** Cancela primeiro os trabalhos abertos da pessoa (avisando quem já foi contatado de que não é
+  mais necessário) e depois remove os registros e a memória dela naquele tenant. A própria pessoa pode pedir ao agente
+  em conversa privada para apagá-la, ou o operador pode executar o comando de exclusão de pessoa do Runtime.
+- **Apagar um tenant:** O comando de exclusão de tenant do Runtime mostra primeiro os IDs e contagens antes de qualquer
+  confirmação. Após confirmado, fecha o tenant para novas mensagens, aguarda trabalhos em andamento terminarem, libera
+  o número de WhatsApp, apaga a memória, remove os registros e coloca os arquivos armazenados na fila de remoção—com
+  retomada segura se for interrompido.
+- **Cópia das mensagens na conexão do WhatsApp:** Quando uma pessoa pede ao agente para apagar seus dados (ou é apagada
+  no Runtime), o agente avisa que a conexão do WhatsApp mantém uma cópia das mensagens separada da exclusão por pessoa
+  do Runtime (atualmente sem prazo automático de expiração; liberar ou apagar o número inteiro remove os dados da conta
+  na conexão).
 
 ## Próximos passos
 

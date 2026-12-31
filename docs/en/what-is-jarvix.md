@@ -3,7 +3,7 @@ id: what-is-jarvix
 title: What is Jarvix
 description: Understand Jarvix Runtime, the Jarvix product family, the two-state work model, and how business rules stay in your app.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/en/docs/what-is-jarvix/
 ---
 
@@ -52,7 +52,21 @@ of instructions. When a required rule is missing, Jarvix asks your app via `QUES
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Shared contracts, Zod schemas, webhook verification, and access helpers (`@agentjarvix/sdk`). | Open source (Apache-2.0; `npm install @agentjarvix/sdk`), pull requests welcome. |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | What the agent knows how to do: work with people, understand the owner and their business, and act in the real world (Agent Plugins format). | Open source (Apache-2.0), pull requests welcome. |
 | **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Multi-tenant MCP services for cities, providers, reminders, and finances. | Open source (Apache-2.0), pull requests welcome. |
+| **Jarvix Console** | Web panel for customers of the hosted service to create, configure, and manage agents. | Hosted service. |
 | **Jarvix Assistant** | Personal assistant on WhatsApp built on top of Jarvix Runtime. | Product. |
+
+## Hosted Console, plans, and models
+
+- **Free plan:** Every account on the hosted Console starts on the Free plan with **US$5 of usage once per account**,
+  **1 connected agent**, and up to **5 invitations in 24 hours**. An agent whose number was never connected does not
+  count toward the 1-agent limit; one that was connected counts even after deletion.
+- **On/off control on every agent page:** Whether an agent is active stays visible at the top right of every agent page
+  in the Console, where the owner can turn it on or off immediately while keeping its configuration and history. For an
+  agent that has never been opened, turning it on leads directly to what is still missing.
+- **Default models:** Jarvix maintains one default model list (with reserves) shared across the hosted service. The
+  Console and every agent created in it follow this default automatically—there is no model choice to manage, and
+  updates to the default reach every agent on its next run. Applications with custom setups can still define their own
+  models per alias, falling back to the creating application and then to the shared default.
 
 ## Open standards
 

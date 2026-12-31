@@ -3,7 +3,7 @@ id: requests-and-work
 title: Requests and work
 description: Send objectives, conversations, and facts; configure mandates, approvals, result schemas, changes, and cancellations.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/en/docs/requests-and-work/
 ---
 
@@ -90,6 +90,20 @@ Talking with several people for one objective is built into Jarvix Runtime—it 
 candidates in `people` (or let Jarvix discover them via a service); the runtime talks to up to `maximumActiveContacts`
 at the same time (tenant default `3`), skips unregistered numbers, keeps each offer separate with its message as
 evidence, and politely lets remaining contacts know when one option is chosen.
+
+## Updates, late replies, and quoted messages
+
+- **Updates only when worth telling:** Jarvix sends progress updates only when the person can decide or act on the news
+  now, or when it changes what they were told to expect—grouping minor steps into the next message instead of sending
+  noisy updates. Replies to what the person wrote, approval requests, urgent matters, requested reminders, and how the
+  work ended always go through right away. An initial price waits for the complete offer (within the work's normal
+  wait).
+- **Late replies after work closes:** When a participant replies after a piece of work has already closed, Jarvix tells
+  your application who the work was for and where its updates go—its group, or the person in private—so the late reply
+  reaches the right place (falling back to the requester in private if Jarvix can no longer write in that group).
+- **Quoted messages identify the request:** When a person replies by quoting a message that Jarvix sent for a
+  request—for example answering "done" on one of several similar reminders—Jarvix knows which exact request that quoted
+  message came from without having to guess or ask which one.
 
 ## Groups and files in a request
 

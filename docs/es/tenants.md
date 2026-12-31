@@ -3,7 +3,7 @@ id: tenants
 title: Clientes (tenants)
 description: Crea, consulta, actualiza y desactiva tenants aislados con horarios de contacto, personalidad, grupos y capabilities propias.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/es/docs/tenants/
 ---
 
@@ -83,6 +83,20 @@ ya existe para tu aplicación.
 En ambos casos puedes listar el trabajo abierto con `GET /v1/tenants/{externalTenantId}/work` e indicar explícitamente
 a Jarvix que lo concluya o lo cancele con `POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }`
 o `{ "decision": "CANCEL" }`, opcionalmente filtrado por `capability`).
+
+## Borrar una persona o un tenant
+
+- **Borrar una persona:** Cancela primero el trabajo abierto de la persona (avisando a quienes fueron contactados que
+  ya no hace falta) y después elimina sus registros y memoria en ese tenant. La propia persona puede pedir al agente en
+  un chat privado que la olvide, o el operador puede ejecutar el comando de borrado de persona del Runtime.
+- **Borrar un tenant:** El comando de borrado de tenant del Runtime muestra primero los IDs y conteos antes de
+  confirmar cualquier eliminación. Una vez confirmado, cierra el tenant a nuevos mensajes, espera a que termine el
+  trabajo activo, libera su número de WhatsApp, borra su memoria, elimina sus registros y pone los archivos almacenados
+  en cola de borrado—retomando de forma segura desde donde se detuvo si se interrumpe.
+- **Copia de mensajes en la conexión de WhatsApp:** Cuando una persona pide al agente borrar sus datos (o es borrada en
+  el Runtime), el agente advierte que la conexión de WhatsApp conserva una copia de los mensajes aparte del borrado por
+  persona del Runtime (por ahora sin plazo automático de vencimiento; liberar o borrar el número completo elimina los
+  datos de la cuenta en la conexión).
 
 ## Siguientes pasos
 

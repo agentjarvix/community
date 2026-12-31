@@ -3,7 +3,7 @@ id: requests-and-work
 title: Pedidos y trabajo
 description: Envía objetivos, conversaciones y hechos; configura mandato, aprobaciones, esquema de resultado, cambios y cancelación.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/es/docs/requests-and-work/
 ---
 
@@ -90,6 +90,21 @@ Hablar con varias personas por un mismo objetivo forma parte del núcleo de Jarv
 active. Pasa los contactos en `people` (o deja que Jarvix los busque con un service); el runtime habla hasta con
 `maximumActiveContacts` personas a la vez (valor por defecto `3`), omite números sin registro, guarda cada oferta por
 separado con su mensaje como evidencia y avisa con cortesía a los demás cuando se elige una opción.
+
+## Actualizaciones, respuestas tardías y mensajes citados
+
+- **Actualizaciones solo cuando vale la pena avisar:** Jarvix envía novedades del avance solo cuando la persona puede
+  decidir o hacer algo con ellas ahora, o cuando cambia lo que se le había dicho esperar—agrupando pasos menores en el
+  siguiente mensaje en lugar de enviar avisos innecesarios. La respuesta a lo que escribió la persona, un pedido de
+  visto bueno, algo urgente, un recordatorio pedido y el cierre del trabajo siempre se envían de inmediato. Un primer
+  precio espera a la oferta completa (dentro de la espera normal del trabajo).
+- **Respuesta tardía después del cierre:** Cuando un participante responde después de que el trabajo cerró, Jarvix
+  indica a tu aplicación para quién se hizo el trabajo y adónde van sus actualizaciones—su grupo o la persona en
+  privado—para que la respuesta llegue al lugar correcto (o en privado a quien lo pidió si Jarvix ya no puede escribir
+  en ese grupo).
+- **El mensaje citado identifica el pedido:** Cuando una persona responde citando un mensaje que Jarvix envió por un
+  pedido—por ejemplo respondiendo "hecho" sobre uno de varios recordatorios parecidos—Jarvix sabe exactamente a qué
+  pedido corresponde ese mensaje citado, sin tener que adivinar ni preguntar cuál era.
 
 ## Grupos y archivos en un pedido
 

@@ -3,7 +3,7 @@ id: services-overview
 title: Services
 description: Understand Jarvix Services—multi-tenant MCP services for cities, providers, reminders, and finances.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/en/docs/services-overview/
 ---
 
@@ -38,6 +38,32 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
 | **`providers`** | Service-provider catalog (Overture businesses and search across catalog, Google Places, and web), per-person history, and blocked providers. Depends on `cities-of-world`. | Core service |
 | **`reminders`** | Lists, tasks, reminders, daily summaries, and scheduled routines for a person or a group. Notifies your app when something is due. | Core service |
 | **`finances`** | Cashbooks, income/expense movements (double-entry model without exposing accounting jargon), computed balances, summaries, and reimbursement exports. | Core service |
+
+## Reminders, routines, and group next steps
+
+The `reminders` service follows four rules designed for both private and group chats:
+
+- **Group or private:** What starts in a group stays in that group, and what is private stays private. An unassigned
+  group reminder arrives as one message in the group and never insists. An assigned reminder (and its assignment
+  notice) also goes to the group, naming the assignee; if it insists, repetitions go privately to the assignee only.
+  Someone who is not in the group receives theirs in private. People can ask to change where alerts arrive (between
+  group and private; for an unassigned reminder, only its creator can move it to private). If Jarvix cannot write in
+  the group, the assignee—or the creator when unassigned—receives a private notice.
+- **One alert, one message:** Every reminder alert (in private or in a group) goes out as one fixed message with its
+  title and notes—no model rewrites it, and the conversation continues normally when the person replies. When a
+  reminder insists, Jarvix picks the next time between 15 minutes and 7 days ahead (respecting what the person asks
+  about timing, and deferring night-time insistence to the next morning).
+- **Routines:** Scheduled routines belong to the `reminders` service (separate from the daily summary). At a set time,
+  Jarvix runs a piece of work on its own and sends the result where the routine was asked for—in the group or in
+  private, movable on request. It reports only what changed, or sends one short line when nothing is new. In
+  conversation, people can view, pause, resume, run now, or delete a routine (personal routines belong only to that
+  person; any member controls a group's). Active routines default to 10 per person and 10 per group. A failure is
+  reported once while the next run continues; three failures in a row pause the routine, and two runs of the same
+  routine never overlap.
+- **Group next steps:** When people in a group agree on tasks without addressing Jarvix directly, Jarvix waits for the
+  conversation to settle, then sends a single message in the group listing who does what and asks whether to note
+  them—saving them only after a yes and telling nobody in private. Small everyday items (such as running out of
+  supplies or completing an existing task) stay automatic without asking.
 
 ## Using a Service with or without Jarvix Runtime
 

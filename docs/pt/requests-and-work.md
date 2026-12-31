@@ -3,7 +3,7 @@ id: requests-and-work
 title: Pedidos e trabalho
 description: Envie objetivos, conversas e fatos; configure mandato, aprovações, schema de resultado, alterações e cancelamentos.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2026-12-31
 canonicalUrl: https://agentjarvix.com/pt/docs/requests-and-work/
 ---
 
@@ -90,6 +90,21 @@ Falar com várias pessoas por um mesmo objetivo faz parte do núcleo do Jarvix R
 Informe os contatos em `people` (ou deixe o Jarvix buscá-los por um service); o runtime fala com até
 `maximumActiveContacts` pessoas ao mesmo tempo (padrão `3` no tenant), pula números sem registro, guarda cada oferta
 separada com a mensagem como evidência e avisa com educação os demais contatos quando uma opção é escolhida.
+
+## Atualizações, respostas tardias e mensagens citadas
+
+- **Atualizações só quando valem a pena:** O Jarvix envia novidades do andamento apenas quando a pessoa pode decidir ou
+  agir agora, ou quando algo muda o que foi combinado esperar—juntando passos intermediários na próxima mensagem em vez
+  de mandar avisos em excesso. A resposta ao que a pessoa escreveu, um pedido de OK, algo urgente, um lembrete pedido e
+  o encerramento do trabalho sempre vão na hora. Um primeiro preço aguarda a oferta completa (dentro da espera normal do
+  trabalho).
+- **Resposta tardia após o encerramento:** Quando um participante responde depois que o trabalho já fechou, o Jarvix
+  informa à aplicação para quem o trabalho foi feito e para onde vão as atualizações—o grupo de origem ou a pessoa no
+  privado—para que a resposta chegue ao lugar certo (caindo no privado de quem pediu se o Jarvix não puder mais
+  escrever naquele grupo).
+- **Mensagem citada identifica o pedido:** Quando uma pessoa responde citando uma mensagem que o Jarvix enviou por um
+  pedido—por exemplo respondendo "feito" em cima de um entre vários lembretes parecidos—o Jarvix sabe exatamente de
+  qual pedido aquela mensagem veio, sem precisar adivinhar ou perguntar qual é.
 
 ## Grupos e arquivos em um pedido
 
