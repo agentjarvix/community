@@ -50,11 +50,10 @@ O service `reminders` segue três regras pensadas para conversas privadas e em g
   atribuição) também vai para o grupo, citando o responsável; se insistir, as repetições vão no privado apenas para o
   responsável. Quem não está no grupo recebe no privado. Qualquer pessoa pode pedir para mudar o destino (entre grupo
   e privado; sem responsável, apenas quem criou pode pedir no privado). Se o Jarvix não puder escrever no grupo, o
-  responsável—ou quem criou, quando não há responsável—recebe um aviso privado.
+  responsável recebe um aviso privado.
 - **Um alerta, uma mensagem:** Todo alerta de lembrete (no privado ou no grupo) sai em uma única mensagem fixa com o
-  título e as notas—nenhum modelo a reescreve, e a conversa segue normalmente quando a pessoa responde. Quando insiste,
-  o Jarvix escolhe o próximo horário entre 15 minutos e 7 dias à frente (respeitando o que a pessoa pedir sobre horário
-  e adiando insistências noturnas para a manhã seguinte).
+  título e as notas, e a conversa segue normalmente quando a pessoa responde. Quando insiste, o Jarvix escolhe o próximo
+  horário entre 15 minutos e 7 dias à frente—inclusive à noite—respeitando o que a pessoa pedir sobre horário.
 - **Rotinas:** Rotinas agendadas pertencem ao service `reminders` (separadas do resumo diário). No horário definido, o
   Jarvix executa um trabalho por conta própria e envia o resultado onde a rotina foi pedida—no grupo ou no privado,
   podendo mudar de lugar a pedido. Ela conta apenas o que mudou, ou envia uma linha curta quando não há novidade. Pela

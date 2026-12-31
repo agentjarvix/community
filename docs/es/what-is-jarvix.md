@@ -3,7 +3,7 @@ id: what-is-jarvix
 title: Qué es Jarvix
 description: Entiende Jarvix Runtime, la familia de productos Jarvix, el modelo de dos estados y por qué las reglas viven en tu app.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/es/docs/what-is-jarvix/
 ---
 
@@ -54,23 +54,7 @@ de inventarla.
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Contratos compartidos, esquemas Zod, verificación de webhook y utilidades de acceso (`@agentjarvix/sdk`). | Código abierto (Apache-2.0; `npm install @agentjarvix/sdk`), abierto a pull requests. |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | Lo que el agente sabe hacer: trabajar con personas, entender al dueño y su negocio y actuar en el mundo real (formato Agent Plugins). | Código abierto (Apache-2.0), abierto a pull requests. |
 | **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas. | Código abierto (Apache-2.0), abierto a pull requests. |
-| **Jarvix Console** | Panel web para que clientes del servicio alojado creen, configuren y gestionen agentes. | Servicio alojado. |
 | **Jarvix Assistant** | Asistente personal en WhatsApp construido sobre Jarvix Runtime. | Producto. |
-
-## Console alojado, planes y modelos
-
-- **Plan gratuito:** Cada cuenta en el Console alojado empieza en el plan gratuito con **US$5 de uso una vez por
-  cuenta**, **1 agente conectado** y hasta **5 invitaciones en 24 horas**. Un agente cuyo número nunca se conectó no
-  ocupa el cupo de 1 agente; uno que sí se conectó cuenta incluso después de borrarse.
-- **Control de encendido/apagado en cada página del agente:** El estado activo del agente permanece siempre visible en
-  la esquina superior derecha de todas las páginas del agente en el Console, donde el dueño puede encenderlo o apagarlo
-  al instante conservando su configuración e historial. Si el agente nunca se abrió, encenderlo lleva directo a lo que
-  aún falta.
-- **Modelos por defecto:** Jarvix mantiene una única lista predeterminada de modelos (con respaldos) compartida en el
-  servicio alojado. El Console y todos los agentes creados allí siguen este valor predeterminado automáticamente—no hay
-  selector de modelos que gestionar, y los cambios llegan a cada agente en su siguiente ejecución. Las aplicaciones con
-  configuración propia pueden definir sus propios modelos por alias, recurriendo a la aplicación creadora y luego al
-  valor predeterminado compartido.
 
 ## Estándares abiertos
 

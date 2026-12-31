@@ -3,7 +3,7 @@ id: what-is-jarvix
 title: O que é o Jarvix
 description: Entenda o Jarvix Runtime, a família de produtos Jarvix, o modelo de dois estados e por que as regras ficam no seu app.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2026-12-28
 canonicalUrl: https://agentjarvix.com/pt/docs/what-is-jarvix/
 ---
 
@@ -53,21 +53,7 @@ inventar uma.
 | **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** | Contratos compartilhados, schemas Zod, verificação de webhook e helpers de acesso (`@agentjarvix/sdk`). | Código aberto (Apache-2.0; `npm install @agentjarvix/sdk`), aberto a pull requests. |
 | **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** | O que o agente sabe fazer: lidar com pessoas, entender o dono e o negócio dele e agir no mundo real (formato Agent Plugins). | Código aberto (Apache-2.0), aberto a pull requests. |
 | **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** | Serviços MCP multi-tenant para cidades, prestadores, lembretes e finanças. | Código aberto (Apache-2.0), aberto a pull requests. |
-| **Jarvix Console** | Painel web para clientes do serviço hospedado criarem, configurarem e gerenciarem agentes. | Serviço hospedado. |
 | **Jarvix Assistant** | Assistente pessoal no WhatsApp construído sobre o Jarvix Runtime. | Produto. |
-
-## Painel hospedado (Console), planos e modelos
-
-- **Plano gratuito:** Toda conta no Console hospedado começa no plano gratuito com **US$ 5 de uso uma vez por conta**,
-  **1 agente conectado** e até **5 convites em 24 horas**. Um agente cujo número nunca foi conectado não consome a vaga
-  de 1 agente; um agente que já teve número conectado conta mesmo depois de apagado.
-- **Controle ligar/desligar em toda página do agente:** O estado ativo do agente fica sempre visível no canto superior
-  direito de todas as páginas do agente no Console, onde o dono liga ou desliga na hora sem perder configurações nem
-  histórico. Em um agente que nunca foi aberto, ligar leva direto ao que ainda falta configurar.
-- **Modelos padrão:** O Jarvix mantém uma única lista padrão de modelos (com reservas) compartilhada no serviço
-  hospedado. O Console e todos os agentes criados nele seguem esse padrão automaticamente—não há escolha de modelo para
-  gerenciar, e alterações no padrão valem na próxima execução. Aplicações com configuração própria ainda podem definir
-  seus modelos por alias, recorrendo à aplicação criadora e depois ao padrão compartilhado.
 
 ## Padrões abertos
 

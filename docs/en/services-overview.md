@@ -48,11 +48,11 @@ The `reminders` service follows three rules designed for both private and group 
   notice) also goes to the group, naming the assignee; if it insists, repetitions go privately to the assignee only.
   Someone who is not in the group receives theirs in private. People can ask to change where alerts arrive (between
   group and private; for an unassigned reminder, only its creator can move it to private). If Jarvix cannot write in
-  the group, the assignee—or the creator when unassigned—receives a private notice.
+  the group, the assignee receives a private notice.
 - **One alert, one message:** Every reminder alert (in private or in a group) goes out as one fixed message with its
-  title and notes—no model rewrites it, and the conversation continues normally when the person replies. When a
-  reminder insists, Jarvix picks the next time between 15 minutes and 7 days ahead (respecting what the person asks
-  about timing, and deferring night-time insistence to the next morning).
+  title and notes, and the conversation continues normally when the person replies. When a reminder insists, Jarvix
+  picks the next time between 15 minutes and 7 days ahead—including at night—while respecting what the person asks
+  about timing.
 - **Routines:** Scheduled routines belong to the `reminders` service (separate from the daily summary). At a set time,
   Jarvix runs a piece of work on its own and sends the result where the routine was asked for—in the group or in
   private, movable on request. It reports only what changed, or sends one short line when nothing is new. In

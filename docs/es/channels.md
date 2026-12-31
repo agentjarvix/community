@@ -44,10 +44,6 @@ por tenant.
 - **Participación en grupos:** En grupos de WhatsApp, un deseo expresado al grupo para que el asistente haga algo
   cuenta como un pedido y se responde, mientras que los elogios o comentarios sobre el asistente quedan en silencio y
   no abren trabajo.
-- **Copias de mensajes y borrado:** La conexión de WhatsApp conserva una copia de los mensajes enviados y recibidos en
-  el número aparte del almacén de conversaciones del Runtime (por ahora sin plazo automático de vencimiento). Borrar a
-  una persona en el Runtime no elimina sus mensajes de la conexión de WhatsApp, y el agente advierte a la persona sobre
-  esto antes de borrar sus datos.
 
 ## Contenido portable entre canales
 

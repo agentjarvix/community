@@ -21,11 +21,12 @@ on the tenant) and is not a capability.
 ### Follow-up
 
 Writes again automatically at the right moment when someone has not replied or when an open piece of work needs
-attention. Insistence cadence and limits follow the tenant's or request's settings, insisting at most three more times
-without an answer. A follow-up about one person that started in a group goes to that group while the person is in it
-(otherwise in private, and movable in either direction on request). When a case moves to a new date, the new follow-up
-replaces the earlier follow-ups scheduled for the previous date, while follow-ups for other commitments in the same
-case stay intact. Follow-up does not insist on work opened by `Delegated Conversations` unless configured otherwise.
+attention. The tenant or the request sets the insistence cadence and limit; without a choice, Follow-up sends at most
+three more messages after the first without an answer. A follow-up about one person that started in a group goes to
+that group while the person is in it (otherwise in private, and movable in either direction on request). When a case
+moves to a new date, the new follow-up replaces the earlier follow-ups scheduled for the previous date, while
+follow-ups for other commitments in the same case stay intact. Follow-up does not insist on work opened by
+`Delegated Conversations` unless configured otherwise.
 
 ### Delegated Conversations
 
@@ -69,12 +70,6 @@ text in a chat channel.
 Answers using what the owner and authorized team registered for the business: hours, prices, documents, policies, and
 rules (such as maximum discounts). Searches facts and documents when needed while always keeping business rules in
 context, and asks the application for live data such as open time slots.
-
-When studying a business's sites and documents (**Business Knowledge**), the study runs in two passes (key pages such
-as home, about, and prices first, then the rest), verifies every extracted statement against its exact quoted passage,
-and keeps proposals separate until the owner confirms them (value limits are never taken from a page without asking).
-Across multiple Runtime pods, only one pod runs a given study at a time, another picks up from unread parts if the
-first stops, and turning the tenant off stops an active study cleanly.
 
 ### Media Reading
 
