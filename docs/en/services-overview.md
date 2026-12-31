@@ -39,9 +39,9 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
 | **`reminders`** | Lists, tasks, reminders, daily summaries, and scheduled routines for a person or a group. Notifies your app when something is due. | Core service |
 | **`finances`** | Cashbooks, income/expense movements (double-entry model without exposing accounting jargon), computed balances, summaries, and reimbursement exports. | Core service |
 
-## Reminders, routines, and group next steps
+## Reminders and routines
 
-The `reminders` service follows four rules designed for both private and group chats:
+The `reminders` service follows three rules designed for both private and group chats:
 
 - **Group or private:** What starts in a group stays in that group, and what is private stays private. An unassigned
   group reminder arrives as one message in the group and never insists. An assigned reminder (and its assignment
@@ -60,10 +60,6 @@ The `reminders` service follows four rules designed for both private and group c
   person; any member controls a group's). Active routines default to 10 per person and 10 per group. A failure is
   reported once while the next run continues; three failures in a row pause the routine, and two runs of the same
   routine never overlap.
-- **Group next steps:** When people in a group agree on tasks without addressing Jarvix directly, Jarvix waits for the
-  conversation to settle, then sends a single message in the group listing who does what and asks whether to note
-  them—saving them only after a yes and telling nobody in private. Small everyday items (such as running out of
-  supplies or completing an existing task) stay automatic without asking.
 
 ## Using a Service with or without Jarvix Runtime
 
