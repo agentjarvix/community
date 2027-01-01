@@ -1,17 +1,17 @@
 ---
 id: services-overview
 title: Services
-description: Conoce los Jarvix Services—servicios MCP multi-tenant para ciudades, proveedores, recordatorios y finanzas.
+description: Conoce los Jarvix Services—servicios MCP multi-tenant para ciudades, proveedores, recordatorios, finanzas, base de conocimiento y navegador web.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/services-overview/
 ---
 
 # Services
 
-Los **Jarvix Services** son aplicaciones **MCP** independientes y multi-tenant dueñas de temas de dominio—con sus
-propios datos, reglas y pruebas. Mientras Jarvix Runtime se encarga de cómo hablar con personas, los Services se
-encargan de los temas con los que trabaja el agente.
+Los **Jarvix Services** son aplicaciones **MCP** independientes y multi-tenant dueñas de temas de dominio y motores
+compartidos—con sus propios datos, reglas y pruebas. Mientras Jarvix Runtime se encarga de cómo hablar con personas, los
+Services se encargan de los temas y las fuentes con las que trabaja el agente.
 
 Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin Jarvix Runtime.
 
@@ -22,12 +22,13 @@ Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin 
   hable con la persona.
 - **Acceso OAuth verificado primero:** Cada llamada debe incluir un JWT Bearer OAuth 2.0 válido en
   `Authorization: Bearer`. Los Services validan esa credencial primero (respondiendo `401` si falta o es inválida)
-  antes de leer cualquier cabecera `x-jarvix-*` (`createAccessVerifier` y `readServiceCaller` en
+  antes de leer cualquier cabecera `x-jarvix-*` (`createAccessVerifier`, `readServiceCaller` y `readPlatformCaller` en
   `@agentjarvix/sdk/access`).
-- **Multi-tenant desde el día 0:** Una vez verificado quien llama, `x-jarvix-tenant` (además de `x-jarvix-person` y
-  `x-jarvix-group` cuando corresponde) acota la llamada a los IDs de tu app. Una aplicación nunca accede a datos de
-  otra. Consulta [MCP](./mcp.md) para ver la verificación de la credencial y la lectura de cabeceras.
-- **Revisiones MCP (`2026-07-28` y `2025-11-25`):** Los cuatro Jarvix Services sirven ambas revisiones MCP en la misma
+- **Multi-tenant desde el día 0:** Una vez verificado quien llama, `x-jarvix-platform`, `x-jarvix-tenant` y
+  `x-jarvix-agent` (además de `x-jarvix-person` y `x-jarvix-group` cuando corresponde) acotan la llamada a los IDs de tu
+  plataforma. Una plataforma o tenant nunca accede a datos de otro. Consulta [MCP](./mcp.md) para la verificación de
+  credenciales y lectura de cabeceras.
+- **Revisiones MCP (`2026-07-28` y `2025-11-25`):** Los Jarvix Services sirven ambas revisiones MCP en la misma
   dirección; tu biblioteca cliente elige la revisión sin ninguna configuración en el servidor.
 - **Archivos:** Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y un Service como recursos de archivo MCP,
   sin pasar por el modelo de lenguaje.
@@ -37,9 +38,30 @@ Los Jarvix Services funcionan con **cualquier** agente o aplicación, con o sin 
 | Service | Qué cubre | Estado |
 | --- | --- | --- |
 | **`cities-of-world`** | Ciudades del mundo, fronteras geográficas y resolución de a qué ciudad corresponde un nombre (coincidencia exacta primero, hasta 10 resultados, desambiguación por estado/país). | Service del núcleo |
-| **`providers`** | Catálogo de proveedores (negocios de Overture y búsqueda unificada en catálogo, Google Places y web), historial por persona y proveedores bloqueados. Depende de `cities-of-world`. | Service del núcleo |
+| **`providers`** | Catálogo de proveedores (negocios de Overture Maps y búsqueda unificada en el catálogo, directorios de lugares y la web), historial por persona y proveedores bloqueados. Depende de `cities-of-world`. | Service del núcleo |
 | **`reminders`** | Listas, tareas, recordatorios, resumen diario y rutinas periódicas de una persona o grupo. Avisa a tu app cuando vence algo. | Service del núcleo |
 | **`finances`** | Libros de caja, entradas y salidas (modelo de partida doble sin jerga contable), saldos calculados, resúmenes y exportaciones para reembolsos. | Service del núcleo |
+| **`knowledge-base`** | Lee sitios enteros registrados (incluidas páginas renderizadas por script mediante `web-browser` y los PDFs, documentos Word y hojas de cálculo a los que enlazan), archivos enviados por el dueño (PDFs de hasta 200 páginas y 25 MB, fotos y audios transcritos) y notas del equipo. Divide los documentos según su estructura en pasajes versionados revisados periódicamente para que cada respuesta nombre su fuente exacta. | Service del núcleo |
+| **`web-browser`** | Abre páginas web renderizadas por script en sesiones limpias (alcanzando solo direcciones públicas `http`/`https`, con colas separadas para conversaciones en vivo y lectura de sitios) y ejecuta visitas en navegadores aislados por persona sobre sitios registrados. | Service del núcleo |
+
+## Base de Conocimiento y Sitios registrados
+
+`knowledge-base` y `web-browser` trabajan juntos para que el agente pueda tanto **responder con lo que el negocio ya
+escribió** como **usar los sistemas que el dueño registró**:
+
+- **Lectura anticipada y cita de fuentes:** Cuando el dueño registra un sitio o sube archivos, `knowledge-base` lee por
+  adelantado cada página y archivo compatible dentro del sitio—abriendo las páginas renderizadas por script con
+  `web-browser` cuando la lectura simple llega vacía—y guarda pasajes versionados según la estructura del documento. Al
+  responder, el agente usa estrictamente los pasajes encontrados y nombra la fuente exacta (sin completar con
+  conocimiento general; las preguntas sin respuesta en los documentos se registran y se dirigen al `notFoundPlace` del
+  agente).
+- **Uso de un sitio registrado:** Un sitio se registra una sola vez con su dirección, inicio de sesión sellado opcional
+  (usuario, contraseña y clave de autenticador, nunca expuestos al modelo), si atiende solo a `TEAM` o a `EVERYONE`, y
+  hasta 4,000 caracteres de guía en texto libre indicando qué buscar o hacer allí. Cada persona recibe una sesión de
+  navegador aislada: el agente consulta datos, envía formularios de una página o deja preguntas y vuelve después por la
+  respuesta, trayendo el resultado a la misma conversación. Todo envío espera un visto bueno explícito para esa página,
+  esos campos y ese botón, salvo que el dueño haya autorizado ese botón en la lista del sitio (y sigue esperando visto
+  bueno si algún campo de texto libre incluye datos personales de quien pidió).
 
 ## Recordatorios, rutinas y próximos pasos en grupos
 
@@ -69,10 +91,10 @@ El service `reminders` sigue cuatro reglas diseñadas para conversaciones privad
 
 ## Usar un Service con o sin Jarvix Runtime
 
-- **Con Jarvix Runtime:** Conecta el Service como servidor MCP de tu aplicación (o de los tenants que elijas). El
-  Runtime reenvía el contexto en las cabeceras `x-jarvix-*`. Consulta [MCP](./mcp.md).
+- **Con Jarvix Runtime:** Conecta el Service como servidor MCP de tu plataforma (y opcionalmente indica qué services usa
+  cada agente en `services`). El Runtime reenvía el contexto en las cabeceras `x-jarvix-*`. Consulta [MCP](./mcp.md).
 - **Sin Jarvix Runtime:** Llama al Service directamente desde tu backend o agente de IA por MCP con tu token Bearer
-  OAuth y la cabecera `x-jarvix-tenant`.
+  OAuth y las cabeceras `x-jarvix-platform`, `x-jarvix-tenant` y `x-jarvix-agent`.
 
 ## Siguientes pasos
 

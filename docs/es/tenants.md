@@ -1,33 +1,74 @@
 ---
 id: tenants
-title: Clientes (tenants)
-description: Crea, consulta, actualiza y desactiva tenants aislados con horarios de contacto, personalidad, grupos y capabilities propias.
+title: Tenants, agentes y apps
+description: Modela plataformas, tenants, agentes y apps conectadas, y configura Base de Conocimiento, Sitios, Ayuda del Equipo y borrado de datos.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/tenants/
 ---
 
-# Clientes (tenants)
+# Tenants, agentes y apps
 
-Un **tenant** es un cliente de tu aplicación—por ejemplo, un gimnasio, una clínica o una tienda. Jarvix mantiene
-números, personas, grupos, conversaciones, memoria y capabilities completamente separados para cada tenant.
+Jarvix separa **quién es el cliente del negocio**, **quién habla con las personas** y **qué sistemas llaman a la API**:
 
-Identificas cada tenant con tu propio `externalTenantId`. Crear un tenant nuevo no requiere cambios en tu proveedor
-OAuth: cada llamada queda automáticamente limitada a los tenants de tu aplicación.
+- **Plataforma:** un producto que usa Jarvix Runtime y tiene sus propios clientes.
+- **Tenant:** un cliente de una plataforma—por ejemplo, un gimnasio, una clínica o un municipio—identificado por tu
+  `externalTenantId`.
+- **Agente:** quien habla con las personas para un tenant, identificado por `externalAgentId`. Un tenant tiene **uno o
+  más agentes**. Cada agente mantiene su propio nombre, tono, número de WhatsApp, horarios de contacto, capabilities,
+  personas, grupos, conversaciones, trabajos y memoria; dos agentes del mismo tenant nunca ven las personas ni las
+  conversaciones del otro.
+- **App:** un sistema conectado a un tenant, con claves propias y webhook opcional. Una app llega únicamente a los
+  agentes de su tenant para los que tiene permiso explícito (`grants`).
 
-## Crear un tenant
+Los agentes de un mismo tenant comparten lo que pertenece al negocio en conjunto: fuentes de la **Base de
+Conocimiento**, **Sitios** registrados, **reglas** confirmadas, el **equipo**, las **apps** conectadas y el **límite de
+uso** del tenant (`spendingLimitUsd`). Crear un nuevo tenant o agente no requiere ningún cambio manual en tu proveedor
+OAuth.
 
-Envía `POST https://api.agentjarvix.com/v1/tenants`:
+## Crear y actualizar un tenant
+
+Solo las credenciales de la plataforma administran tenants (`POST /v1/tenants`, `GET /v1/tenants`,
+`GET /v1/tenants/{externalTenantId}` y `PATCH /v1/tenants/{externalTenantId}`):
 
 ```bash
-curl -X POST https://api.agentjarvix.com/v1/tenants \
+curl -X POST "$JARVIX_URL/v1/tenants" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "externalTenantId": "gimnasio-movimiento",
-    "name": "Gimnasio Movimiento",
+    "externalTenantId": "northside-fitness",
+    "name": "Northside Fitness",
+    "owners": [
+      {
+        "externalPersonId": "owner-dana",
+        "name": "Dana Reed",
+        "phone": "+525555550199"
+      }
+    ],
+    "spendingLimitUsd": 250
+  }'
+```
+
+Devuelve `201 Created` con el objeto `Tenant` (`externalTenantId`, `name`, `owners`, `spendingLimitUsd`, `spentUsd` y
+`createdAt`), o `409 Conflict` (`tenant_exists`) si ese `externalTenantId` ya existe en tu plataforma. Cuando `spentUsd`
+alcanza `spendingLimitUsd` entre todos los agentes del tenant, no se inician conversaciones ni trabajos nuevos (`409
+spending_limit_reached`), mientras que el trabajo en curso termina.
+
+## Crear, activar y actualizar un agente
+
+Crea un agente dentro del tenant con `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`:
+
+```bash
+curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \
+  -H "Authorization: Bearer $JARVIX_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTenantId": "northside-fitness",
+    "externalAgentId": "front-desk",
+    "name": "Recepción Northside",
     "timeZone": "America/Mexico_City",
     "locale": "es-MX",
+    "answers": "ANYONE",
     "contactHours": [
       { "weekdays": [1, 2, 3, 4, 5], "start": "08:00", "end": "20:00" },
       { "weekdays": [6], "start": "08:00", "end": "12:00" }
@@ -38,67 +79,112 @@ curl -X POST https://api.agentjarvix.com/v1/tenants \
   }'
 ```
 
-Devuelve `201 Created` con el objeto completo del tenant, o `409 Conflict` (`tenant_exists`) si ese `externalTenantId`
-ya existe para tu aplicación.
+Todo agente nuevo nace con `status: "SETUP"` y no responde a nadie hasta salir de la configuración inicial. Una vez
+definidos `contactHours`, `timeZone` y `locale`, envía `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}`
+con `leaveSetup: true` (pasando `status` a `"ACTIVE"`, o `409 setup_incomplete` indicando qué falta) y `open: true`
+cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 
-## Leer y actualizar un tenant
+- `GET /v1/tenants/{externalTenantId}/agents` — lista paginada de los agentes del tenant.
+- `POST /v1/tenants/{externalTenantId}/agents/summaries` — lectura por lote de hasta 50 agentes con `workInProgress`,
+  `activeToday` y `hasConversations` (solo credenciales de plataforma).
+- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — configuración completa del agente y uso (`spentUsd`).
+- `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — actualización parcial (`null` restablece un campo
+  opcional a su valor por defecto; `personality` cambia campo por campo; en `capabilities`, cada clave enviada reemplaza
+  la entrada completa de esa capability).
 
-- `GET /v1/tenants/{externalTenantId}` — devuelve la configuración completa del tenant.
-- `PATCH /v1/tenants/{externalTenantId}` — actualiza solo los campos que envíes. Enviar `null` elimina un campo opcional
-  (volviendo a su valor por defecto). En `capabilities`, cada clave que envíes **reemplaza la entrada completa de esa
-  capability**, así que `{ "enabled": false }` también borra sus `settings`. Activar una capability que tu aplicación
-  no tiene devuelve `400`.
-
-## Configuración del tenant
+## Configuración del agente
 
 | Campo | Obligatorio | Por defecto | Descripción |
 | --- | --- | --- | --- |
-| `externalTenantId` | Sí | — | Tu identificador estable para el cliente. |
-| `name` | Sí | — | Nombre visible del tenant. |
-| `timeZone` | Sí | — | Zona horaria IANA (por ejemplo `America/Mexico_City`). |
-| `locale` | Sí | — | Locale BCP 47 (por ejemplo `es-MX`). |
-| `contactHours` | Sí | — | Ventanas permitidas para iniciar contacto (`weekdays` de 1=lun a 7=dom, `start` y `end` `HH:MM`). |
-| `status` | No (solo `PATCH`) | `ACTIVE` | `ACTIVE` o `INACTIVE`. Se acepta solo en `PATCH` (enviar `status` en `POST` devuelve `400`). |
-| `personality` | No | `{}` | Campos opcionales `name`, `tone`, `personality`, `disclosesVirtualAssistant` y `otherSubjects`. |
-| `retentionDays` | No | `null` | Días para conservar conversaciones y memoria; `null` los conserva hasta que se pida borrarlos. |
-| `maximumActiveContacts` | No | `3` | Máximo de personas con las que Jarvix habla a la vez para un mismo trabajo. |
-| `applicationAnswerMinutes` | No | `30` | Minutos que Jarvix espera respuesta de tu app a `QUESTION_ASKED` antes de preguntar a `team`. |
-| `team` | No | `[]` | Lista ordenada de personas del equipo consultadas si la app no responde a tiempo. |
-| `approvalEnabled` | No | `true` | Cuando es `false`, las acciones que requieren visto bueno nunca se ejecutan (no corren sin aprobación). |
-| `approvalRequirements` | No | `[]` | Acciones adicionales que siempre exigen visto bueno en este tenant, con su aprobador (consulta el orden de aprobadores en [Pedidos y trabajo](./requests-and-work.md)). |
-| `groupsEnabled` | No | `false` | Activa la participación en grupos de canales. |
-| `groupSpeaksBySelf` | No | `["WORK_IN_PROGRESS"]` | Cuándo Jarvix habla en grupos sin que lo llamen (`WORK_IN_PROGRESS`, `CAN_HELP`). |
-| `groupWorkDecidedBy` | No | `REQUESTER` | Quién decide en un trabajo abierto en grupo (`REQUESTER` o `ANY_MEMBER`). |
-| `answersStrangers` | No | `false` | Define si responde a quien escribe fuera de un trabajo en curso. |
-| `memoryExcludedSubjects` | No | `[]` | Temas en texto plano que nunca se guardan en memoria (por ejemplo `"datos clínicos"`). |
-| `tenantDataPeople` | No | `[]` | Personas autorizadas a ver datos de todo el tenant en privado (`x-jarvix-tenant-access: true`). |
-| `capabilities` | No | `{}` | Mapa de nombre de capability a `{ enabled, settings? }`. |
+| `externalTenantId` | Sí | — | Identificador del tenant (debe coincidir con la ruta URL). |
+| `externalAgentId` | Sí | — | Identificador estable de este agente dentro del tenant. |
+| `name` | Sí | — | Nombre visible del agente. |
+| `status` / `leaveSetup` | Solo en `PATCH` | `SETUP` | Nace en `SETUP`. Envía `leaveSetup: true` con `contactHours`, `timeZone` y `locale` definidos para pasar a `ACTIVE`; luego `status` alterna entre `ACTIVE` e `INACTIVE`. |
+| `open` | No | `false` | Mientras es `false`, el agente responde solo a su equipo y a participantes de trabajos abiertos, y no entra en grupos. |
+| `timeZone` | Antes de `leaveSetup` | `null` | Zona horaria IANA (por ejemplo `America/Mexico_City`). |
+| `locale` | Antes de `leaveSetup` | `null` | Idioma BCP 47 (por ejemplo `es-MX`). |
+| `contactHours` | Antes de `leaveSetup` | `null` | Franjas en que el agente puede iniciar contacto (`weekdays` 1=Lun a 7=Dom, `start` y `end` `HH:MM`). |
+| `teamHours` | No | `null` | Franjas en que el equipo humano atiende y el agente se aparta (terminando las conversaciones ya iniciadas). |
+| `personality` | No | `{}` | Campos opcionales `name`, `tone`, `personality`, `disclosesVirtualAssistant`, `otherSubjects`, `does` y `doesNot`. |
+| `answers` | No | `NAMED` | A quién responde en privado: `ANYONE`, `NAMED` (equipo, `agentDataPeople` o `answeredNumbers`) o `REGISTERED` (también personas marcadas con `registered: true` por una app). Quienes participan en trabajos abiertos siempre reciben respuesta. (`answersStrangers` es el alias booleano: `true` = `ANYONE`, `false` = `NAMED`.) |
+| `answeredNumbers` | No | `[]` | Direcciones adicionales atendidas en privado cuando `answers` es `NAMED` o `REGISTERED`. |
+| `speaksFor` | No | `BUSINESS` | En nombre de quién escribe el agente a terceros cuando se le pide en el chat: `BUSINESS` (resguarda teléfono y nombre completo de quien pidió) o `REQUESTER`. |
+| `workEnabled` | No | `true` | Cuando es `false`, el trabajo abierto termina, nuevos pedidos de trabajo devuelven `409 work_disabled` y los pedidos `MESSAGE` siguen saliendo. |
+| `memoryEnabled` | No | `true` | Cuando es `false`, el agente no consulta ni guarda memoria por persona (lo que ya sabía se conserva para cuando vuelva a `true`). |
+| `personalAccountsEnabled` | No | `false` | Permite que una persona conecte su propio número de WhatsApp pidiéndolo al agente en privado. |
+| `retentionDays` | No | `null` | Días de retención de conversaciones y memoria; `null` los conserva hasta que se solicite su borrado. |
+| `maximumActiveContacts` | No | `3` | Máximo de personas con las que habla en paralelo para un mismo trabajo. |
+| `appAnswerMinutes` | No | `30` | Minutos que Jarvix espera la respuesta de la app a `QUESTION_ASKED` antes de preguntar al equipo del tenant. |
+| `approvalEnabled` | No | `true` | Cuando es `false`, las acciones que requieren visto bueno esperan y nunca se ejecutan sin él. |
+| `approvalRequirements` | No | `[]` | Acciones que siempre requieren visto bueno en este agente, con su `approver`. |
+| `groupsEnabled` | No | `false` | Habilita la participación en grupos de canal. |
+| `groupSpeaksBySelf` | No | `["WORK_IN_PROGRESS"]` | Cuándo habla en grupos sin ser mencionado (`WORK_IN_PROGRESS`, `CAN_HELP`). |
+| `groupWorkDecidedBy` | No | `REQUESTER` | Quién decide sobre un trabajo abierto en un grupo (`REQUESTER` o `ANY_MEMBER`). |
+| `memoryExcludedSubjects` | No | `[]` | Temas en lenguaje natural que nunca se guardan en memoria (por ejemplo `"datos clínicos"`). |
+| `agentDataPeople` | No | `[]` | Personas autorizadas a consultar datos generales del agente en privado (`x-jarvix-agent-access: true`). |
+| `notFoundPlace` | No | `null` | Adónde dirigir cuando la Base de Conocimiento no tiene respuesta: `{ kind: "TEAM" }`, `{ kind: "PHONE", number }` o `{ kind: "LINK", url }`. |
+| `spendingLimitUsd` | No | `null` | Límite opcional en dólares de este agente dentro del `spendingLimitUsd` del tenant. |
+| `webDailyMessageLimit` | No | `null` | Límite opcional de mensajes por persona cada 24 horas en el Web Channel (`429 daily_limit` con `resetsAt`). |
+| `capabilities` | No | `{}` | Mapa de capability a `{ enabled, settings?, rule? }`. |
+| `services` | No | `null` | Nombres de services de la plataforma que usa este agente; `null` usa todos los ofrecidos por la plataforma. |
 
-## Desactivar un tenant o apagar una capability
+## Apps conectadas y claves
 
-- **Desactivar un tenant (`status: "INACTIVE"`):** No empieza nada nuevo. El trabajo ya en curso continúa hasta terminar,
-  y se sigue respondiendo a las personas del tenant sobre él.
-- **Apagar una capability:** No empieza nada nuevo con esa capability, mientras el trabajo ya en curso termina con ella.
+La plataforma conecta apps a un tenant en `/v1/tenants/{externalTenantId}/apps` y otorga acceso a agentes concretos en
+`PUT /v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgentId}`:
 
-En ambos casos puedes listar el trabajo abierto con `GET /v1/tenants/{externalTenantId}/work` e indicar explícitamente
-a Jarvix que lo concluya o lo cancele con `POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }`
-o `{ "decision": "CANCEL" }`, opcionalmente filtrado por `capability`).
+- **Permisos (`grants`):** `{ receivesUnrequested, changesAgent }`. Toda app autorizada en un agente puede enviar
+  pedidos, consultar sus trabajos, responder preguntas y llamar a MCP o A2A en ese agente. `receivesUnrequested: true`
+  también entrega trabajos y preguntas iniciados en el chat sin pedido de esa app; `changesAgent: true` permite
+  administrar personas, grupos, conversaciones, número, accesos del Web Channel y opciones del agente (sin ello, esas
+  rutas responden `403 agent_change_forbidden`).
+- **Claves:** `POST .../apps` y `POST .../apps/{appId}/keys` devuelven `{ key, clientId, clientSecret, app }` una sola
+  vez (Jarvix nunca almacena la clave en claro). Pega `key` directamente en `Authorization: Bearer $JARVIX_TOKEN` en
+  servidores y herramientas, o intercambia `clientId` y `clientSecret` mediante OAuth 2.0. Rota claves sin corte con
+  `POST .../keys/{keyId}/replace` (`daysTogether`: `1`, `7` o `30`) o revoca una clave al instante con
+  `POST .../keys/{keyId}/revoke`.
 
-## Borrar una persona o un tenant
+## Qué saben y usan los agentes del tenant
 
-- **Borrar una persona:** Cancela primero el trabajo abierto de la persona (avisando a quienes fueron contactados que
-  ya no hace falta) y después elimina sus registros y memoria en ese tenant. La propia persona puede pedir al agente en
-  un chat privado que la olvide, o el operador puede ejecutar el comando de borrado de persona del Runtime.
-- **Borrar un tenant:** El comando de borrado de tenant del Runtime muestra primero los IDs y conteos antes de
-  confirmar cualquier eliminación. Una vez confirmado, cierra el tenant a nuevos mensajes, espera a que termine el
-  trabajo activo, libera su número de WhatsApp, borra su memoria, elimina sus registros y pone los archivos almacenados
-  en cola de borrado—retomando de forma segura desde donde se detuvo si se interrumpe.
-- **Copia de mensajes en la conexión de WhatsApp:** Cuando una persona pide al agente borrar sus datos (o es borrada en
-  el Runtime), el agente advierte que la conexión de WhatsApp conserva una copia de los mensajes aparte del borrado por
-  persona del Runtime (por ahora sin plazo automático de vencimiento; liberar o borrar el número completo elimina los
-  datos de la cuenta en la conexión).
+- **Base de Conocimiento, reglas y estudio (`/sources`, `/rules`, `/study`):** El dueño aporta direcciones de sitios,
+  archivos subidos (PDFs de hasta 200 páginas y 25 MB, fotos y audios transcritos de hasta 5 minutos) y notas del
+  equipo. El service `knowledge-base` lee todo el sitio por adelantado—incluidas páginas renderizadas por script y los
+  PDFs, documentos Word y hojas de cálculo a los que enlaza—y mantiene pasajes versionados revisados periódicamente.
+  Cada respuesta proviene estrictamente de los pasajes encontrados y nombra su fuente; cuando los documentos no
+  responden o discrepan, el agente lo indica y dirige a `notFoundPlace`. Las reglas confirmadas (`/rules` o
+  declaraciones confirmadas en `/study`) acompañan al agente en cada turno sin depender de búsqueda.
+- **Sitios (`/sites`):** Registra un sitio una sola vez con `address`, `signIn` sellado opcional (`user`, `password` y
+  `authenticatorKey` opcional, nunca expuestos al modelo ni devueltos por la API), audiencia (`usedBy`: `TEAM` o
+  `EVERYONE`) y `guidance` en texto libre (hasta 4,000 caracteres) explicando qué aprender, buscar o hacer allí. Cada
+  persona usa una sesión de navegador aislada: el agente consulta datos, deja preguntas o completa formularios de una
+  página, vuelve a revisar cuando la respuesta tarda horas o días y lleva el resultado a la misma conversación. Antes de
+  enviar algo en un sitio, espera un visto bueno explícito para esa página, esos campos y ese botón—salvo que el dueño
+  haya autorizado esa acción (`allowAlways: true` en `POST .../sites/{siteId}/approvals/{approvalId}`, listada en
+  `freeActions`). Aun en un formulario autorizado, si un campo de texto libre incluye datos personales de quien pidió,
+  sigue esperando visto bueno. Las páginas leídas tras inicio de sesión esperan confirmación en `waiting-pages`, salvo
+  que el `guidance` autorice su uso inmediato.
+- **Ayuda del Equipo (`/team`, `/team-settings`, `/team-questions`):** Registra al equipo en el tenant (`mayAnswer`,
+  `mayApprove`, `mayTake` y un `subject` opcional como `"precios y pagos"`). Cada agente se presenta dentro de su
+  `contactHours` y no envía consultas de clientes antes de recibir confirmación (`CONFIRMED`). Cuando el agente desconoce
+  algo que pregunta un cliente—incluso sin ninguna app conectada—le avisa que lo va a consultar, elimina nombre,
+  teléfono y datos privados de la pregunta, consulta al miembro correspondiente (`SUBJECT_THEN_ORDER` u `ORDER`,
+  recurriendo al WhatsApp de un dueño confirmado si nadie de la lista puede responder) y lleva la respuesta de vuelta a
+  la conversación. Las preguntas pendientes también pueden listarse y responderse en
+  `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-questions`.
+
+## Desactivar un agente y borrar datos
+
+- **Desactivar un agente (`status: "INACTIVE"`), apagar `workEnabled` o desactivar una capability:** No empieza nada
+  nuevo, mientras el trabajo en curso termina. Lista trabajos abiertos con
+  `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/work` y termínalos o cancélalos explícitamente con
+  `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/settle`.
+- **Borrar a una persona:** `DELETE /v1/tenants/{externalTenantId}/agents/{externalAgentId}/people` borra todo sobre una
+  persona en un agente (o `DELETE /v1/tenants/{externalTenantId}/people` en todos los agentes del tenant que conozcan
+  ese `externalPersonId`), cancelando primero su trabajo abierto y emitiendo `PERSON_ERASED`. Cuando alguien pide borrar
+  sus datos por WhatsApp, el agente advierte que la conexión de WhatsApp conserva su propia copia de mensajes aparte del
+  borrado por persona en el Runtime.
 
 ## Siguientes pasos
 
-- Envía trabajo al tenant en [Pedidos y trabajo](./requests-and-work.md).
-- Consulta todos los endpoints en la [Referencia de la API](./api-reference.md).
+- Envía trabajo a un agente en [Pedidos y trabajo](./requests-and-work.md).
+- Consulta todas las rutas de tenants, apps, agentes, sitios, conocimiento y equipo en la [Referencia de API](./api-reference.md).

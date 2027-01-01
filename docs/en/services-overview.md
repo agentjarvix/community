@@ -1,16 +1,17 @@
 ---
 id: services-overview
 title: Services
-description: Understand Jarvix Services—multi-tenant MCP services for cities, providers, reminders, and finances.
+description: Understand Jarvix Services—multi-tenant MCP services for cities, providers, reminders, finances, knowledge base, and web browser.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/services-overview/
 ---
 
 # Services
 
-**Jarvix Services** are standalone, multi-tenant **MCP** applications that own domain subjects—their data, business
-rules, and tests. While Jarvix Runtime owns how to talk with people, Services own the subjects the agent works with.
+**Jarvix Services** are standalone, multi-tenant **MCP** applications that own domain subjects and shared engines—their
+data, business rules, and tests. While Jarvix Runtime owns how to talk with people, Services own the subjects and
+sources the agent works with.
 
 Jarvix Services work with **any** agent or application, with or without Jarvix Runtime.
 
@@ -21,12 +22,12 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
   whether to ask Jarvix Runtime to talk to the person.
 - **Verified OAuth access first:** Every call must carry a valid OAuth 2.0 Bearer JWT in `Authorization: Bearer`.
   Services verify that credential first (returning `401` if missing or invalid) before reading any `x-jarvix-*` header
-  (`createAccessVerifier` and `readServiceCaller` in `@agentjarvix/sdk/access`).
-- **Multi-tenant from day 0:** Once the caller is verified, `x-jarvix-tenant` (plus `x-jarvix-person` and
-  `x-jarvix-group` when relevant) scopes the call using your application's own IDs. One application can never reach
-  another's data. See [MCP](./mcp.md) for credential verification and header decoding.
-- **MCP revisions (`2026-07-28` and `2025-11-25`):** All four Jarvix Services serve both MCP revisions at the same
-  address; your client library chooses the revision with nothing to configure on the server.
+  (`createAccessVerifier`, `readServiceCaller`, and `readPlatformCaller` in `@agentjarvix/sdk/access`).
+- **Multi-tenant from day 0:** Once the caller is verified, `x-jarvix-platform`, `x-jarvix-tenant`, and `x-jarvix-agent`
+  (plus `x-jarvix-person` and `x-jarvix-group` when relevant) scope the call using your platform's own IDs. One platform
+  or tenant can never reach another's data. See [MCP](./mcp.md) for credential verification and header decoding.
+- **MCP revisions (`2026-07-28` and `2025-11-25`):** Jarvix Services serve both MCP revisions at the same address; your
+  client library chooses the revision with nothing to configure on the server.
 - **File passing:** Receipts, PDFs, and spreadsheets pass between Jarvix Runtime and a Service as MCP file resources
   without going through the language model.
 
@@ -35,9 +36,29 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
 | Service | What it owns | Status |
 | --- | --- | --- |
 | **`cities-of-world`** | World cities, geographic borders, and resolving which city a name refers to (exact matches first, up to 10 candidates, state/country disambiguation). | Core service |
-| **`providers`** | Service-provider catalog (Overture businesses and search across catalog, Google Places, and web), per-person history, and blocked providers. Depends on `cities-of-world`. | Core service |
+| **`providers`** | Service-provider catalog (Overture Maps businesses and unified search across the catalog, places directories, and the web), per-person history, and blocked providers. Depends on `cities-of-world`. | Core service |
 | **`reminders`** | Lists, tasks, reminders, daily summaries, and scheduled routines for a person or a group. Notifies your app when something is due. | Core service |
 | **`finances`** | Cashbooks, income/expense movements (double-entry model without exposing accounting jargon), computed balances, summaries, and reimbursement exports. | Core service |
+| **`knowledge-base`** | Reads entire registered sites (including script-rendered pages via `web-browser` and the PDFs, Word documents, and spreadsheets they link to), files sent by the owner (PDFs up to 200 pages and 25 MB, photos, and transcribed audio), and team notes. Divides documents by structure into versioned passages re-checked on schedule so answers cite their exact source. | Core service |
+| **`web-browser`** | Opens script-rendered web pages in clean browser sessions (reaching only public `http`/`https` addresses, with separate queues for live conversations and background site reading) and runs isolated per-person browser visits on registered sites. | Core service |
+
+## Knowledge Base and registered Sites
+
+`knowledge-base` and `web-browser` work together so an agent can both **answer from what a business has written** and
+**use the systems the owner registered**:
+
+- **Reading ahead and citing sources:** When the owner registers a site or uploads files, `knowledge-base` reads every
+  linked page and supported file within that site ahead of time—opening script-rendered pages through `web-browser`
+  when plain fetching comes back empty—and keeps versioned passages by document structure. At question time, the agent
+  answers strictly from found passages and names the exact source (never completing a missing answer from general
+  knowledge; unanswered questions are recorded and routed to the agent's `notFoundPlace`).
+- **Using a registered site:** A site is registered once with its address, an optional sealed sign-in (user, password,
+  and authenticator key, never exposed to the model), whether it serves `TEAM` only or `EVERYONE`, and up to 4,000
+  characters of plain-text guidance saying what to look up or do there. Each person gets an isolated browser session:
+  the agent looks things up, submits one-page forms or leaves questions and checks back later for answers, and brings
+  the result back to the same conversation. Submitting anything waits for an explicit OK for that exact page, fields,
+  and button unless the owner allowed that button on the site's action list (and still waits for an OK whenever a
+  free-text field contains the requester's personal details).
 
 ## Reminders, routines, and group next steps
 
@@ -67,10 +88,11 @@ The `reminders` service follows four rules designed for both private and group c
 
 ## Using a Service with or without Jarvix Runtime
 
-- **With Jarvix Runtime:** Connect the Service as an MCP server for your application (or for selected tenants). Runtime
-  forwards caller context via `x-jarvix-*` headers on every tool call. See [MCP](./mcp.md).
+- **With Jarvix Runtime:** Connect the Service as an MCP server on your platform (and optionally select which services
+  each agent uses via `services`). Runtime forwards caller context via `x-jarvix-*` headers on every tool call. See
+  [MCP](./mcp.md).
 - **Without Jarvix Runtime:** Call the Service directly from your own backend or AI agent over MCP with an OAuth Bearer
-  token and `x-jarvix-tenant` header.
+  token and `x-jarvix-platform`, `x-jarvix-tenant`, and `x-jarvix-agent` headers.
 
 ## Next steps
 

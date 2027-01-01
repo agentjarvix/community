@@ -1,146 +1,235 @@
 ---
 id: api-reference
-title: Referencia de la API
-description: Referencia completa de endpoints HTTP, MCP y A2A de Jarvix Runtime, autenticación, errores y módulos de @agentjarvix/sdk.
+title: Referencia de API
+description: Referencia completa de rutas HTTP, Web Channel, MCP y A2A de Jarvix Runtime y del paquete @agentjarvix/sdk 0.5.0.
 kind: reference
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/api-reference/
 ---
 
-# Referencia de la API
+# Referencia de API
 
-URL base del servicio alojado: `https://api.agentjarvix.com`.
+`$JARVIX_URL` en los ejemplos es la dirección del servicio. Viene con tu acceso.
 
-Todas las rutas en `/v1/*` autentican con `Authorization: Bearer $JARVIX_TOKEN` y usan cuerpos JSON
-(`Content-Type: application/json`). El camino sencillo es usar la **clave de tu aplicación** directamente en servidores
-y herramientas (nunca en el código de una página en el navegador; una clave revocada deja de funcionar en hasta 10
-minutos). Si prefieres accesos cortos, cambia la clave en el endpoint de token OAuth 2.0 por un JWT Bearer válido por
-**10 minutos** y renuévalo antes de vencer. Los parámetros de ruta (como `externalTenantId` o `externalRequestId`)
-quedan restringidos a la aplicación autenticada.
+Todas las rutas `/v1/*` se autentican con `Authorization: Bearer $JARVIX_TOKEN` y cuerpos JSON
+(`Content-Type: application/json`, hasta **1 MiB** por llamada JSON; cuerpos mayores devuelven `413 request_too_large`,
+y los archivos se suben aparte).
+
+- **Credenciales de plataforma** (JWTs Bearer OAuth 2.0 breves de **10 minutos**) pueden llamar a cualquier ruta `/v1/*`
+  de los tenants, apps conectadas y agentes de esa plataforma.
+- **Claves de apps conectadas** (pegadas directamente como `Bearer $JARVIX_TOKEN` en servidores y herramientas, nunca en
+  código de navegador, o intercambiadas mediante OAuth 2.0; una clave revocada deja de funcionar al instante) alcanzan
+  únicamente `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/...` para los agentes incluidos en `grants`. Toda
+  app autorizada puede llamar a `requests`, `work`, `questions`, `files`, `events`, `mcp` y `a2a` en ese agente; las
+  demás rutas del agente exigen `changesAgent: true` en el permiso (`403 agent_change_forbidden`), y las rutas de tenant
+  o plataforma devuelven `403 only_platform`.
+- **Rutas del Web Channel** (`/web/v1/*`) se autentican con el `token` de 10 minutos por persona emitido en
+  `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/web/accesses`.
 
 ## Respuestas de error
 
-Comprueba siempre el **código de error**, nunca el texto del mensaje:
+Revisa siempre el **código de error**, nunca el texto del mensaje:
 
-- En respuestas de la API HTTP (y en rechazos de herramientas MCP devueltos con `isError: true`), inspecciona el campo
-  JSON `error` (por ejemplo `"invalid_request"`), nunca las cadenas de `message`.
-- En errores de protocolo MCP, comprueba el código numérico JSON-RPC (`-32602` para herramienta desconocida y `-32603`
-  para fallo interno del Runtime); comprueba el código, nunca el texto. Para un tenant desconocido, el endpoint MCP
-  devuelve HTTP `404` con `{"error":"unknown_tenant"}` tanto para clientes `2026-07-28` como `2025-11-25` (el cliente
-  oficial fijado en `2026-07-28` muestra `"Version negotiation failed"` en su lugar—sigue comprobando el código).
+- En respuestas HTTP (y rechazos de herramientas MCP con `isError: true`), revisa el campo JSON `error` (por ejemplo
+  `"invalid_request"`), nunca los textos de `message`.
+- En errores de protocolo MCP, revisa el código numérico JSON-RPC (`-32602` para herramienta desconocida, `-32603` para
+  fallo interno). Ante un agente desconocido, el endpoint MCP devuelve HTTP `404` con `{"error":"unknown_agent"}` tanto
+  en `2026-07-28` como en `2025-11-25` (el cliente oficial fijado a `2026-07-28` muestra `"Version negotiation failed"`
+  en su lugar—comprueba siempre el código).
 
 | Estado | Formato del cuerpo | Significado |
 | --- | --- | --- |
-| `400` | `{ "error": "invalid_request", "fields": [{ "field", "message" }] }` | Falló la validación de esquema, el cuerpo no coincide con la ruta o falló una precondición de dominio (como persona nueva sin `addresses` o capability apagada en `capabilitySettings`). |
-| `401` | `{ "error": "unauthorized" }` | Credencial Bearer ausente, inválida o vencida. |
-| `404` | `{ "error": "unknown_tenant" }` (o `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | El recurso no existe para esta aplicación. |
-| `409` | `{ "error": "tenant_exists" }` (o `request_conflict` con `fields`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_tenant_number`, `address_already_theirs`, `address_of_tenant`, `address_not_registered`) | Conflicto con el estado actual del recurso o regla de dominio. |
-| `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "channel_unavailable" }` o `{ "error": "conversation_busy" }` (con `Retry-After: 30`) | Indisponibilidad temporal al comprobar acceso, canal no disponible o conversación activa que bloquea el borrado—reintenta tras la espera. |
+| `400` | `{ "error": "invalid_request", "fields": [{ "field", "message" }] }` (o `path_mismatch`, `number_invalid`, `invalid_phone`, `order_mismatch`, `type_not_accepted`, `too_large`, `too_long`, `length_unknown`, `not_heard`) | Falló la validación del esquema, el cuerpo no coincide con la ruta URL o el archivo/entrada incumple el formato. |
+| `401` | `{ "error": "unauthorized" }` | Credencial Bearer faltante, inválida, revocada o vencida. |
+| `403` | `{ "error": "only_platform" }` o `{ "error": "agent_change_forbidden" }` | Una app conectada llamó a una ruta de plataforma/tenant, a un agente sin permiso o a una ruta de gestión del agente sin `changesAgent: true`. |
+| `404` | `{ "error": "unknown_agent" }` (o `unknown_tenant`, `unknown_app`, `unknown_key`, `unknown_webhook_secret`, `unknown_member`, `unknown_site`, `unknown_free_action`, `unknown_source`, `unknown_rule`, `unknown_study`, `unknown_statement`, `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | El recurso no existe (o pertenece a otra plataforma, tenant o agente sin permiso). |
+| `409` | `{ "error": "tenant_exists" }` (o `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_tenant_number`, `address_already_theirs`, `address_of_tenant`, `address_not_registered`) | Conflicto con el estado actual del recurso o regla de negocio. |
+| `413` | `{ "error": "request_too_large" }` | El cuerpo JSON superó 1 MiB. |
+| `422` | `{ "error": "address_invalid" }` (o `address_not_public`, `same_number`, `unknown_grant_agent`, `unknown_site_agent`) | Dirección inválida/no pública o referencia a un agente fuera del tenant. |
+| `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "key_provider_unavailable" }`, `{ "error": "whatsapp_unavailable" }`, `{ "error": "knowledge_base_unavailable" }`, `{ "error": "channel_unavailable" }` o `{ "error": "conversation_busy" }` (con `Retry-After: 30`) | Indisponibilidad temporal o conversación activa que bloquea el borrado—reintenta tras la espera. |
 
 ## Tenants
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/v1/tenants` | Crea un tenant (`201 Created`, o `409 tenant_exists`). `status` no se acepta en `POST` (`400`). |
-| `GET` | `/v1/tenants/{externalTenantId}` | Lee la configuración completa del tenant. |
-| `PATCH` | `/v1/tenants/{externalTenantId}` | Actualiza ajustes del tenant (`null` restaura el valor por defecto de campos opcionales; `status` se acepta aquí). Cada clave en `capabilities` reemplaza la entrada completa de esa capability. |
+| `GET` | `/v1/tenants` | Lista los tenants de la plataforma (cursor `after`). |
+| `POST` | `/v1/tenants` | Crea un tenant (`externalTenantId`, `name`, `owners` opcional, `spendingLimitUsd` opcional; `201 Created` o `409 tenant_exists`). |
+| `GET` | `/v1/tenants/{externalTenantId}` | Lee datos del tenant, dueños, `spendingLimitUsd` y `spentUsd`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}` | Actualiza `name`, `owners` (reemplaza la lista) o `spendingLimitUsd` (`null` limpia campos opcionales). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/people` | Borra a una persona (`{ "externalTenantId", "externalPersonId" }`) en todos los agentes del tenant que la conozcan. |
 
-## Pedidos y trabajo
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `POST` | `/v1/tenants/{externalTenantId}/requests` | Envía `OBJECTIVE`, `CONVERSATION`, `FACT` o `MESSAGE` (`201` creado, `200` reenvío idempotente). Admite `people`, `groups` (`{ groupId, text }`) y `files` (`{ fileId, caption? }`). Devuelve `{ work: [...], next: null }` (`work: []` para `FACT` y `MESSAGE`). |
-| `PATCH` | `/v1/tenants/{externalTenantId}/requests/{externalRequestId}` | Modifica un pedido abierto (`goal`, `people`, `groups`, `files`, `approver`, `deadline`, `capabilitySettings`, `resultSchema`, etc.). Devuelve `{ work: [...], next: null }`. |
-| `POST` | `/v1/tenants/{externalTenantId}/requests/{externalRequestId}/cancel` | Cancela un pedido abierto y avisa a los participantes contactados. Requiere cuerpo JSON (incluso `{}`; `reason` es opcional; sin cuerpo devuelve `400`). Devuelve `{ work: [...], next: null }`. |
-| `GET` | `/v1/tenants/{externalTenantId}/work` | Lista trabajos en curso (query: `capability`, cursor `after`). |
-| `GET` | `/v1/tenants/{externalTenantId}/work/{workId}` | Lee un trabajo con participantes, aprobaciones y resultado. |
-| `POST` | `/v1/tenants/{externalTenantId}/questions/{questionId}/answer` | Responde un `QUESTION_ASKED` (`{ "answer" }` o `{ "unknown": true }`, `204`). |
-| `POST` | `/v1/tenants/{externalTenantId}/work/{workId}/approvals/{approvalId}/approver` | Nombra o reemplaza a quien aprueba un visto bueno pendiente (`204`). |
-| `POST` | `/v1/tenants/{externalTenantId}/work/{workId}/confirm` | Confirma o rechaza un `CONFIRMATION_REQUESTED` (`{ "confirmed": true }` o `{ "confirmed": false, "reason" }`, `204`). |
-| `POST` | `/v1/tenants/{externalTenantId}/work/settle` | Termina o cancela trabajos abiertos (`{ "decision": "FINISH" | "CANCEL", "capability"?: "..." }`, `204`). |
-
-## Archivos
+## Apps conectadas y claves
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/v1/tenants/{externalTenantId}/files?fileName=...` | Sube un archivo para referenciarlo en la lista `files` de un pedido. Envía los bytes sin procesar en el cuerpo con su tipo MIME en `Content-Type`; devuelve `201` con `{ fileId, contentType, byteSize, fileName? }`. Se envía solo en chats privados, nunca en grupos. |
+| `GET` | `/v1/tenants/{externalTenantId}/apps` | Lista las apps conectadas al tenant con permisos, claves activas (solo metadatos) y conteo de fallos de webhook. |
+| `POST` | `/v1/tenants/{externalTenantId}/apps` | Conecta una app (`name`, `grants` opcional) y emite su primera clave (`201`, devuelve `{ key, clientId, clientSecret, app }` una sola vez). |
+| `GET` | `/v1/tenants/{externalTenantId}/apps/{appId}` | Lee una app conectada. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/apps/{appId}` | Actualiza `name` o `webhookUrl` (`null` pasa la app a lectura de avisos; devuelve `webhookSecret` una vez al configurar la primera URL). |
+| `PUT` | `/v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgentId}` | Otorga o actualiza acceso a un agente (`{ receivesUnrequested, changesAgent }`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgentId}` | Quita el acceso de la app a ese agente. |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/keys` | Crea una clave adicional para la app (`{ name }`, `201`). |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/keys/{keyId}/replace` | Crea una clave de reemplazo manteniendo válida la anterior por `daysTogether` (`1`, `7` o `30`, `201`). |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/keys/{keyId}/revoke` | Revoca la clave al instante (el trabajo abierto de la app continúa). |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/webhook-secret/replace` | Rota el secreto de firma del webhook de la app, firmando con ambos por `daysTogether` (`1`, `7` o `30`). |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/try` | Envía un aviso `APP_TRIED` al `webhookUrl` de la app y devuelve `{ delivered, status }`. |
+| `GET` | `/v1/tenants/{externalTenantId}/apps/{appId}/notices` | Lista hasta 20 avisos recientes de la app (solo metadatos, nunca texto de conversación). |
+| `POST` | `/v1/tenants/{externalTenantId}/apps/{appId}/notices/retry` | Reintenta de inmediato los avisos fallidos de la app. |
 
-## Eventos (outbox)
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `GET` | `/v1/tenants/{externalTenantId}/events` | Consulta **solo eventos no entregados** conservados hasta 30 días (query: `workId`, cursor `after`). |
-
-## Personas
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `POST` | `/v1/tenants/{externalTenantId}/people/find` | Busca una persona conocida por dirección de canal en el cuerpo (evita teléfonos en logs de URL). |
-| `PATCH` | `/v1/tenants/{externalTenantId}/people` | Actualiza `name` y/o `timeZone` de una persona. |
-| `POST` | `/v1/tenants/{externalTenantId}/people/identify` | Vincula direcciones a una persona o asocia tu `externalPersonId` a un `personId` del Runtime. El campo opcional `confirmationText` se envía una vez a cada dirección tras vincularlas; si el canal no puede enviarlo, devuelve `503 channel_unavailable`, pero las direcciones ya quedan vinculadas. |
-| `POST` | `/v1/tenants/{externalTenantId}/people/prove-address` | Pide a una persona que pruebe que una dirección es suya: recibe un código en su conversación privada existente y lo devuelve desde esa nueva dirección (`text` debe incluir `{code}`; `{number}` para la dirección a probar y `{tenantNumber}` para adónde se envía el código; devuelve `204`, `409` o `503 channel_unavailable`; emite `ADDRESS_PROVEN` al confirmarse). |
-| `DELETE` | `/v1/tenants/{externalTenantId}/people` | Borra todo sobre una persona en el tenant (`204`, o `503 conversation_busy` con `Retry-After: 30`; emite `PERSON_ERASED`). |
-
-## Grupos
+## Agentes y números de WhatsApp
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `GET` | `/v1/tenants/{externalTenantId}/groups` | Con `externalPersonId` o `personId` en la query, lista los grupos de esa persona; sin parámetro de persona, lista los grupos en los que está el número del tenant (cursor `after` opcional). |
-| `POST` | `/v1/tenants/{externalTenantId}/groups` | Crea un grupo lógico de la aplicación con miembros conocidos (`201`). |
-| `GET` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Lee detalles y miembros de un grupo. |
-| `PATCH` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Renombra un grupo. |
-| `PUT` | `/v1/tenants/{externalTenantId}/groups/{groupId}/participation` | Cambia cómo participa el Runtime en un grupo de WhatsApp del número del tenant. |
-| `PUT` | `/v1/tenants/{externalTenantId}/groups/{groupId}/members` | Agrega un miembro al grupo. |
-| `DELETE` | `/v1/tenants/{externalTenantId}/groups/{groupId}/members` | Quita un miembro del grupo. |
-| `DELETE` | `/v1/tenants/{externalTenantId}/groups/{groupId}` | Borra un grupo junto con su conversación, archivos y memoria (`204`, o `503 conversation_busy` con `Retry-After: 30`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents` | Lista los agentes del tenant (cursor `after`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents` | Crea un agente en `SETUP` (`201 Created`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/summaries` | Lee configuración completa más `workInProgress`, `activeToday` y `hasConversations` de hasta 50 agentes del tenant. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Lee todas las opciones del agente y `spentUsd`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Actualiza opciones del agente, sale del setup (`leaveSetup: true`) o cambia `status` (`ACTIVE` / `INACTIVE`) y `open`. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/capabilities` | Lista las capabilities disponibles y la configuración actual del agente en cada una. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Lee el estado del número de WhatsApp del agente, código QR y código de vinculación (`Cache-Control: no-store`). |
+| `PUT` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Conecta o reconecta el número de WhatsApp del agente (`{ "number": "+..." }`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number/disconnect` | Desconecta el número de WhatsApp del agente sin liberarlo (`DISCONNECTED`). |
 
-## Conversaciones
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `POST` | `/v1/tenants/{externalTenantId}/conversations/return` | Devuelve a Jarvix Runtime una conversación que tenía el equipo del tenant (`204`). |
-
-## Capabilities de aplicación
+## Ayuda del Equipo
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `PUT` | `/v1/capabilities/{name}` | Crea (`201`) o reemplaza (`200`) una capability de aplicación hecha solo de instrucciones. |
-| `PUT` | `/v1/capabilities/{name}/allowed` | Habilita una capability instalada (núcleo o comunidad) para los tenants de tu aplicación (`204`, o `404 unknown_capability`). |
-| `DELETE` | `/v1/capabilities/{name}/allowed` | Retira el permiso de una capability instalada para los tenants de tu aplicación (`204`, `404 unknown_capability` o `409 capability_in_use` con un `message` que lista los tenants que aún tienen la capability, encendida o apagada). |
-| `GET` | `/v1/capabilities` | Lista los manifiestos de las capabilities registradas por tu aplicación. |
+| `GET` | `/v1/tenants/{externalTenantId}/team` | Lista los miembros del equipo del tenant en orden de consulta. |
+| `POST` | `/v1/tenants/{externalTenantId}/team` | Agrega un miembro al equipo (`name`, `phone`, `mayAnswer`, `mayApprove`, `mayTake`, `subject` opcional; `201`). |
+| `PUT` | `/v1/tenants/{externalTenantId}/team/order` | Reordena el equipo del tenant (`memberIds`, listando cada miembro una vez). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Actualiza campos del miembro (cambiar `phone` lo devuelve a `INVITED` para una nueva presentación). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Quita al miembro de la lista del equipo (`204`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team` | Lee el `state` de confirmación (`INVITED`, `CONFIRMED`, `WRONG_NUMBER`, `REFUSED`) de cada miembro con este agente. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-settings` | Lee `routing` (`SUBJECT_THEN_ORDER` u `ORDER`), `waitMinutes`, `whenNoAnswer` (`NEXT` o `SAME`), `emailOwners` y `ownerFallback`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-settings` | Actualiza cómo enruta y espera este agente las preguntas al equipo. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-questions` | Lista preguntas pendientes (y con `since`, respondidas/cerradas) sin identidad del cliente (query: `since`, `role`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-questions/{questionId}/answer` | Responde una pregunta pendiente (`{ "text": "..." }`), reanudando la conversación con la respuesta. |
+
+## Base de Conocimiento, reglas y estudio
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/v1/tenants/{externalTenantId}/sources` | Lista las fuentes de la Base de Conocimiento del tenant (`SITE`, `FILE`, `NOTE`) con fechas de revisión, errores y estado de estudio de archivos. |
+| `POST` | `/v1/tenants/{externalTenantId}/sources` | Agrega un `SITE` web, URL de `FILE` o `NOTE` del equipo (`language`: `PORTUGUESE`, `ENGLISH` u `OTHER`; `201`). |
+| `POST` | `/v1/tenants/{externalTenantId}/sources/files?fileName=...&language=...` | Sube un archivo (bytes crudos en el cuerpo, hasta 25 MiB; PDF de hasta 200 páginas, JPEG/PNG o audio de hasta 5 minutos) a la Base de Conocimiento (`201`). |
+| `PUT` | `/v1/tenants/{externalTenantId}/sources/{sourceId}/file?language=...` | Reemplaza un archivo subido en la Base de Conocimiento (`204`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/sources/{sourceId}` | Elimina una fuente de la Base de Conocimiento (`204`). |
+| `GET` | `/v1/tenants/{externalTenantId}/rules` | Lista las reglas de negocio confirmadas (`STUDY` u `OWNER`) vigentes en el tenant. |
+| `POST` | `/v1/tenants/{externalTenantId}/rules` | Agrega una regla del dueño (`text`, `externalAgentIds` opcional; `201`). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/rules/{ruleId}` | Actualiza `text` o `externalAgentIds` de una regla. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/rules/{ruleId}` | Elimina una regla de negocio (`204`). |
+| `GET` | `/v1/tenants/{externalTenantId}/study` | Lee el último estudio de la Base de Conocimiento del tenant (`WAITING`, `READING`, `DONE`, `PARTIAL`, `FAILED`), declaraciones extraídas, propuestas y elementos no leídos. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/study` | Lee el estudio del tenant comparado con la configuración actual de un agente específico. |
+| `POST` | `/v1/tenants/{externalTenantId}/study` | Inicia un estudio de todas las fuentes del tenant (o reintenta un archivo subido con `{ "sourceId": "..." }`). |
+| `PUT` | `/v1/tenants/{externalTenantId}/study/statements/{statementId}/decision` | Confirma (`YES`, con `correction` opcional), rechaza (`NO`) o limpia (`null`) una declaración del estudio. |
+
+## Sitios
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/v1/tenants/{externalTenantId}/sites` | Lista los sitios registrados del tenant, su estado por agente, resultado del inicio de sesión, `waitingPages` y `freeActions` permitidas. |
+| `POST` | `/v1/tenants/{externalTenantId}/sites` | Registra un sitio (`address`, `guidance` hasta 4,000 caracteres, `usedBy`: `TEAM` o `EVERYONE`, `externalAgentIds` opcional y `signIn` sellado opcional). |
+| `GET` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Lee un sitio registrado (nunca devuelve credenciales secretas). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Actualiza `address`, `guidance`, `usedBy`, `externalAgentIds` o `signIn` (cambiar `address` sin nuevo `signIn` limpia el acceso guardado). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Elimina el sitio (`204`). Los agentes dejan de usarlo y de responder con lo leído en él. |
+| `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/on` | Activa o desactiva el sitio para un agente (`{ externalAgentId, isOn }`, devuelve `{ canceledSends }`). |
+| `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in` | Reemplaza `user`, `password` y `authenticatorKey` opcional (`204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in/test` | Prueba el inicio de sesión en el sitio (`202 Accepted`; resultado en `signInResult`). |
+| `GET` | `/v1/tenants/{externalTenantId}/sites/approvals?externalAgentId=...` | Lista aprobaciones pendientes de formularios en los sitios que usa un agente. |
+| `GET` | `/v1/tenants/{externalTenantId}/sites/{siteId}/approvals` | Lista envíos pendientes (`PENDING` o `MAYBE_SENT`) de un sitio. |
+| `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/approvals/{approvalId}` | Aprueba o rechaza el envío en el sitio (`decision`: `APPROVED` o `REJECTED`, `allowAlways`, `decidedBy`). |
+| `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/approvals/{approvalId}/arrival` | Registra si un envío `MAYBE_SENT` llegó al sitio (`arrived`, `decidedBy`). |
+| `GET` | `/v1/tenants/{externalTenantId}/sites/{siteId}/waiting-pages` | Lista páginas leídas tras inicio de sesión que esperan confirmación antes de usarse en respuestas. |
+| `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/waiting-pages/confirm` | Confirma `versionIds` (`{ versionIds, decidedBy }`) para responder con esas páginas. |
+| `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/waiting-pages/refuse` | Rechaza `versionIds` (`{ versionIds, decidedBy }`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}/free-actions/{actionId}` | Quita una acción preaprobada de la lista del sitio (`204`). |
+
+## Pedidos, trabajo, archivos y eventos outbox
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/requests` | Envía un `OBJECTIVE`, `CONVERSATION`, `FACT` o `MESSAGE` (`201` creado, `200` repetición idempotente). Devuelve `{ work: [...], next: null }`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/requests/{externalRequestId}` | Modifica un pedido abierto en curso. Devuelve `{ work: [...], next: null }`. |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/requests/{externalRequestId}/cancel` | Cancela un pedido abierto y avisa a los participantes ya contactados (requiere cuerpo JSON, incluso `{}`). Devuelve `{ work: [...], next: null }`. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/work` | Lista el trabajo abierto en el agente (query: `capability`, cursor `after`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/{workId}` | Lee un trabajo (abierto o cerrado) con participantes, aprobaciones y resultado. |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/questions/{questionId}/answer` | Responde a un `QUESTION_ASKED` (`{ "answer" }` o `{ "unknown": true }`, `204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/{workId}/approvals/{approvalId}/approver` | Define o reemplaza el aprobador de un visto bueno pendiente (`204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/{workId}/confirm` | Confirma o rechaza un `CONFIRMATION_REQUESTED` (`{ "confirmed": true }` o `{ "confirmed": false, "reason" }`, `204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/settle` | Termina o cancela el trabajo abierto (`{ "decision": "FINISH" \| "CANCEL", "capability"?: "..." }`, `204`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/files?fileName=...` | Sube un archivo para referenciar en `files` de un pedido (bytes crudos en el cuerpo, MIME en `Content-Type`; `201`, enviado solo en chats privados). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/events` | Consulta **solo eventos no entregados** conservados hasta por 30 días (query: `workId`, cursor `after`). |
+
+## Personas, grupos y conversaciones
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/people/find` | Busca a una persona conocida por dirección de canal en el cuerpo JSON. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/people` | Actualiza `name`, `timeZone` y/o `registered` de una persona. |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/people/identify` | Vincula direcciones (y `registered` o `confirmationText` opcionales) a una persona, asocia `externalPersonId` a `personId` o registra persona `trial: true` por 24 h en el Web Channel (solo plataforma). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/people/prove-address` | Envía código en el chat privado de la persona para probar titularidad de una dirección (`text` debe incluir `{code}`, opcionales `{number}` y `{agentNumber}`; emite `ADDRESS_PROVEN`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/people` | Borra todo sobre una persona en este agente (`204`, o `503 conversation_busy` con `Retry-After: 30`; emite `PERSON_ERASED`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups` | Lista grupos de una persona (`externalPersonId` o `personId` en query) o los grupos donde está el número del agente (cursor `after`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups` | Crea un grupo definido por la app con miembros conocidos (`201`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}` | Lee detalles y miembros del grupo. |
+| `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}` | Cambia el nombre de un grupo. |
+| `PUT` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}/participation` | Define la participación en un grupo de WhatsApp (`BLOCKED`, `OBSERVE` o `PARTICIPATE`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}/quiet-notice` | Pide una vez el evento `GROUP_QUIET` cuando nadie escriba en el grupo por `afterSeconds`. |
+| `PUT` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}/members` | Agrega un miembro al grupo. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}/members` | Quita un miembro del grupo. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/groups/{groupId}` | Borra un grupo junto con su conversación, archivos y memoria (`204`, o `503 conversation_busy`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/conversations/return` | Devuelve una conversación del equipo del tenant a Jarvix Runtime (`204`). |
+
+## Web Channel
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/v1/web/origins` | Lee los orígenes web permitidos en la plataforma para páginas del Web Channel. |
+| `PUT` | `/v1/web/origins` | Reemplaza los orígenes permitidos (`{ "origins": ["https://app.example.com"] }`, hasta 50). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/web/accesses` | Emite `{ token, expiresAt }` de 10 minutos en el Web Channel para `{ person }`. |
+| `GET` | `/web/v1/events` | Stream Server-Sent Events (`message`, `activity`, `conversation`; retoma con `Last-Event-ID`). Usa el token `Bearer` de la persona en el Web Channel. |
+| `POST` | `/web/v1/messages` | Envía mensaje en el Web Channel (`TEXT`, `SELECTION`, `REACTION` o `FILE`, más `context` opcional de un turno; devuelve `429 daily_limit` con `resetsAt` al superar `webDailyMessageLimit`). |
+| `POST` | `/web/v1/files?fileName=...` | Sube un archivo desde la conversación del Web Channel. |
+| `GET` | `/web/v1/files/{fileId}` | Descarga un archivo de la conversación del Web Channel. |
+
+## Capabilities y acciones de plataforma
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `PUT` | `/v1/capabilities/{name}` | Crea (`201`) o reemplaza (`200`) una capability de plataforma de solo instrucciones (`kind: "PLATFORM"`). |
+| `PUT` | `/v1/capabilities/{name}/allowed` | Autoriza una capability instalada del núcleo o de la comunidad para los agentes de tu plataforma (`204`, o `404 unknown_capability`). |
+| `DELETE` | `/v1/capabilities/{name}/allowed` | Retira el permiso de una capability instalada en tu plataforma (`204`, `404 unknown_capability` o `409 capability_in_use`). |
+| `GET` | `/v1/capabilities` | Lista los manifiestos de las capabilities registradas por tu plataforma. |
 | `GET` | `/v1/capabilities/{name}` | Lee una capability registrada con su manifiesto e instrucciones. |
-
-## Acciones de aplicación
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| `PUT` | `/v1/actions` | Llámalo cada vez que inicie tu aplicación para reemplazar sus acciones MCP declaradas (cuáles requieren aprobación y en qué tipos de ejecución se puede usar cada una). |
+| `PUT` | `/v1/actions` | Reemplaza las acciones declaradas de herramientas MCP de tu plataforma (`approval`: `FREE` o `REQUIRED`, `runs`, `approver` opcional). |
 
 ## MCP, A2A y salud
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/v1/tenants/{externalTenantId}/mcp` | Servidor MCP Streamable HTTP sin estado que expone las diez herramientas de trabajo para las revisiones MCP `2026-07-28` y `2025-11-25` en la misma dirección (el cliente elige la revisión; hasta 16 MiB por llamada; los archivos pasan por `POST /files` con `fileId`; otros métodos responden `405 Allow: POST`; un tenant desconocido recibe `404` `{"error":"unknown_tenant"}`). |
-| `GET` | `/v1/tenants/{externalTenantId}/a2a/.well-known/agent-card.json` | Agent Card A2A que anuncia la skill `work` (entrada `application/json`; salida `application/json` y `text/plain`). |
-| `POST` | `/v1/tenants/{externalTenantId}/a2a` | Endpoint A2A JSON-RPC (`SendMessage`, `GetTask`, `ListTasks`, `CancelTask`; requiere la cabecera `A2A-Version: 1.0`; sin streaming ni notificaciones push). |
-| `GET` | `/health` | Comprobación de salud sin autenticación (`200`). |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp` | Servidor MCP Streamable HTTP sin estado que expone las diez herramientas de trabajo en las revisiones `2026-07-28` y `2025-11-25` en la misma dirección (otros métodos devuelven `405 Allow: POST`; un agente desconocido devuelve `404 {"error":"unknown_agent"}`). |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/a2a/.well-known/agent-card.json` | Agent Card A2A por agente con la skill `work`. |
+| `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/a2a` | Endpoint JSON-RPC A2A por agente (`SendMessage`, `GetTask`, `ListTasks`, `CancelTask`; exige `A2A-Version: 1.0`). |
+| `GET` | `/health` | Comprobación pública de liveness (`200`). |
+| `GET` | `/ready` | Comprobación pública de readiness (`200` o `503`). |
 
-## SDK en TypeScript (`@agentjarvix/sdk`)
+## SDK en TypeScript (`@agentjarvix/sdk` `0.5.0`)
 
-El SDK de código abierto en TypeScript ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk),
-Apache-2.0) ofrece contratos tipados, esquemas Zod, verificación Standard Webhooks, validación de acceso OAuth y
-cabeceras, utilidades de MCP y definiciones de capabilities:
+El SDK oficial de código abierto ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk), Apache-2.0)
+ofrece contratos tipados, esquemas Zod, cliente de navegador del Web Channel, verificación Standard Webhooks, validación
+OAuth y de cabeceras, utilidades de archivos MCP y definición de capabilities:
 
 ```sh
-npm install @agentjarvix/sdk
+npm install @agentjarvix/sdk@0.5.0
 ```
 
-Requiere **Node.js 26.15.1 o superior** y solo publica ES modules, con imports por submódulo (sin importación de la
-raíz). Mientras la versión empiece en `0`, instala una versión exacta. Consulta el
-[README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para la lista completa de submódulos y qué
-necesita instalado cada uno.
+Requiere **Node.js 26.15.1 o superior** (`@agentjarvix/sdk/web-channel` también corre en navegadores) y distribuye solo
+módulos ES con importaciones por subruta (`./contract`, `./web-channel`, `./webhook`, `./access`, `./mcp`,
+`./capability`, `./ownership`, `./overture`, `./region-boundary`). Mientras la versión empiece por `0`, instala una
+versión exacta. Consulta el [README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para ver las
+dependencias opcionales de cada subruta.
 
 ## Siguientes pasos
 
-- Revisa los 20 eventos de webhook en la [Referencia de eventos](./events-reference.md).
-- Consulta ejemplos completos en [Pedidos y trabajo](./requests-and-work.md) y [Webhooks](./webhooks.md).
+- Consulta los 23 eventos de webhook en la [Referencia de eventos](./events-reference.md).
+- Revisa ejemplos completos en [Pedidos y trabajo](./requests-and-work.md) y [Webhooks](./webhooks.md).

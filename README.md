@@ -97,12 +97,13 @@ To get in, [request access](https://agentjarvix.com/en/#acesso). Your account co
 `JARVIX_TOKEN`, and the secret that signs your webhooks. Then send an objective:
 
 ```bash
-curl -X POST https://api.agentjarvix.com/v1/tenants/northside-fitness/requests \
+curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents/front-desk/requests" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "kind": "OBJECTIVE",
     "externalTenantId": "northside-fitness",
+    "externalAgentId": "front-desk",
     "externalRequestId": "storefront-painting",
     "goal": "Get three quotes to paint the storefront by Friday",
     "onBehalfOf": {

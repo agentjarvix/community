@@ -1,35 +1,53 @@
 ---
 id: webhooks
 title: Webhooks
-description: Receba avisos assinados no padrão Standard Webhooks (WORK_CLOSED, APPROVAL_REQUESTED), valide assinaturas e busque eventos perdidos.
+description: Receba eventos assinados Standard Webhooks como WORK_CLOSED e APPROVAL_REQUESTED, verifique assinaturas e busque eventos pendentes.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/webhooks/
 ---
 
 # Webhooks
 
-O Jarvix entrega avisos assinados no endpoint de webhook do seu aplicativo usando o padrão aberto **Standard Webhooks**.
-Eventos de um mesmo trabalho chegam em ordem, são reenviados automaticamente se seu servidor cair e eventos não
-entregues ficam disponíveis para consulta por 30 dias.
+O Jarvix entrega avisos assinados no endpoint de webhook da sua plataforma ou app conectado no formato aberto **Standard
+Webhooks**. Eventos de trabalho chegam em ordem dentro de cada trabalho, têm novas tentativas automáticas quando seu
+servidor está indisponível, e os eventos não entregues ficam disponíveis para consulta por até 30 dias.
 
 ## Exemplo de payload `WORK_CLOSED`
 
 ```json
 {
+  "id": "019420a0-4e18-7a21-8c34-9b1f0d2e3c45",
   "event": "WORK_CLOSED",
+  "externalTenantId": "northside-fitness",
+  "externalAgentId": "front-desk",
   "workId": "0193f1a2-7c4e-7b1d-9a5e-3f2b8c6d4e10",
+  "externalRequestId": "storefront-painting",
+  "sequence": 4,
+  "createdAt": "2027-01-01T14:20:00.000Z",
   "payload": {
+    "forWhom": {
+      "person": { "externalPersonId": "gym-owner" }
+    },
     "work": {
+      "workId": "0193f1a2-7c4e-7b1d-9a5e-3f2b8c6d4e10",
+      "externalRequestId": "storefront-painting",
+      "kind": "OBJECTIVE",
       "status": "CLOSED",
+      "waitingFor": null,
+      "goal": "Conseguir três orçamentos para pintar a fachada até sexta-feira",
+      "mergedIntoWorkId": null,
+      "participants": [],
+      "approvals": [],
       "outcome": {
         "result": "RESOLVED",
-        "evidence": { "type": "PARTICIPANT_CONFIRMATION" },
+        "summary": "Três orçamentos de pintura coletados.",
+        "evidence": "PARTICIPANT_CONFIRMATION",
         "data": {
           "quotes": [
-            { "provider": "Pinturas Silva", "price": 2400, "startDate": "2027-01-04" },
-            { "provider": "Cor & Forma", "price": 2850, "startDate": "2027-01-06" },
-            { "provider": "Fachada Nova", "price": 2990, "startDate": "2027-01-11" }
+            { "provider": "Brightline Painting", "price": 2400, "startDate": "2027-01-04" },
+            { "provider": "Hudson Coatings", "price": 2850, "startDate": "2027-01-06" },
+            { "provider": "Main Street Painters", "price": 2990, "startDate": "2027-01-11" }
           ]
         }
       }
@@ -38,19 +56,24 @@ entregues ficam disponíveis para consulta por 30 dias.
 }
 ```
 
-Todo envelope de evento também inclui `id` (UUIDv7), `externalTenantId`, `externalRequestId` (`null` quando o trabalho
-começou no chat ou em eventos do tenant), `sequence` (crescente dentro do trabalho; `null` em eventos do tenant) e
-`createdAt` (instante UTC em formato ISO).
+Todo envelope traz `id` (UUIDv7), `externalTenantId`, `externalAgentId` (presente em todo evento de trabalho e de
+agente; ausente apenas em `APP_TRIED`), `workId` (UUIDv7 nos eventos de trabalho; `null` nos demais),
+`externalRequestId` (`null` quando iniciado no chat ou fora de trabalho), `sequence` (inteiro crescente por trabalho;
+`null` fora de trabalho) e `createdAt` (timestamp ISO em UTC).
+
+Um app conectado recebe avisos dos trabalhos que ele mesmo pediu nos agentes liberados—e, quando sua permissão tem
+`receivesUnrequested: true`, também dos trabalhos e perguntas iniciados no chat sem pedido de app. A plataforma recebe
+os avisos dos agentes dos seus tenants.
 
 ## Verificar assinaturas com `@agentjarvix/sdk/webhook`
 
-Instale o SDK com `npm install @agentjarvix/sdk` (exige Node.js 26.15.1 ou superior, ES modules). Verifique sempre a
-assinatura com o **corpo cru da requisição** antes de ler o JSON e faça o parse da carga verificada com
-`ReceivedOutboxEventSchema`. `verifyWebhook` lança `WebhookRefused` para cargas adulteradas e entregas com mais de
-cinco minutos. Em outras linguagens ou runtimes, use qualquer biblioteca Standard Webhooks ou valide o HMAC-SHA256
-diretamente sobre `webhook-id + "." + webhook-timestamp + "." + rawBody` usando o segredo decodificado de base64 (sem o
-prefixo `whsec_`). Salve o evento **antes** de responder `200` e aumente o limite padrão de 100 KB do Express (por
-exemplo `1mb`), pois uma resposta `413` é tratada como erro definitivo sem nova tentativa.
+Instale o `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`, Node.js 26.15.1 ou superior, módulos ES). Sempre
+verifique a assinatura sobre o **corpo bruto da requisição** antes de ler o JSON e valide o payload com
+`ReceivedOutboxEventSchema`. `verifyWebhook` lança `WebhookRefused` em payloads adulterados ou entregas com mais de
+cinco minutos. Em outras linguagens, use qualquer biblioteca Standard Webhooks ou valide HMAC-SHA256 sobre
+`webhook-id + "." + webhook-timestamp + "." + rawBody` com o segredo decodificado em base64 (sem o prefixo `whsec_`).
+Salve o evento **antes** de responder `200` e aumente o limite padrão de 100 KB do Express (por exemplo `1mb`), pois
+`413` encerra a entrega sem nova tentativa.
 
 ```ts
 import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
@@ -59,7 +82,7 @@ import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
 
-// Standard Webhooks: verifique a assinatura com o corpo cru, antes de ler o JSON.
+// Standard Webhooks: verifique a assinatura sobre o corpo bruto antes de ler o JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
@@ -73,15 +96,15 @@ app.post(
         secret,
       }),
     );
-    // O mesmo aviso pode chegar duas vezes: salve e deduplice por notice.id antes de responder 200.
+    // O mesmo evento pode chegar duas vezes: persista e deduplique por notice.id antes do 200.
     await recordNoticeIfNew(notice);
 
     switch (notice.event) {
       case "APPROVAL_REQUESTED":
-        // notice.payload.approval.waitingFor diz de quem o Jarvix espera o OK.
+        // notice.externalAgentId indica o agente; notice.payload.approval.waitingFor diz quem dá o OK.
         break;
       case "WORK_CLOSED": {
-        // Chega também quando o trabalho falha ou é cancelado.
+        // Também chega quando o trabalho falha ou é cancelado.
         const { outcome } = notice.payload.work;
         if (outcome?.result === "RESOLVED") await saveQuotes(notice.workId, outcome.data);
         break;
@@ -93,33 +116,38 @@ app.post(
 );
 ```
 
-## Cabeçalhos e rotação de segredos
+## Cabeçalhos e rotação de segredo
 
-Cada tentativa inclui três cabeçalhos Standard Webhooks:
+Toda entrega traz os três cabeçalhos Standard Webhooks:
 
-- `webhook-id` — o `id` do evento, igual em todas as tentativas.
-- `webhook-timestamp` — timestamp Unix em segundos da tentativa atual.
-- `webhook-signature` — uma ou mais assinaturas separadas por espaço (duas durante rotação de segredo).
+- `webhook-id` — o `id` do evento, idêntico em todas as tentativas.
+- `webhook-timestamp` — timestamp Unix em segundos desta tentativa.
+- `webhook-signature` — uma ou mais assinaturas separadas por espaço (duas durante a rotação do segredo de um app
+  conectado via `POST /v1/tenants/{externalTenantId}/apps/{appId}/webhook-secret/replace` com `daysTogether`: `1`, `7`
+  ou `30`).
 
 Os segredos têm de 24 a 64 bytes em base64, com ou sem o prefixo `whsec_`.
 
-## Ordem, novas tentativas e eventos não entregues
+## Ordem, retentativas e eventos não entregues
 
-- **Ordem:** Eventos do mesmo `workId` trazem `sequence` crescente e chegam em ordem. Saltos em `sequence` podem ocorrer
-  quando uma pessoa é apagada (os eventos sobre ela são removidos). Eventos do tenant (como `PERSON_ERASED`) têm
-  `sequence: null` e nunca seguram eventos de trabalho.
-- **Regras de entrega e novas tentativas:** A URL de webhook precisa ser HTTPS pública, redirecionamentos não são
-  seguidos, cada tentativa tem timeout de **15 segundos** e apenas `2xx` conta como entregue. Qualquer `4xx` diferente
-  de `408` ou `429` é **definitivo**, sem nova tentativa (o evento continua disponível em `GET /events`). Em falhas
-  elegíveis (`5xx`, `408`, `429` ou timeout), o Jarvix faz **8 tentativas em cerca de 28 horas**: imediata, e depois em
-  `5 s`, `5 min`, `30 min`, `2 h`, `5 h`, `10 h` e `10 h`.
-- **Idempotência:** Como a entrega é ao menos uma vez, o mesmo evento pode chegar duas vezes. Salve e deduplice por
+- **Ordem:** Eventos do mesmo `workId` trazem `sequence` crescente e chegam em ordem. Podem surgir saltos em `sequence`
+  quando uma pessoa é apagada (os eventos sobre ela são removidos). Eventos de agente e de app (como `PERSON_ERASED` ou
+  `APP_TRIED`) trazem `sequence: null` e nunca bloqueiam eventos de trabalho.
+- **Regras de entrega e retentativas:** A URL precisa ser HTTPS pública, redirecionamentos não são seguidos, cada
+  tentativa expira em **15 segundos** e apenas `2xx` conta como entregue. Respostas `4xx` diferentes de `408` e `429`
+  são **finais** sem nova tentativa (o evento continua disponível em `GET .../events`). Em falhas retentáveis (`5xx`,
+  `408`, `429` ou timeout), o Jarvix faz **8 tentativas ao longo de cerca de 28 horas**: imediata, depois após `5 s`,
+  `5 min`, `30 min`, `2 h`, `5 h`, `10 h` e `10 h`.
+- **Idempotência:** Na entrega pelo menos uma vez, o mesmo evento pode chegar duas vezes. Persista e deduplique por
   `notice.id` antes de responder `200`.
-- **Consulta de eventos não entregues:** `GET /v1/tenants/{externalTenantId}/events` (filtros opcionais `workId` e
-  cursor `after`) retorna **apenas eventos que não foram entregues**, mantidos por até **30 dias** (ou pelo
-  `retentionDays` do tenant, se menor). Eventos já entregues não aparecem nesse endpoint.
+- **Busca de eventos não entregues:** `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/events` (`workId` e
+  cursor `after` opcionais; também usado quando o app define `webhookUrl: null` para buscar seus avisos) retorna
+  **apenas eventos que não foram entregues**, guardados por até **30 dias** (ou pelo `retentionDays` do agente, se
+  menor). A plataforma também pode testar o webhook de um app conectado (`POST .../apps/{appId}/try`), consultar os
+  avisos recentes sem texto de conversa (`GET .../apps/{appId}/notices`) e reenviar falhas
+  (`POST .../apps/{appId}/notices/retry`).
 
 ## Próximos passos
 
-- Consulte todos os 20 tipos de eventos na [Referência de eventos](./events-reference.md).
-- Veja como usar [MCP](./mcp.md) ou [A2A](./a2a.md) junto com os webhooks.
+- Consulte todos os 23 tipos de evento e seus payloads na [Referência de eventos](./events-reference.md).
+- Conecte via [MCP](./mcp.md) ou [A2A](./a2a.md) para combinar webhooks com protocolos de agentes.

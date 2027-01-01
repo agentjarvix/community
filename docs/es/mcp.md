@@ -1,123 +1,125 @@
 ---
 id: mcp
 title: MCP
-description: Conecta un agente al servidor MCP de cada tenant en Jarvix y expone las herramientas MCP de tu app con cabeceras verificadas.
+description: Conecta un cliente de IA al servidor MCP de cada agente en Jarvix y expón las herramientas MCP de tu plataforma con cabeceras verificadas.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/mcp/
 ---
 
 # MCP
 
-Jarvix admite el **Model Context Protocol (MCP)** en ambas direcciones: tu agente puede llamar a Jarvix como servidor
-MCP por tenant (sirviendo las revisiones MCP `2026-07-28` y `2025-11-25` en la misma dirección), y Jarvix puede llamar
-al servidor MCP de tu aplicación (y a los [Jarvix Services](./services-overview.md)) para consultar datos y ejecutar
-acciones aprobadas.
+Jarvix soporta el **Model Context Protocol (MCP)** en ambas direcciones: tu cliente de IA puede llamar a cualquier
+agente en Jarvix como un servidor MCP por agente (sirviendo las revisiones `2026-07-28` y `2025-11-25` en la misma
+dirección), y Jarvix puede llamar a los servidores MCP de tu plataforma (y a los
+[Jarvix Services](./services-overview.md)) para leer datos y ejecutar acciones aprobadas.
 
-## Llamar a Jarvix por MCP
+## Llamar a un agente por MCP
 
-Cada tenant expone un endpoint MCP Streamable HTTP sin estado (`POST`) en
-`https://api.agentjarvix.com/v1/tenants/{externalTenantId}/mcp`:
+Cada agente expone un endpoint MCP Streamable HTTP sin estado (`POST`) en
+`$JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp`:
 
 ```json
 {
   "mcpServers": {
     "jarvix": {
-      "url": "https://api.agentjarvix.com/v1/tenants/gimnasio-movimiento/mcp",
+      "url": "${JARVIX_URL}/v1/tenants/northside-fitness/agents/front-desk/mcp",
       "headers": { "Authorization": "Bearer ${JARVIX_TOKEN}" }
     }
   }
 }
 ```
 
-En `JARVIX_TOKEN`, el camino sencillo es copiar y usar la **clave de tu aplicación** directamente en la cabecera
-`Authorization: Bearer`. Usa la clave solo en servidores y herramientas—nunca en el código de una página en el
-navegador. Una clave revocada deja de funcionar en hasta 10 minutos. Si prefieres accesos cortos, puedes cambiar la
-clave en el endpoint OAuth 2.0 por un token Bearer JWT válido por **10 minutos** y renovarlo antes de vencer.
+Para `JARVIX_TOKEN`, puedes pegar la **clave** de una app conectada directamente en `Authorization: Bearer` (siempre que
+la app tenga permiso para `{externalAgentId}`) o usar un JWT Bearer OAuth 2.0 de **10 minutos**. Usa las claves solo en
+servidores y herramientas—nunca en código de navegador o página. Una clave revocada deja de funcionar al instante.
 
-Los trabajos iniciados por MCP comparten exactamente los mismos estados (`OPEN`/`CLOSED`) y avisos firmados de webhook
-que REST y A2A. La gestión de tenants, personas y grupos permanece en la API REST.
+El trabajo abierto por MCP comparte los mismos estados `OPEN`/`CLOSED` y avisos firmados por webhook que REST y A2A.
+Como la URL ya identifica `{externalTenantId}` y `{externalAgentId}`, los esquemas de las herramientas MCP omiten esos
+dos campos automáticamente. La administración de tenants, apps, agentes, personas y grupos permanece en la API REST.
 
-Ambas revisiones MCP (`2026-07-28` y `2025-11-25`) usan la misma dirección y el mismo acceso Bearer. Tu biblioteca
-cliente elige la revisión—no hay nada que configurar en el Runtime—y ambas reciben las mismas diez herramientas,
-resultados JSON y códigos de error. Los cuatro [Jarvix Services](./services-overview.md) también sirven ambas revisiones
-en la misma dirección. Solo se acepta `POST`; cualquier otro método HTTP devuelve `405` con `Allow: POST`. Una llamada
-puede tener hasta 16 MiB (por encima del pedido más grande que acepta el contrato). Los archivos no viajan por MCP:
-súbelos mediante `POST /v1/tenants/{externalTenantId}/files` y pasa solo el `fileId` en el pedido.
+Ambas revisiones MCP (`2026-07-28` y `2025-11-25`) usan la misma dirección y credencial Bearer. Tu biblioteca cliente
+elige la revisión—sin configurar nada en el Runtime—y ambas reciben las mismas diez herramientas, resultados JSON y
+códigos de error. Los [Jarvix Services](./services-overview.md) también sirven ambas revisiones en la misma dirección.
+Solo se acepta `POST`; cualquier otro método HTTP devuelve `405` con `Allow: POST`. Los archivos no viajan por MCP:
+súbelos con `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/files` y pasa solo el `fileId` en tu pedido.
 
 ### Herramientas MCP disponibles
 
-Las diez herramientas devuelven los mismos payloads JSON y rechazos que los endpoints REST equivalentes:
+Las diez herramientas devuelven los mismos JSONs y rechazos que las rutas REST equivalentes:
 
 | Herramienta | Descripción |
 | --- | --- |
 | `send_request` | Envía un `OBJECTIVE`, `CONVERSATION`, `FACT` o `MESSAGE` (dentro de `request`). Idempotente por `externalRequestId`. |
-| `change_request` | Modifica un pedido abierto en curso (solo los campos que cambian; las listas reemplazan y `null` elimina). |
-| `cancel_request` | Cancela el trabajo abierto de un pedido y avisa a los participantes contactados. |
-| `answer_question` | Responde un evento `QUESTION_ASKED` (dentro de `answer`, o `{ "unknown": true }` para preguntar a `team`). |
-| `name_approver` | Define o reemplaza a quien da un visto bueno pendiente de `APPROVAL_REQUESTED`. |
-| `confirm_objective` | Confirma o rechaza un resultado de `CONFIRMATION_REQUESTED` (dentro de `confirmation`). |
-| `finish_or_cancel_work` | Cierra trabajos abiertos (`FINISH` o `CANCEL`, opcionalmente filtrado por `capability`). |
+| `change_request` | Actualiza un pedido abierto en curso (solo lo que cambia; listas reemplazan, `null` elimina). |
+| `cancel_request` | Cancela el trabajo abierto de un pedido y avisa a los participantes ya contactados. |
+| `answer_question` | Responde a un `QUESTION_ASKED` (dentro de `answer`, o `{ "unknown": true }` para preguntar al equipo del tenant). |
+| `name_approver` | Define o reemplaza quién da un visto bueno pendiente de `APPROVAL_REQUESTED`. |
+| `confirm_objective` | Confirma o rechaza el resultado de `CONFIRMATION_REQUESTED` (dentro de `confirmation`). |
+| `finish_or_cancel_work` | Liquida el trabajo abierto (`FINISH` o `CANCEL`, opcionalmente filtrado por `capability`). |
 | `get_work` | Lee un trabajo (abierto o cerrado) con participantes, aprobaciones y resultado. |
-| `list_work` | Lista los trabajos en curso del tenant, opcionalmente filtrados por `capability`. |
-| `list_outbox_events` | Lista eventos de webhook no entregados conservados para el tenant. |
+| `list_work` | Lista el trabajo en curso del agente, opcionalmente filtrado por `capability`. |
+| `list_outbox_events` | Lista eventos de webhook no entregados guardados para el agente. |
 
-### Manejo de errores MCP
+### Manejo de errores en MCP
 
-Comprueba siempre el **código de error**, nunca el texto del mensaje:
+Revisa siempre el **código de error**, nunca el texto:
 
-- **Rechazos de herramienta:** llegan como resultado de herramienta con `isError: true`, cuyo texto contiene el mismo
-  JSON de rechazo que la API REST. Inspecciona el campo `error` (por ejemplo `"invalid_request"` o `"unknown_work"`),
-  nunca el texto de `message`.
-- **Errores de protocolo MCP:** comprueba el código numérico JSON-RPC—`-32602` para herramienta desconocida y `-32603`
-  para fallo interno del Runtime. Comprueba el código, nunca el texto.
-- **Tenant desconocido (`404`):** ambas revisiones reciben HTTP `404` con `{"error":"unknown_tenant"}`. Cuando el
-  cliente MCP oficial está fijado en `2026-07-28`, muestra su propio texto `"Version negotiation failed"` en su lugar—
-  otra razón más para comprobar el código de error y nunca el texto.
+- **Rechazos de herramienta:** se devuelven como resultado con `isError: true`, donde el texto contiene el mismo JSON de
+  rechazo de la API REST. Inspecciona el campo `error` (como `"invalid_request"` o `"unknown_work"`), nunca `message`.
+- **Errores de protocolo MCP:** revisa el código numérico JSON-RPC—`-32602` para herramienta desconocida y `-32603` para
+  fallo interno del Runtime.
+- **Agente desconocido (`404`):** ambas revisiones reciben HTTP `404` con `{"error":"unknown_agent"}` cuando el tenant o
+  agente no existe (o `403` `{"error":"only_platform"}` cuando una app conectada no tiene permiso para ese agente). El
+  cliente oficial fijado a `2026-07-28` muestra su propio texto `"Version negotiation failed"`—otra razón para revisar el
+  código HTTP/error y nunca el texto.
 
-## Permitir que Jarvix use las herramientas MCP de tu app
+## Dejar que Jarvix llame a las herramientas MCP de tu plataforma
 
-El servidor MCP de tu aplicación no es una capability—Jarvix usa sus herramientas en los tenants de tu aplicación (o en
-un subconjunto elegido) para consultar calendarios, emitir cobros o leer datos del dominio.
+El servidor MCP de tu plataforma no es una capability—los agentes del Runtime usan sus herramientas en los tenants de tu
+plataforma (en todos los agentes, en agentes elegidos o en los que lo activen bajo `services`) para revisar agendas,
+emitir cobros o consultar datos en vivo. Tu plataforma declara qué acciones son libres o requieren visto bueno con
+`PUT /v1/actions` cada vez que arranca (toda acción no declarada requiere visto bueno).
 
-La URL y el alcance de tenants de tu servidor MCP se configuran en el **registro de tu aplicación** (no existe una ruta
-REST para darlos de alta). Indícala durante el onboarding o escribe a
-[contact@agentjarvix.com](mailto:contact@agentjarvix.com) para actualizarla.
+La URL y el alcance de tu servidor MCP se configuran en el **registro de tu plataforma** (no existe ruta REST para
+registrarlo o cambiarlo). Compártela durante el onboarding o escribe a
+[contact@agentjarvix.com](mailto:contact@agentjarvix.com) para actualizarla. Si un servidor se registra como **público**
+(sin clave, como un servidor público de documentación), el Runtime envía solo la llamada de la herramienta—sin
+`Authorization` ni cabeceras `x-jarvix-*`—y continúa las conversaciones sin sus herramientas si no responde.
 
-En cada llamada MCP, **Jarvix Runtime completa las cabeceras de contexto, nunca el modelo**:
+En cada llamada a un servidor MCP autenticado, **Jarvix Runtime completa las cabeceras de contexto—nunca el modelo**:
 
 | Cabecera | Significado |
 | --- | --- |
-| `x-jarvix-application` | ID verificado de la aplicación. |
+| `x-jarvix-platform` | Nombre verificado de la plataforma. |
 | `x-jarvix-tenant` | `externalTenantId` del tenant. |
-| `x-jarvix-person` | `externalPersonId` de la persona, o `personId` del Runtime si la persona no tiene `externalPersonId`. |
-| `x-jarvix-runtime-person` | Propio `personId` (UUIDv7) del Runtime, enviado en cada llamada de herramienta que tiene persona—siempre el ID del Runtime, incluso cuando `x-jarvix-person` lleva tu `externalPersonId`. |
-| `x-jarvix-time-zone` | Zona horaria IANA de la persona, cuando se conoce. |
-| `x-jarvix-person-groups` | IDs de grupos de la persona (separados por comas) en un chat privado. |
-| `x-jarvix-group` | ID del grupo cuando la llamada proviene de una conversación grupal. |
-| `x-jarvix-group-members` | IDs de los miembros del grupo (separados por comas) en una llamada grupal. |
+| `x-jarvix-agent` | `externalAgentId` del agente (obligatorio en ejecuciones de agente con `readServiceCaller`; opcional en rutas exclusivas de plataforma con `readPlatformCaller`). |
+| `x-jarvix-person` | `externalPersonId` de la persona, o `personId` del Runtime si no tiene ID externo. |
+| `x-jarvix-runtime-person` | `personId` interno del Runtime (UUIDv7), enviado en toda llamada con persona—siempre el ID del Runtime, aunque `x-jarvix-person` lleve tu `externalPersonId`. |
+| `x-jarvix-time-zone` | Zona horaria IANA de la persona (o del agente cuando no se conoce la de la persona). |
+| `x-jarvix-person-groups` | IDs de los grupos de la persona separados por comas en chat privado (hasta 256 IDs). |
+| `x-jarvix-group` | ID del grupo cuando la llamada nace en una conversación grupal. |
+| `x-jarvix-group-members` | IDs de los miembros del grupo separados por comas (hasta 256 IDs). |
 | `x-jarvix-run` | Tipo de ejecución actual (`CONVERSATION`, `WORK`, `COMPOSITION` o `CAPTURE`). |
-| `x-jarvix-work` | `workId` actual (UUIDv7), cuando corresponde a un trabajo. |
-| `x-jarvix-message` | ID del mensaje que disparó la ejecución (UUIDv7), cuando lo despertó un mensaje. |
-| `x-jarvix-tenant-access` | Se envía como `true` solo en chats privados con alguien listado en `tenantDataPeople`. |
+| `x-jarvix-work` | `workId` actual (UUIDv7), cuando está dentro de un trabajo. |
+| `x-jarvix-message` | ID del mensaje (UUIDv7) que despertó la ejecución. |
+| `x-jarvix-context-id` | El `id` del contexto de página del Web Channel enviado con el mensaje respondido. Verifica que la persona tenga permiso para ver lo que nombra. |
+| `x-jarvix-agent-access` | Vale `true` solo en chat privado con alguien incluido en `agentDataPeople` del agente. |
 
-Los valores viajan codificados en percent-encoding. **Verifica quién llama antes de leer cualquier cabecera
-`x-jarvix-*`:** en cada llamada MCP, Jarvix Runtime envía un JWT Bearer OAuth 2.0 en `Authorization: Bearer <token>`
-(obtenido mediante `client_credentials` con una aserción firmada `private_key_jwt` para el `scope` y/o `audience`
-configurados de tu servidor). Valida primero ese JWT contra el JWKS del proveedor OAuth (`RS256`, `ES256` o `PS256`),
-comprobando `iss`, `aud`, `exp` y `client_id`, y responde `401` siempre que la credencial falte o sea inválida. Solo
-confía en `x-jarvix-application` para nombrar otra aplicación cuando el JWT verificado pertenezca a Jarvix Runtime; de
-lo contrario, vincula la llamada al propio `client_id` del token.
+Los valores viajan con percent-encoding. **Verifica quién llama antes de leer cualquier cabecera `x-jarvix-*`:** en cada
+llamada autenticada, Jarvix Runtime envía un JWT Bearer OAuth 2.0 en `Authorization: Bearer <token>`. Comprueba primero
+ese JWT contra el JWKS del proveedor OAuth (`RS256`, `ES256` o `PS256`), validando `iss`, `aud`, `exp` y `client_id`, y
+responde `401` si falta o es inválido. Solo acepta que `x-jarvix-platform` nombre a otra plataforma cuando el JWT
+verificado pertenezca a Jarvix Runtime; de lo contrario, vincula la llamada al `platformId` del propio token.
 
-En las cabeceras de lista (`x-jarvix-person-groups` y `x-jarvix-group-members`), Runtime codifica cada ID por separado
-antes de unirlos con comas, por lo que un ID puede contener una coma codificada (`%2C`). **Divide siempre por `,`
-primero y decodifica cada elemento después** con `decodeURIComponent` (una cabecera vacía `""` indica una lista vacía
-`[]`; una cabecera ausente indica que no se envió lista).
+En las cabeceras de lista (`x-jarvix-person-groups` y `x-jarvix-group-members`), cada ID se codifica por separado antes
+de unirse con comas, por lo que un ID puede incluir `%2C`. Siempre **divide primero por `,` y luego decodifica cada
+elemento** con `decodeURIComponent` (una cabecera vacía `""` significa lista vacía `[]`; si no viene, no se envió
+lista).
 
-En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk`) y usa `createAccessVerifier` y
-`readServiceCaller` de `@agentjarvix/sdk/access` para hacer ambas comprobaciones de forma segura (`readServiceCaller`
-devuelve `x-jarvix-person` en `personId`; lee `x-jarvix-runtime-person` directamente de `request.headers` si tu
-servidor también necesita el ID interno de la persona en el Runtime):
+En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`) y usa `createAccessVerifier` y
+`readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` en rutas llamadas solo por código de la
+plataforma para todo el tenant):
 
 ```ts
 import {
@@ -140,9 +142,9 @@ async function authenticateMcpCall(request: Request): Promise<ServiceCaller | Re
   const auth = request.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return new Response("Unauthorized", { status: 401 });
 
-  let applicationId: string;
+  let platformId: string;
   try {
-    applicationId = await verify(auth.slice(7));
+    platformId = await verify(auth.slice(7));
   } catch (error) {
     if (error instanceof AccessRefused) return new Response("Unauthorized", { status: 401 });
     if (error instanceof AccessKeysUnavailable) return new Response("Service Unavailable", { status: 503 });
@@ -150,10 +152,10 @@ async function authenticateMcpCall(request: Request): Promise<ServiceCaller | Re
   }
 
   try {
-    // Solo confía en x-jarvix-application cuando el JWT verificado pertenezca a Jarvix Runtime.
+    // Solo confía en x-jarvix-platform para otra plataforma cuando el JWT verificado sea de Jarvix Runtime.
     return readServiceCaller(request.headers, {
-      applicationId,
-      trusted: applicationId === process.env.JARVIX_RUNTIME_CLIENT_ID,
+      platformId,
+      trusted: platformId === process.env.JARVIX_RUNTIME_CLIENT_ID,
     });
   } catch (error) {
     if (error instanceof CallerRefused) return new Response("Forbidden", { status: 403 });
@@ -163,13 +165,18 @@ async function authenticateMcpCall(request: Request): Promise<ServiceCaller | Re
 }
 ```
 
-## Archivos sin pasar por el modelo
+En el Web Channel, una herramienta MCP tuya también puede devolver una `ProposedAction` (`ProposedActionSchema` en
+`@agentjarvix/sdk/contract`) dentro de `action` en su contenido estructurado—indicando una ruta propia de tu app
+(`POST`/`PUT`/`PATCH`/`DELETE`), `body` opcional y `changes` (`{ label, before, after }`)—para que la página muestre un
+botón de confirmación que se ejecuta con la sesión de la propia persona sin que el modelo escriba nada de ello.
 
-Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y servidores MCP como recursos de archivo MCP
-(`@agentjarvix/sdk/mcp`; consulta el [README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para
-ver qué instalar junto), sin que sus bytes pasen por el modelo de lenguaje.
+## Pasar archivos sin pasar por el modelo
+
+Recibos, PDFs y hojas de cálculo viajan entre Jarvix Runtime y los servidores MCP como recursos de archivo MCP
+(`@agentjarvix/sdk/mcp`; consulta el [README de `jarvix-sdk`](https://github.com/agentjarvix/jarvix-sdk#readme) para sus
+dependencias opcionales), de modo que los bytes nunca pasan por el modelo de lenguaje.
 
 ## Siguientes pasos
 
-- Delega trabajo desde otro agente con [A2A](./a2a.md).
+- Delega trabajo desde un agente existente con [A2A](./a2a.md).
 - Explora los servicios MCP multi-tenant listos para usar en [Services](./services-overview.md).

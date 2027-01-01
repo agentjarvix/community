@@ -1,49 +1,64 @@
 ---
 id: quickstart
-title: Guia rápido
-description: Crie sua conta, configure sua chave da aplicação, crie um tenant, conecte um canal, envie o primeiro pedido e valide o webhook.
+title: Início rápido
+description: Configure suas credenciais, crie um tenant e um agente, conecte um canal, envie seu primeiro pedido e valide o webhook.
 kind: tutorial
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/quickstart/
 ---
 
-# Guia rápido
+# Início rápido
 
-Siga estes passos para ir da criação da conta até o primeiro evento assinado `WORK_CLOSED` vindo de
-`https://api.agentjarvix.com`.
+Siga estes passos para sair da configuração das credenciais até receber seu primeiro evento assinado `WORK_CLOSED`.
+`$JARVIX_URL` nos exemplos é o endereço do serviço, que vem com o seu acesso.
 
 Se você usa um agente de código (Claude Code, Grok Build / Cursor, Codex ou Lovable), também pode começar pela
 [configuração em um prompt](./coding-agent-skill.md).
 
-## 1. Crie sua conta
+## 1. Configure suas credenciais
 
-Crie sua conta em [agentjarvix.com](https://agentjarvix.com/pt/desenvolvedores) para receber as credenciais da sua
-aplicação:
+Crie sua conta em [agentjarvix.com](https://agentjarvix.com/pt/desenvolvedores) para receber suas credenciais:
 
-- Sua **chave da aplicação** (use-a diretamente como `JARVIX_TOKEN` em `Authorization: Bearer $JARVIX_TOKEN` na API
-  REST, no MCP e no A2A). Use a chave apenas em servidores e ferramentas—nunca no código de uma página no navegador.
-  Uma chave revogada para de funcionar em até 10 minutos.
-- Se preferir acessos curtos, você também pode trocar a chave no endpoint OAuth 2.0 por um token Bearer JWT válido por
-  **10 minutos** e renová-lo antes de expirar.
-- O segredo de assinatura de webhook (`JARVIX_WEBHOOK_SECRET`, no padrão Standard Webhooks) e a configuração do destino.
+- **Credencial da plataforma ou chave de app (`JARVIX_TOKEN`):** envie a chave de um app conectado diretamente em
+  `Authorization: Bearer $JARVIX_TOKEN` na API REST, no MCP e no A2A, ou autentique-se como plataforma trocando suas
+  credenciais OAuth 2.0 por um JWT Bearer válido por **10 minutos**. Guarde chaves apenas em servidores e ferramentas de
+  desenvolvimento—nunca em código de página ou navegador. Uma chave revogada para de funcionar na hora.
+- **Segredo do webhook (`JARVIX_WEBHOOK_SECRET`):** no formato Standard Webhooks, usado para verificar os avisos
+  assinados entregues no seu endereço HTTPS.
 
-Todas as chamadas em `/v1/*` autenticam com `Authorization: Bearer $JARVIX_TOKEN`, restrito apenas aos tenants da sua
-aplicação.
+Todas as rotas `/v1/*` usam `Authorization: Bearer $JARVIX_TOKEN`. Credenciais de plataforma gerenciam tenants, agentes
+e apps conectados; a chave de um app conectado alcança apenas os agentes do seu tenant aos quais recebeu acesso.
 
-## 2. Crie o primeiro tenant
+## 2. Crie um tenant e um agente
 
-Cada cliente do seu app é um tenant isolado, com seus próprios contatos, conversas, memória e configurações. Ligue a
-capability `negotiation` no tenant para que o passo 4 possa enviar `capabilitySettings.negotiation`:
+Um **tenant** representa um cliente da sua plataforma, e um **agente** é quem conversa com as pessoas para esse tenant.
+Com a credencial da plataforma, crie primeiro o tenant:
 
 ```bash
-curl -X POST https://api.agentjarvix.com/v1/tenants \
+curl -X POST "$JARVIX_URL/v1/tenants" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "externalTenantId": "academia-movimento",
-    "name": "Academia Movimento",
+    "externalTenantId": "northside-fitness",
+    "name": "Northside Fitness"
+  }'
+```
+
+Em seguida, crie um agente para esse tenant (novos agentes nascem em `SETUP` com `answers: "NAMED"` por padrão) e
+ative-o com `leaveSetup: true` e `open: true`. Ligue a capability `negotiation` para que o passo 4 possa enviar
+`capabilitySettings.negotiation`:
+
+```bash
+curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \
+  -H "Authorization: Bearer $JARVIX_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTenantId": "northside-fitness",
+    "externalAgentId": "front-desk",
+    "name": "Recepção Northside",
     "timeZone": "America/Sao_Paulo",
     "locale": "pt-BR",
+    "answers": "ANYONE",
     "contactHours": [
       { "weekdays": [1, 2, 3, 4, 5], "start": "08:00", "end": "20:00" },
       { "weekdays": [6], "start": "08:00", "end": "12:00" }
@@ -52,27 +67,40 @@ curl -X POST https://api.agentjarvix.com/v1/tenants \
       "negotiation": { "enabled": true }
     }
   }'
+
+curl -X PATCH "$JARVIX_URL/v1/tenants/northside-fitness/agents/front-desk" \
+  -H "Authorization: Bearer $JARVIX_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTenantId": "northside-fitness",
+    "externalAgentId": "front-desk",
+    "leaveSetup": true,
+    "open": true
+  }'
 ```
 
-Veja [Clientes (tenants)](./tenants.md) para todas as opções, incluindo personalidade, grupos e capabilities.
+Veja [Tenants, agentes e apps](./tenants.md) para chaves de apps conectados, Base de Conhecimento, Sites, Ajuda da
+Equipe e todas as opções do agente.
 
 ## 3. Conecte um canal
 
-Conecte o canal do tenant—WhatsApp (oficial ou Web), Telegram, Microsoft Teams, Slack ou Discord—como parte da
-configuração do tenant. No WhatsApp Web, pareie o número por QR code ou código de pareamento; no WhatsApp oficial e
-nos canais de bot, conecte com as credenciais do canal. Veja [Canais](./channels.md) para detalhes de pareamento e
-sessão.
+Conecte o canal do agente—pareie um número de WhatsApp via
+`PUT /v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` (com o QR code ou código de pareamento retornado)
+ou gere um token de conversa de 10 minutos do Web Channel via
+`POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/web/accesses` para conversar direto no seu site. Veja
+[Canais](./channels.md) para pareamento, sessões e streams do Web Channel.
 
-## 4. Mande um objetivo
+## 4. Envie um objetivo
 
-Envie um pedido com `goal`, `onBehalfOf`, `approver`, `deadline` e o `resultSchema` descrevendo os dados estruturados
-que você espera de volta. Na primeira vez em que citar uma pessoa, informe `addresses`; `approver` aceita apenas o ID
-de alguém já conhecido ou declarado no mesmo pedido. Como este exemplo não passa `people`, encontrar pintores exige um
-service conectado (como `providers`), ou você pode listar os contatos em `people`:
+Envie um pedido para `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/requests` com `externalTenantId`,
+`externalAgentId`, `goal`, `onBehalfOf`, `approver`, `deadline` e um `resultSchema` descrevendo os dados estruturados
+esperados. Na primeira vez em que citar uma pessoa, inclua `addresses`; `approver` aceita apenas o ID de alguém já
+conhecido ou nomeado no mesmo pedido. Passe candidatos em `people` (ou deixe o agente descobrir prestadores por um
+service conectado, como `providers`):
 
 ```ts
 const response = await fetch(
-  "https://api.agentjarvix.com/v1/tenants/academia-movimento/requests",
+  `${process.env.JARVIX_URL}/v1/tenants/northside-fitness/agents/front-desk/requests`,
   {
     method: "POST",
     headers: {
@@ -81,15 +109,16 @@ const response = await fetch(
     },
     body: JSON.stringify({
       kind: "OBJECTIVE",
-      externalTenantId: "academia-movimento",
-      externalRequestId: "pintura-fachada",
-      goal: "Conseguir três orçamentos para pintar a fachada até sexta",
+      externalTenantId: "northside-fitness",
+      externalAgentId: "front-desk",
+      externalRequestId: "storefront-painting",
+      goal: "Conseguir três orçamentos para pintar a fachada até sexta-feira",
       onBehalfOf: {
-        externalPersonId: "dono-academia",
-        name: "Carla Mendes",
-        addresses: [{ channel: "WHATSAPP", address: "+5545900000001" }],
+        externalPersonId: "gym-owner",
+        name: "Dana Reed",
+        addresses: [{ channel: "WHATSAPP", address: "+5511999990199" }],
       },
-      approver: { externalPersonId: "dono-academia" },
+      approver: { externalPersonId: "gym-owner" },
       capabilitySettings: { negotiation: { limits: "Até R$ 3.000" } },
       deadline: "2027-01-08T18:00:00-03:00",
       resultSchema: {
@@ -117,16 +146,17 @@ const response = await fetch(
 const { work } = await response.json(); // work[0].workId, work[0].status === "OPEN"
 ```
 
-O corpo da resposta é `{ work: [...], next: null }`. Reenviar o mesmo `externalRequestId` devolve o mesmo trabalho sem
-duplicar. Veja [Pedidos e trabalho](./requests-and-work.md) para mandato, aprovações, alterações e cancelamento.
+A resposta traz `{ work: [...], next: null }`. Reenviar o mesmo `externalRequestId` ao mesmo agente devolve o trabalho
+existente sem duplicar. Veja [Pedidos e trabalho](./requests-and-work.md) para mandatos, aprovações, alterações e
+cancelamento.
 
-## 5. Verifique e processe o webhook
+## 5. Verifique e trate o webhook
 
-Instale o SDK com `npm install @agentjarvix/sdk` (exige Node.js 26.15.1 ou superior, ES modules; outros runtimes
-podem usar qualquer biblioteca Standard Webhooks). Valide todo aviso recebido usando o **corpo cru da requisição**
-antes de ler o JSON, faça parse com `ReceivedOutboxEventSchema`, ignore duplicatas por `notice.id` e salve o evento
-**antes** de responder `200`. Aumente o limite padrão de 100 KB do Express (por exemplo `1mb`), pois uma resposta `413`
-é tratada como erro definitivo sem nova tentativa:
+Instale o `@agentjarvix/sdk` na versão `0.5.0` (`npm install @agentjarvix/sdk@0.5.0`; requer Node.js 26.15.1 ou
+superior, módulos ES; outras linguagens podem usar qualquer biblioteca Standard Webhooks). Verifique cada evento sobre o
+**corpo bruto da requisição** antes de fazer `JSON.parse`, valide com `ReceivedOutboxEventSchema`, deduplicando por
+`notice.id`, e salve o evento **antes** de responder `200`. Aumente o limite padrão de 100 KB do Express (por exemplo
+`1mb`), pois uma resposta `413` encerra a entrega sem nova tentativa:
 
 ```ts
 import { ReceivedOutboxEventSchema } from "@agentjarvix/sdk/contract";
@@ -135,7 +165,7 @@ import { verifyWebhook } from "@agentjarvix/sdk/webhook";
 const secret = process.env.JARVIX_WEBHOOK_SECRET;
 if (!secret) throw new Error("Missing JARVIX_WEBHOOK_SECRET");
 
-// Standard Webhooks: verifique a assinatura com o corpo cru, antes de ler o JSON.
+// Standard Webhooks: verifique a assinatura sobre o corpo bruto antes de ler o JSON.
 app.post(
   "/webhooks/jarvix",
   express.text({ type: "application/json", limit: "1mb" }),
@@ -149,15 +179,15 @@ app.post(
         secret,
       }),
     );
-    // O mesmo aviso pode chegar duas vezes: salve e deduplice por notice.id antes de responder 200.
+    // O mesmo evento pode chegar duas vezes: persista e deduplique por notice.id antes do 200.
     await recordNoticeIfNew(notice);
 
     switch (notice.event) {
       case "APPROVAL_REQUESTED":
-        // notice.payload.approval.waitingFor diz de quem o Jarvix espera o OK.
+        // notice.externalAgentId indica o agente; notice.payload.approval.waitingFor diz quem dá o OK.
         break;
       case "WORK_CLOSED": {
-        // Chega também quando o trabalho falha ou é cancelado.
+        // Também chega quando o trabalho falha ou é cancelado.
         const { outcome } = notice.payload.work;
         if (outcome?.result === "RESOLVED") await saveQuotes(notice.workId, outcome.data);
         break;
@@ -171,8 +201,9 @@ app.post(
 
 ## Próximos passos
 
-- [Webhooks](./webhooks.md) — cabeçalhos, novas tentativas e histórico de 30 dias.
-- [MCP](./mcp.md) e [A2A](./a2a.md) — integre o Jarvix a um agente de IA que você já tem.
-- [Capabilities](./capabilities-overview.md) — ligue capabilities do núcleo ou registre a sua.
+- [Tenants, agentes e apps](./tenants.md) — conecte apps com chaves próprias e registre Base de Conhecimento, Sites e Ajuda da Equipe.
+- [Webhooks](./webhooks.md) — cabeçalhos, agenda de retentativas e histórico de 30 dias de eventos não entregues.
+- [MCP](./mcp.md) e [A2A](./a2a.md) — integre cada agente com uma stack de IA existente.
+- [Capabilities](./capabilities-overview.md) — ative capabilities do núcleo ou registre as suas.
 - [Peça ao Jarvix pelo seu agente de código](./coding-agent-skill.md#peça-ao-jarvix-pelo-seu-agente-de-código) — um
   bloco para o seu `AGENTS.md` ou `CLAUDE.md`, para o seu agente de código abrir pedidos e relatos de bug.

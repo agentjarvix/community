@@ -3,25 +3,25 @@ id: capabilities-catalog
 title: Capabilities catalog
 description: Reference for Jarvix capabilities across working with people, understanding the owner and their business, and acting in the real world.
 kind: reference
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/capabilities-catalog/
 ---
 
 # Capabilities catalog
 
-Jarvix capabilities are modular packages that teach the agent what it knows how to do across three fronts: **working
-with people**, **understanding the owner and their business**, and **acting in the real world**. Each tenant turns on
-only the capabilities it needs.
+Jarvix capabilities are modular packages that teach an agent what it knows how to do across three fronts: **working with
+people**, **understanding the owner and their business**, and **acting in the real world**. Each agent turns on only the
+capabilities it needs.
 
-Talking with several people for one objective is built into the Runtime itself (controlled by `maximumActiveContacts`
-on the tenant) and is not a capability.
+Talking with several people for one objective (`maximumActiveContacts` on the agent) and asking the tenant's team when
+the agent does not know an answer (**Team Help**) are built into the Runtime itself and are not capabilities.
 
 ## Working with people
 
 ### Follow-up
 
 Writes again automatically at the right moment when someone has not replied or when an open piece of work needs
-attention. The tenant or the request sets the insistence cadence and limit; without a choice, Follow-up sends at most
+attention. The agent or the request sets the insistence cadence and limit; without a choice, Follow-up sends at most
 three more messages after the first without an answer. A follow-up about one person that started in a group goes to
 that group while the person is in it (otherwise in private, and movable in either direction on request). When a case
 moves to a new date, the new follow-up replaces the earlier follow-ups scheduled for the previous date, while
@@ -41,7 +41,7 @@ Sends the same announcement to a list of people—with each person's name in the
 
 ### Interview
 
-Conducts a natural conversation to gather structured information requested by your application (such as onboarding
+Conducts a natural conversation to gather structured information requested by your application (such as agent onboarding
 settings or sign-up details). Asks only what is missing, a little at a time, reuses what the person already said, and
 never invents data.
 
@@ -54,7 +54,7 @@ other side.
 
 ### Human Handover
 
-Passes a conversation to someone on the tenant's team strictly following the application's rules: when to hand over, to
+Passes a conversation to someone on the tenant's team strictly following the configured rules: when to hand over, to
 whom, who comes next, and who can return the conversation. Emits `CONVERSATION_WITH_TEAM` with a handoff summary and
 stays silent in that chat until the conversation is returned (`CONVERSATION_BACK`).
 
@@ -67,32 +67,41 @@ text in a chat channel.
 
 ### Business Information
 
-Answers using what the owner and authorized team registered for the business: hours, prices, documents, policies, and
-rules (such as maximum discounts). Searches facts and documents when needed while always keeping business rules in
-context, and asks the application for live data such as open time slots.
+Answers from what the owner and authorized team registered for the tenant: confirmed business rules (always kept in the
+agent's context) and passages searched in the [`knowledge-base`](./services-overview.md) service—which reads whole
+registered sites, the PDFs, Word documents, and spreadsheets those sites link to, files uploaded by the owner (PDFs,
+photos, and transcribed audio), and team notes. Every answer names its source and never invents missing facts; when
+documents do not answer, the agent says so (or asks the tenant's team via Team Help / directs the person to
+`notFoundPlace`), and live changing data such as open time slots is asked of your app.
 
 ### Media Reading
 
-Listens to voice notes and audio, inspects photos, and reads PDFs sent in conversations. When turned off for a tenant,
+Listens to voice notes and audio, inspects photos, and reads PDFs sent in conversations. When turned off on an agent,
 Jarvix tells people that it reads text only.
 
 ### Learning
 
 Learns from recorded outcomes how the owner prefers to work and what succeeds with their customers—such as approach
-preferences, timing, and what to ask beforehand—while staying isolated to the tenant and never granting permission to
-act without required approvals.
+preferences, timing, and what to ask beforehand—while staying isolated and never granting permission to act without
+required approvals.
 
 ## Acting in the real world
 
 ### Web Search
 
-Looks up public information on the internet during a conversation when Jarvix needs facts not provided by your
+Looks up public information on the internet during a conversation when the agent needs facts not provided by your
 application or connected services.
 
 ### Browser
 
-Acts on websites on the person's behalf even when there is no API: pulling a duplicate bill, booking with a public
-office, opening a utility ticket, or tracking a delivery.
+Works with the websites that the owner registered for the tenant (powered by the [`web-browser`](./services-overview.md)
+service), even when those systems have no API. Each registered site combines its address, an optional sealed sign-in
+(user, password, and authenticator key, never shown to the model), who may trigger it (`TEAM` or `EVERYONE`), and
+plain-text guidance saying what to look up or do there. Each person gets an isolated browser: the agent looks up
+information, asks questions or fills one-page forms, checks back when an answer on the site takes hours or days, and
+brings the answer back to the same conversation. Before sending anything on a site, it waits for an explicit OK for
+that exact page, values, and button—unless the owner allowed that button on the site's action list (and even then, a
+free-text field carrying the requester's personal details still waits for an OK).
 
 ### Phone Calls
 

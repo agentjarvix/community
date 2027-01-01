@@ -3,7 +3,7 @@ id: coding-agent-skill
 title: Use seu agente de código
 description: Configure o Jarvix no seu app ou escreva uma capability em um prompt no Claude Code, Grok Build (Cursor), Codex ou Lovable.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/coding-agent-skill/
 ---
 
@@ -20,8 +20,8 @@ Cole este prompt no **Claude Code**, **Grok Build (Cursor)** ou **Codex**:
 ```text
 Adicione o Jarvix a este app.
 Leia agentjarvix.com/llms.txt e:
-1. crie o agente do meu negócio no Jarvix;
-2. conecte o WhatsApp, o Telegram e o Discord;
+1. crie o tenant e o agente do meu negócio no Jarvix;
+2. conecte o WhatsApp;
 3. faça o app mandar pedidos (confirmar horário,
    cobrar resposta, avisar cliente);
 4. receba o resultado num webhook.
@@ -115,5 +115,5 @@ issue, e nem todo pedido vira parte do Jarvix.
 
 ## Próximos passos
 
-- Veja como [Clientes (tenants)](./tenants.md), [Pedidos e trabalho](./requests-and-work.md) e [Webhooks](./webhooks.md) trabalham juntos.
-- Leia [Escrever uma capability](./write-a-capability.md) para registrar capabilities só de instruções pela API.
+- Veja como [Tenants, agentes e apps](./tenants.md), [Pedidos e trabalho](./requests-and-work.md) e [Webhooks](./webhooks.md) trabalham juntos.
+- Leia [Escrever uma capability](./write-a-capability.md) para registrar capabilities de plataforma só de instruções pela API.

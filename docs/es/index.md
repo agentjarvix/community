@@ -1,49 +1,47 @@
 ---
 id: docs-home
 title: Documentación de Jarvix
-description: Conecta Jarvix Runtime a tu app por REST, webhooks, MCP o A2A y extiéndelo con capabilities y services.
+description: Conecta Jarvix Runtime a tu plataforma o app por REST, webhooks, MCP o A2A y amplía agentes con capabilities y services.
 kind: landing
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/
 ---
 
 # Documentación de Jarvix
 
-Jarvix es un agent runtime para conversaciones con personas. Manda un objetivo, una conversación o un hecho desde tu
-aplicación, y Jarvix conversa con quien haga falta en WhatsApp, Telegram, Microsoft Teams, Slack o Discord hasta
-resolverlo, devolviendo el resultado estructurado y la evidencia a tu webhook.
+Jarvix es un runtime de agentes para conversaciones con personas. Envía un objetivo, una conversación única, un hecho o
+un mensaje desde tu plataforma o app conectada, y el agente del tenant habla con quien haga falta en WhatsApp o en la
+web hasta resolver el trabajo, devolviendo el resultado estructurado y la evidencia a tu webhook.
 
 ## Empieza aquí
 
-- [Qué es Jarvix](./what-is-jarvix.md) — el runtime, la familia Jarvix y cómo funciona el modelo.
-- [Guía rápida](./quickstart.md) — crea tu cuenta, configura tu primer tenant, manda un objetivo y verifica el webhook.
+- [Qué es Jarvix](./what-is-jarvix.md) — plataformas, tenants, agentes y apps, el modelo de trabajo de dos estados y qué incluye el runtime de fábrica.
+- [Inicio rápido](./quickstart.md) — configura tu clave, crea un tenant y un agente, envía un objetivo y verifica el webhook.
 - [Usa tu agente de código](./coding-agent-skill.md) — configuración en un prompt para Claude Code, Grok Build (Cursor), Codex y Lovable.
-- [Canales](./channels.md) — conecta WhatsApp (oficial y Web), Telegram, Microsoft Teams, Slack y Discord.
+- [Canales](./channels.md) — conecta WhatsApp e integra conversaciones del Web Channel en tus propias páginas.
 
 ## Integrar
 
-- [Clientes (tenants)](./tenants.md) — aísla clientes, horarios de contacto, personalidad, grupos y capabilities.
-- [Pedidos y trabajo](./requests-and-work.md) — manda objetivos, conversaciones y hechos; mandato, aprobaciones y resultados.
-- [Webhooks](./webhooks.md) — recibe eventos firmados (`WORK_CLOSED`, `APPROVAL_REQUESTED`) con Standard Webhooks.
-- [MCP](./mcp.md) — usa Jarvix por tenant vía MCP y expone las herramientas MCP de tu app al runtime.
-- [A2A](./a2a.md) — consulta el Agent Card de un tenant y delega conversaciones con personas por JSON-RPC.
+- [Tenants, agentes y apps](./tenants.md) — aísla clientes, administra uno o más agentes por tenant, conecta apps con claves propias y registra fuentes de la Base de Conocimiento, Sitios y Ayuda del Equipo.
+- [Pedidos y trabajo](./requests-and-work.md) — envía objetivos, conversaciones, hechos y mensajes; mandatos, aprobaciones y resultados.
+- [Webhooks](./webhooks.md) — recibe eventos firmados `WORK_CLOSED` y `APPROVAL_REQUESTED` con Standard Webhooks.
+- [MCP](./mcp.md) — llama a Jarvix por agente mediante MCP y expón las herramientas MCP de tu plataforma con cabeceras verificadas.
+- [A2A](./a2a.md) — descubre el Agent Card de un agente y delega conversaciones con personas por JSON-RPC.
 
 ## Extender y referencia
 
 - [Capabilities](./capabilities-overview.md) · [Catálogo](./capabilities-catalog.md) · [Escribir una capability](./write-a-capability.md)
-- [Services](./services-overview.md) — ciudades, proveedores, recordatorios y finanzas vía MCP.
-- [Referencia de la API](./api-reference.md) · [Referencia de eventos](./events-reference.md)
+- [Services](./services-overview.md) — ciudades, proveedores, recordatorios, finanzas, base de conocimiento y navegador web por MCP.
+- [Referencia de API](./api-reference.md) · [Referencia de eventos](./events-reference.md)
 
 ## La familia Jarvix
 
-- **Jarvix (Jarvix Runtime)** — agent runtime de código cerrado, ofrecido como servicio alojado (IA incluida, pago por
-  uso).
-- **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** (`@agentjarvix/sdk`) — contratos, esquemas y utilidades de webhook y acceso en código abierto (Apache-2.0; `npm install @agentjarvix/sdk`).
-- **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** — paquetes configurables en código
-  abierto (Apache-2.0) de lo que el agente sabe hacer: trabajar con personas, entender al dueño y su negocio y actuar
-  en el mundo real (en formato Agent Plugins).
-- **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** — servicios MCP multi-tenant en código abierto
-  (Apache-2.0) para ciudades, proveedores, recordatorios y finanzas.
-- **Jarvix Assistant** — el asistente personal en WhatsApp, construido con Jarvix.
+- **Jarvix (Jarvix Runtime)** — runtime de agentes de código cerrado, ofrecido como servicio alojado (IA incluida, pago por uso).
+- **[Jarvix SDK](https://github.com/agentjarvix/jarvix-sdk)** (`@agentjarvix/sdk`) — contratos, esquemas Zod, cliente de Web Channel y utilidades de webhook/acceso en código abierto (Apache-2.0, `npm install @agentjarvix/sdk`).
+- **[Jarvix Capabilities](https://github.com/agentjarvix/jarvix-capabilities)** — paquetes activables de código abierto
+  (Apache-2.0) con lo que un agente sabe hacer: trabajar con personas, entender al dueño y su negocio y actuar en el
+  mundo real (formato Agent Plugins).
+- **[Jarvix Services](https://github.com/agentjarvix/jarvix-services)** — servicios MCP multi-tenant de código abierto (Apache-2.0) para ciudades, proveedores, recordatorios, finanzas, base de conocimiento y navegador web.
+- **Jarvix Assistant** — el asistente personal en WhatsApp construido sobre Jarvix.
 
 ¿Preguntas? Escribe a [contact@agentjarvix.com](mailto:contact@agentjarvix.com).

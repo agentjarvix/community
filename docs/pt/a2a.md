@@ -1,69 +1,71 @@
 ---
 id: a2a
 title: A2A
-description: Consulte o Agent Card de um tenant e delegue conversas com pessoas ao Jarvix a partir de um agente de IA existente via A2A.
+description: Descubra o Agent Card de um agente e delegue conversas com pessoas ao Jarvix a partir de outro agente de IA via JSON-RPC.
 kind: guide
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/a2a/
 ---
 
 # A2A
 
-Se você já tem um agente de IA, o protocolo aberto **Agent-to-Agent (A2A)** permite mantê-lo e delegar ao Jarvix as
-conversas com pessoas. Cada tenant expõe um Agent Card A2A e um endpoint JSON-RPC de tarefas onde cada tarefa
-corresponde diretamente a um trabalho do Jarvix.
+Se você já tem um agente de IA, o protocolo aberto **Agent-to-Agent (A2A)** permite manter seu orquestrador e delegar
+conversas com pessoas ao Jarvix. Cada agente de um tenant expõe um Agent Card A2A e um endpoint JSON-RPC em que cada
+tarefa corresponde diretamente a um trabalho do Jarvix.
 
-## Consultar o Agent Card do tenant
+## Descobrir o Agent Card de um agente
 
-Cada tenant expõe seu próprio Agent Card A2A em:
+Cada agente expõe seu próprio Agent Card A2A em:
 
 ```bash
-curl https://api.agentjarvix.com/v1/tenants/academia-movimento/a2a/.well-known/agent-card.json \
+curl "$JARVIX_URL/v1/tenants/northside-fitness/agents/front-desk/a2a/.well-known/agent-card.json" \
   -H "Authorization: Bearer $JARVIX_TOKEN"
 ```
 
-O cartão declara:
+O card anuncia:
 
 - **Nome:** `Jarvix Runtime`
-- **Transporte:** JSON-RPC em `POST https://api.agentjarvix.com/v1/tenants/{externalTenantId}/a2a` (todo `POST` precisa
-  enviar `A2A-Version: 1.0`; sem ele, a chamada conta como versão `0.3` e é recusada como versão não suportada)
-- **Autenticação:** `Authorization: Bearer $JARVIX_TOKEN`—use a chave da sua aplicação diretamente em servidores e
-  ferramentas (nunca no código de uma página; uma chave revogada para de funcionar em até 10 minutos), ou troque-a por
-  um token Bearer JWT OAuth de curta duração (10 minutos).
-- **Skill:** uma skill, `work` ("Work with people")
-- **Entrada:** `application/json`
-- **Saída:** `application/json` e `text/plain`
-- **Recursos:** sem streaming (`streaming: false`), sem notificações push (`pushNotifications: false`) e sem Agent Card
-  estendido (`extendedAgentCard: false`)
+- **Transporte:** JSON-RPC em `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/a2a` (todo `POST`
+  precisa incluir `A2A-Version: 1.0`; sem esse cabeçalho, a chamada é lida como versão `0.3` e recusada como versão não
+  suportada)
+- **Autenticação:** `Authorization: Bearer $JARVIX_TOKEN`—use a chave de um app conectado diretamente em servidores e
+  ferramentas (nunca em código de página ou navegador; uma chave revogada para na hora) ou um JWT Bearer OAuth de 10
+  minutos.
+- **Skill:** uma única skill, `work` ("Work with people")
+- **Modo de entrada:** `application/json`
+- **Modos de saída:** `application/json` e `text/plain`
+- **Capacidades do protocolo:** sem streaming (`streaming: false`), sem push notifications (`pushNotifications: false`)
+  e sem Agent Card estendido (`extendedAgentCard: false`)
 
-## Como tarefas correspondem a trabalho
+## Como tarefas mapeiam para trabalhos
 
-- **Parte de dados JSON estruturada:** Toda chamada `SendMessage` precisa enviar uma única parte de dados
-  `application/json`. Mensagens em texto simples são recusadas. Sem `taskId`, envie um `Request` compatível com
-  `@agentjarvix/sdk/contract` para abrir um trabalho (um `FACT` ou `MESSAGE` que não abre trabalho devolve uma mensagem sem tarefa).
-  Com um `taskId` existente, envie os campos equivalentes da API para aquele trabalho: responder uma pergunta
-  (`questionId`), confirmar um objetivo (`confirmed`), nomear quem aprova (`approvalId`) ou alterar o pedido.
-- **Resposta imediata, atualizações assíncronas via webhook:** O Jarvix não faz streaming nem envia push notifications
-  A2A. Toda chamada JSON-RPC responde imediatamente, enquanto o andamento e `WORK_CLOSED` chegam no
-  [webhook](./webhooks.md) da sua aplicação.
-- **Listar e consultar tarefas:** `ListTasks` retorna **apenas trabalhos em andamento** (tarefas abertas). Para ler uma
-  tarefa encerrada, chame `GetTask` com o ID da tarefa (`workId`). `CancelTask` cancela um trabalho aberto originado por
-  pedido.
-- **Tratamento de erros:** Uma recusa de domínio vem como erro JSON-RPC cujo `message` contém o JSON de recusa da API
-  REST como string: faça o parse e verifique o campo `error`.
+- **Parte de dados JSON estruturada:** Toda chamada `SendMessage` precisa trazer uma única parte de dados
+  `application/json`. Mensagens em texto puro são recusadas. Como a URL já informa `{externalTenantId}` e
+  `{externalAgentId}`, você pode omiti-los ou repetir os mesmos valores do caminho. Sem `taskId`, envie um `Request` de
+  `@agentjarvix/sdk/contract` para iniciar o trabalho (um `FACT` ou `MESSAGE` que não abre trabalho devolve uma mensagem
+  sem tarefa). Com um `taskId` existente, envie os campos equivalentes da API para aquele trabalho: responder pergunta
+  (`questionId`), confirmar objetivo (`confirmed`), indicar aprovador (`approvalId`) ou alterar o pedido.
+- **Resposta imediata, evolução assíncrona via webhook:** O Jarvix não faz streaming nem envia push notifications A2A.
+  Toda chamada JSON-RPC responde na hora, enquanto o andamento e o `WORK_CLOSED` chegam no [webhook](./webhooks.md) da
+  plataforma ou do app.
+- **Listar e ler tarefas:** `ListTasks` retorna **apenas trabalhos em andamento** (tarefas abertas). Para ler uma tarefa
+  encerrada, chame `GetTask` pelo ID (`workId`). `CancelTask` cancela um trabalho aberto originado por pedido.
+- **Tratamento de erros:** Uma recusa de negócio vem como erro JSON-RPC cujo `message` traz o JSON de recusa da API REST
+  serializado: faça o parse e verifique o campo `error`.
 
 ## Quando usar A2A, REST ou MCP
 
 | Protocolo | Melhor uso |
 | --- | --- |
-| **REST + webhooks** | Backends enviando pedidos estruturados, gerenciando tenants/pessoas/grupos/arquivos e tratando `WORK_CLOSED` de forma assíncrona. |
-| **MCP** | Um agente chamando diretamente as dez ferramentas de trabalho do Jarvix e expondo as ferramentas MCP do seu app ao Jarvix. |
-| **A2A** | Delegação agente-para-agente quando seu orquestrador repassa conversas com pessoas ao Jarvix via JSON-RPC. |
+| **REST + webhooks** | Backends que enviam pedidos estruturados, gerenciam tenants/apps/agentes/pessoas/grupos/arquivos e processam `WORK_CLOSED` de forma assíncrona. |
+| **MCP** | Um cliente de IA chamando diretamente as dez ferramentas de trabalho de um agente e expondo ferramentas MCP da plataforma ao Jarvix. |
+| **A2A** | Delegação entre agentes em que seu orquestrador repassa conversas humanas a um agente Jarvix por JSON-RPC. |
 
-Todo trabalho aberto por A2A, MCP ou REST permanece visível em `GET /v1/tenants/{externalTenantId}/work` e emite os
-mesmos [eventos de webhook](./events-reference.md).
+Todo trabalho aberto por A2A, MCP ou REST fica visível em
+`GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/work` e emite os mesmos
+[eventos de webhook](./events-reference.md).
 
 ## Próximos passos
 
-- Veja [MCP](./mcp.md) para integração como ferramenta.
-- Consulte todas as rotas REST, MCP e A2A na [Referência da API](./api-reference.md).
+- Veja [MCP](./mcp.md) para integração no nível de ferramentas.
+- Consulte todas as rotas HTTP, MCP e A2A na [Referência da API](./api-reference.md).

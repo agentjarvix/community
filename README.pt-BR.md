@@ -96,12 +96,13 @@ Para entrar, [peça acesso](https://agentjarvix.com/pt/#acesso). A sua conta vem
 `JARVIX_TOKEN`, e o segredo que assina os seus webhooks. Depois, mande um objetivo:
 
 ```bash
-curl -X POST https://api.agentjarvix.com/v1/tenants/academia-norte/requests \
+curl -X POST "$JARVIX_URL/v1/tenants/academia-norte/agents/recepcao/requests" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "kind": "OBJECTIVE",
     "externalTenantId": "academia-norte",
+    "externalAgentId": "recepcao",
     "externalRequestId": "pintura-fachada",
     "goal": "Consiga três orçamentos para pintar a fachada até sexta",
     "onBehalfOf": {

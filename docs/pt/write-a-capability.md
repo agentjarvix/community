@@ -1,24 +1,24 @@
 ---
 id: write-a-capability
 title: Escrever uma capability
-description: Crie e registre uma capability no formato Agent Plugins com plugin.json, skills/work/SKILL.md e a API de capabilities.
+description: Crie e registre uma capability Agent Plugins com plugin.json, skills/work/SKILL.md e a API de Capabilities.
 kind: tutorial
-lastReviewedAt: 2026-12-28
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/write-a-capability/
 ---
 
 # Escrever uma capability
 
-Se você sabe escrever boas instruções para alguém da sua equipe, você sabe escrever uma capability do Jarvix. Elas
+Se você sabe escrever instruções claras para alguém da equipe, sabe escrever uma capability do Jarvix. As capabilities
 seguem o formato aberto **Agent Plugins** (`plugin.json` mais `skills/{name}/SKILL.md`), com os metadados do Jarvix em
 `extensions["com.agentjarvix"]`.
 
-## Dois arquivos para uma capability da comunidade
+## Dois arquivos para uma capability comunitária
 
-Capabilities da comunidade usam esta estrutura de dois arquivos no formato Agent Plugins:
+Capabilities comunitárias usam esta estrutura de dois arquivos do Agent Plugins:
 
 ```text
-pesquisa-de-satisfacao/
+satisfaction-survey/
 ├── plugin.json
 └── skills/
     └── work/
@@ -29,9 +29,9 @@ pesquisa-de-satisfacao/
 
 ```json
 {
-  "name": "pesquisa-de-satisfacao",
+  "name": "satisfaction-survey",
   "version": "0.1.0",
-  "description": "Pergunta ao cliente, depois do atendimento, se ficou satisfeito, e devolve a nota e o comentário.",
+  "description": "Depois que o serviço termina, pergunta se a pessoa ficou satisfeita e devolve a nota e o comentário.",
   "extensions": {
     "com.agentjarvix": {
       "kind": "COMMUNITY",
@@ -44,65 +44,71 @@ pesquisa-de-satisfacao/
 ### 2. Escreva as instruções em `skills/work/SKILL.md`
 
 ```markdown
-Antes de encerrar o trabalho, pergunte à pessoa, em uma mensagem curta, se o problema foi resolvido
-e que nota de 1 a 5 ela daria. Se a nota for 3 ou menos, pergunte o que poderia ter sido melhor.
-Nunca insista mais de uma vez. Ponha a nota e o comentário no resumo do trabalho, com as palavras da pessoa.
+Antes de encerrar o trabalho, pergunte em uma mensagem curta se o problema foi resolvido e que nota
+de 1 a 5 a pessoa daria. Se a nota for 3 ou menos, pergunte o que poderia ter sido melhor. Nunca
+insista mais de uma vez. Coloque a nota e o comentário no resumo do trabalho, nas palavras da pessoa.
 ```
 
-## Registrar uma capability da aplicação via API
+## Registrar uma capability de plataforma via API
 
-Sua aplicação também pode registrar capabilities só de instruções diretamente em
-`PUT https://api.agentjarvix.com/v1/capabilities/{name}`, sem reiniciar o Runtime:
+Sua plataforma também pode registrar capabilities feitas apenas de instruções diretamente em
+`PUT $JARVIX_URL/v1/capabilities/{name}`, sem reiniciar o Runtime:
 
 ```bash
-curl -X PUT https://api.agentjarvix.com/v1/capabilities/pesquisa-de-satisfacao \
+curl -X PUT "$JARVIX_URL/v1/capabilities/satisfaction-survey" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "manifest": {
-      "name": "pesquisa-de-satisfacao",
+      "name": "satisfaction-survey",
       "version": "0.1.0",
-      "description": "Pergunta ao cliente, depois do atendimento, se ficou satisfeito, e devolve a nota e o comentário.",
+      "description": "Depois que o serviço termina, pergunta se a pessoa ficou satisfeita e devolve a nota e o comentário.",
       "extensions": {
         "com.agentjarvix": {
-          "kind": "APPLICATION",
+          "kind": "PLATFORM",
           "wakes": [{ "on": "MESSAGE", "scope": "ANY" }]
         }
       }
     },
     "instructions": {
       "work": {
-        "text": "Antes de encerrar o trabalho, pergunte à pessoa, em uma mensagem curta, se o problema foi resolvido e que nota de 1 a 5 ela daria. Se a nota for 3 ou menos, pergunte o que poderia ter sido melhor. Nunca insista mais de uma vez. Ponha a nota e o comentário no resumo do trabalho, com as palavras da pessoa.",
+        "text": "Antes de encerrar o trabalho, pergunte em uma mensagem curta se o problema foi resolvido e que nota de 1 a 5 a pessoa daria. Se a nota for 3 ou menos, pergunte o que poderia ter sido melhor. Nunca insista mais de uma vez. Coloque a nota e o comentário no resumo do trabalho, nas palavras da pessoa.",
         "runs": ["WORK"]
       }
     }
   }'
 ```
 
-Aqui o `kind` é `APPLICATION`, porque a capability é só do seu app; em um `plugin.json` empacotado ele é `COMMUNITY`.
-O `runs: ["WORK"]` faz o texto valer apenas durante um trabalho, e não em conversas comuns.
+Aqui `kind` é `PLATFORM`, pois a capability pertence apenas à sua plataforma; em um `plugin.json` empacotado, `kind` é
+`COMMUNITY`. Definir `runs: ["WORK"]` entrega as instruções apenas às execuções de trabalho aberto, e não às conversas
+comuns.
 
-Registrar não liga a capability: cada tenant liga as que quiser via `PATCH /v1/tenants/{externalTenantId}`.
+Registrar uma capability não a ativa sozinha—ligue-a por agente via
+`PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` em `capabilities`.
 
 ## Referência do manifesto (`extensions["com.agentjarvix"]`)
 
-- **Capabilities de aplicação (`kind: "APPLICATION"`):** declaram `wakes` (`{ on: "MESSAGE", scope: "PRIVATE" | "GROUP" | "ANY" }`)
-  e `instructions` (até 100 arquivos de instrução, somando no máximo 64 KB). Os valores válidos de `runs` são
-  `CONVERSATION`, `WORK`, `COMPOSITION` e `CAPTURE` (padrão `["CONVERSATION", "WORK", "COMPOSITION"]`).
-- **Capabilities de núcleo e comunidade (`kind: "CORE" | "COMMUNITY"`):** também suportam `entry` (módulo de código),
-  `settings` (JSON Schema), `wakes` (`MESSAGE`, `APPLICATION_FACT`, `TIMER`), `requires` (dependências),
-  `modelAliases`, `access` (`READ_CONVERSATION`, `READ_MEMORY`, `CALL_APPLICATION`, `NETWORK`), `opensWork`,
+- **Capabilities de plataforma (`kind: "PLATFORM"`):** declaram `wakes`
+  (`{ on: "MESSAGE", scope: "PRIVATE" | "GROUP" | "ANY" }`) e `instructions` (até 100 instruções, 64 KB no total). Os
+  valores aceitos em `runs` são `CONVERSATION`, `WORK`, `COMPOSITION` e `CAPTURE` (padrão
+  `["CONVERSATION", "WORK", "COMPOSITION"]`).
+- **Capabilities do núcleo e da comunidade (`kind: "CORE" | "COMMUNITY"`):** aceitam ainda `entry` opcional (módulo de
+  código exportando `defineCapability` de `@agentjarvix/sdk/capability`), `settings` (JSON Schema 2020-12 do tipo
+  `object`), `wakes` (`MESSAGE`, `APP_FACT`, `TIMER`), `requires` (dependências), `modelAliases`, `access`
+  (`READ_CONVERSATION`, `READ_MEMORY`, `CALL_APP` com `tools`, `NETWORK` com `hosts`), `opensWork`, `needsWork`,
   `joinsOpenedWork` e `closesWithinLimits`.
 
 ## Publicar no catálogo da comunidade
 
-Para propor ou publicar uma capability da comunidade (`kind: "COMMUNITY"`), abra uma discussão em
-[Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) no repositório `agentjarvix/community`.
-Capabilities da comunidade rodam em processos isolados com versão fixa e acessos declarados em `access`. Nenhuma
-capability pode contatar quem pediu para não ser contatado nem misturar dados de tenants diferentes.
+Para propor ou publicar uma capability comunitária (`kind: "COMMUNITY"`), abra uma discussão em
+[Ideas](https://github.com/agentjarvix/community/discussions/categories/ideas) em `agentjarvix/community`. Capabilities
+comunitárias rodam em processos isolados com versões fixadas e declarações explícitas de `access`. Nenhuma capability
+pode contatar quem pediu para não receber mensagens nem misturar dados entre plataformas, tenants ou agentes.
 
 ## Próximos passos
 
-- Veja todos os endpoints de capabilities (`PUT /v1/capabilities/{name}`, `GET /v1/capabilities`,
-  `GET /v1/capabilities/{name}`) na [Referência da API](./api-reference.md).
-- Ou peça ao seu agente de código para gerar uma usando o prompt em [Use seu agente de código](./coding-agent-skill.md).
+- Confira todas as rotas de capabilities (`PUT /v1/capabilities/{name}`, `GET /v1/capabilities`,
+  `GET /v1/capabilities/{name}` e `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/capabilities`) na
+  [Referência da API](./api-reference.md).
+- Ou peça ao seu agente de código para gerar o esqueleto usando o prompt de
+  [Use seu agente de código](./coding-agent-skill.md).

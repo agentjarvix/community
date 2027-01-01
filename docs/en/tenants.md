@@ -1,33 +1,72 @@
 ---
 id: tenants
-title: Tenants
-description: Create, read, update, and deactivate isolated customer tenants with their own contact hours, personality, groups, and capabilities.
+title: Tenants, agents, and apps
+description: Model platforms, tenants, agents, and connected apps, and configure Knowledge Base sources, Sites, Team Help, and erasure.
 kind: guide
-lastReviewedAt: 2026-12-31
+lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/tenants/
 ---
 
-# Tenants
+# Tenants, agents, and apps
 
-A **tenant** is one customer of your application—for example, a single gym, clinic, or store. Jarvix keeps numbers,
-people, groups, conversations, memory, and enabled capabilities completely separate for each tenant.
+Jarvix separates **who owns the business** from **who talks to people** and **which systems call the API**:
 
-You identify each tenant with your own `externalTenantId`. Creating a new tenant requires no changes in your OAuth
-identity provider: every request is automatically scoped to your application's tenants.
+- **Platform:** a product that uses Jarvix Runtime and has customers of its own.
+- **Tenant:** one customer of a platform—for example, a single gym, clinic, or city hall—identified by your
+  `externalTenantId`.
+- **Agent:** who talks to people for one tenant, identified by `externalAgentId`. A tenant has **one or more agents**.
+  Each agent keeps its own name, tone, WhatsApp number, contact hours, capabilities, people, groups, conversations,
+  work, and memory; two agents of the same tenant never see each other's people or conversations.
+- **App:** a system connected to a tenant, with keys and an optional webhook of its own. An app reaches only the agents
+  of its tenant that it has an explicit grant for.
 
-## Create a tenant
+Every tenant's agents share what belongs to the business as a whole: **Knowledge Base** sources, registered **Sites**,
+confirmed **rules**, the **team**, connected **apps**, and the tenant's **spending limit** (`spendingLimitUsd`). Creating
+a new tenant or agent requires no manual changes in your OAuth provider.
 
-Send `POST https://api.agentjarvix.com/v1/tenants`:
+## Create and update a tenant
+
+Only platform credentials manage tenants (`POST /v1/tenants`, `GET /v1/tenants`, `GET /v1/tenants/{externalTenantId}`,
+and `PATCH /v1/tenants/{externalTenantId}`):
 
 ```bash
-curl -X POST https://api.agentjarvix.com/v1/tenants \
+curl -X POST "$JARVIX_URL/v1/tenants" \
   -H "Authorization: Bearer $JARVIX_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "externalTenantId": "northside-fitness",
     "name": "Northside Fitness",
+    "owners": [
+      {
+        "externalPersonId": "owner-dana",
+        "name": "Dana Reed",
+        "phone": "+12125550199"
+      }
+    ],
+    "spendingLimitUsd": 250
+  }'
+```
+
+Returns `201 Created` with the `Tenant` object (`externalTenantId`, `name`, `owners`, `spendingLimitUsd`, `spentUsd`,
+and `createdAt`), or `409 Conflict` (`tenant_exists`) if that `externalTenantId` already exists on your platform. Once
+`spentUsd` reaches `spendingLimitUsd` across all of the tenant's agents, no new conversations or work start (`409
+spending_limit_reached`), while work already in progress finishes.
+
+## Create, activate, and update an agent
+
+Create an agent under a tenant with `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`:
+
+```bash
+curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \
+  -H "Authorization: Bearer $JARVIX_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "externalTenantId": "northside-fitness",
+    "externalAgentId": "front-desk",
+    "name": "Northside Front Desk",
     "timeZone": "America/New_York",
     "locale": "en-US",
+    "answers": "ANYONE",
     "contactHours": [
       { "weekdays": [1, 2, 3, 4, 5], "start": "08:00", "end": "20:00" },
       { "weekdays": [6], "start": "08:00", "end": "12:00" }
@@ -38,67 +77,111 @@ curl -X POST https://api.agentjarvix.com/v1/tenants \
   }'
 ```
 
-Returns `201 Created` with the full tenant object, or `409 Conflict` (`tenant_exists`) if that `externalTenantId` already
-exists for your application.
+Every new agent starts with `status: "SETUP"` and answers nobody until it leaves setup. Once `contactHours`, `timeZone`,
+and `locale` are set, send `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` with `leaveSetup: true` (to
+move `status` to `"ACTIVE"`, or `409 setup_incomplete` naming any missing field) and `open: true` when it is ready to
+answer people outside its team and open work:
 
-## Read and update a tenant
+- `GET /v1/tenants/{externalTenantId}/agents` — paginated list of the tenant's agents.
+- `POST /v1/tenants/{externalTenantId}/agents/summaries` — batch-read up to 50 agents with `workInProgress`,
+  `activeToday`, and `hasConversations` (platform credentials only).
+- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — full agent settings and usage (`spentUsd`).
+- `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — partial update (`null` resets an optional field to
+  its default; `personality` updates field by field; under `capabilities`, each sent key replaces that capability's
+  entry).
 
-- `GET /v1/tenants/{externalTenantId}` — returns the tenant's full configuration.
-- `PATCH /v1/tenants/{externalTenantId}` — updates only the fields you send. Passing `null` removes an optional field
-  (restoring its default). Under `capabilities`, each key you send **replaces that capability's entire entry**, so
-  `{ "enabled": false }` also clears its `settings`. Enabling a capability that is not available to your application
-  returns `400`.
-
-## Tenant settings
+## Agent settings
 
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
-| `externalTenantId` | Yes | — | Your stable identifier for the customer. |
-| `name` | Yes | — | Display name of the tenant. |
-| `timeZone` | Yes | — | IANA time zone (for example `America/New_York`). |
-| `locale` | Yes | — | BCP 47 locale (for example `en-US`). |
-| `contactHours` | Yes | — | Allowed windows to initiate contact (`weekdays` 1=Mon to 7=Sun, `start` and `end` `HH:MM`). |
-| `status` | No (`PATCH` only) | `ACTIVE` | `ACTIVE` or `INACTIVE`. Accepted only in `PATCH` (sending `status` in `POST` returns `400`). |
-| `personality` | No | `{}` | Optional `name`, `tone`, `personality`, `disclosesVirtualAssistant`, and `otherSubjects`. |
+| `externalTenantId` | Yes | — | Tenant identifier (must match the URL path). |
+| `externalAgentId` | Yes | — | Your stable identifier for this agent within the tenant. |
+| `name` | Yes | — | Display name of the agent. |
+| `status` / `leaveSetup` | `PATCH` only | `SETUP` | Starts in `SETUP`. Send `leaveSetup: true` once `contactHours`, `timeZone`, and `locale` are set to transition to `ACTIVE`; thereafter `status` toggles between `ACTIVE` and `INACTIVE`. |
+| `open` | No | `false` | While `false`, the agent answers only its team and participants of open work, and joins no groups. |
+| `timeZone` | Before `leaveSetup` | `null` | IANA time zone (for example `America/New_York`). |
+| `locale` | Before `leaveSetup` | `null` | BCP 47 locale (for example `en-US`). |
+| `contactHours` | Before `leaveSetup` | `null` | Windows when the agent may initiate contact (`weekdays` 1=Mon to 7=Sun, `start` and `end` `HH:MM`). |
+| `teamHours` | No | `null` | Windows when the human team answers and the agent steps aside (finishing active conversations). |
+| `personality` | No | `{}` | Optional `name`, `tone`, `personality`, `disclosesVirtualAssistant`, `otherSubjects`, `does`, and `doesNot`. |
+| `answers` | No | `NAMED` | Whom the agent answers in private chats: `ANYONE`, `NAMED` (team, `agentDataPeople`, or `answeredNumbers`), or `REGISTERED` (also people marked `registered: true` by an app). Participants of open work are always answered. (`answersStrangers` is a boolean alias: `true` = `ANYONE`, `false` = `NAMED`.) |
+| `answeredNumbers` | No | `[]` | Extra channel addresses answered in private when `answers` is `NAMED` or `REGISTERED`. |
+| `speaksFor` | No | `BUSINESS` | On whose behalf the agent writes to third parties when asked in chat: `BUSINESS` (hides the requester's phone and full name) or `REQUESTER`. |
+| `workEnabled` | No | `true` | When `false`, open work finishes, new work requests return `409 work_disabled`, and `MESSAGE` requests still go out. |
+| `memoryEnabled` | No | `true` | When `false`, the agent neither recalls nor learns per-person memories (existing memories stay intact for when it is re-enabled). |
+| `personalAccountsEnabled` | No | `false` | Whether a person may link their own WhatsApp number by asking the agent in private. |
 | `retentionDays` | No | `null` | Days to retain conversations and memory; `null` keeps them until erasure is requested. |
-| `maximumActiveContacts` | No | `3` | Maximum people Jarvix talks to in parallel for a single piece of work. |
-| `applicationAnswerMinutes` | No | `30` | Minutes Jarvix waits for your app to answer `QUESTION_ASKED` before asking `team`. |
-| `team` | No | `[]` | Ordered list of team contacts Jarvix asks if your app does not answer a question in time. |
-| `approvalEnabled` | No | `true` | When `false`, actions that require approval are never executed (they do not run without an OK). |
-| `approvalRequirements` | No | `[]` | Additional actions that always require approval in this tenant, with their approver (see approver order in [Requests and work](./requests-and-work.md)). |
+| `maximumActiveContacts` | No | `3` | Maximum people the agent talks to in parallel for a single piece of work. |
+| `appAnswerMinutes` | No | `30` | Minutes Jarvix waits for an app to answer `QUESTION_ASKED` before asking the tenant's team. |
+| `approvalEnabled` | No | `true` | When `false`, actions requiring an OK wait and are never executed without one. |
+| `approvalRequirements` | No | `[]` | Actions that always require an OK on this agent, with their `approver`. |
 | `groupsEnabled` | No | `false` | Enables participation in channel groups. |
-| `groupSpeaksBySelf` | No | `["WORK_IN_PROGRESS"]` | When Jarvix speaks in groups without being mentioned (`WORK_IN_PROGRESS`, `CAN_HELP`). |
+| `groupSpeaksBySelf` | No | `["WORK_IN_PROGRESS"]` | When the agent speaks in groups without being mentioned (`WORK_IN_PROGRESS`, `CAN_HELP`). |
 | `groupWorkDecidedBy` | No | `REQUESTER` | Who decides on work opened in a group (`REQUESTER` or `ANY_MEMBER`). |
-| `answersStrangers` | No | `false` | Whether Jarvix replies to people who write outside any open work. |
-| `memoryExcludedSubjects` | No | `[]` | Plain-language topics Jarvix must never store in memory (for example `"medical diagnoses"`). |
-| `tenantDataPeople` | No | `[]` | People allowed to read tenant-wide data in private chats (`x-jarvix-tenant-access: true`). |
-| `capabilities` | No | `{}` | Map of capability name to `{ enabled, settings? }`. |
+| `memoryExcludedSubjects` | No | `[]` | Plain-language topics never stored in memory (for example `"anything clinical"`). |
+| `agentDataPeople` | No | `[]` | People allowed to read agent-wide data in private chats (`x-jarvix-agent-access: true`). |
+| `notFoundPlace` | No | `null` | Where the agent directs someone when the Knowledge Base has no answer: `{ kind: "TEAM" }`, `{ kind: "PHONE", number }`, or `{ kind: "LINK", url }`. |
+| `spendingLimitUsd` | No | `null` | Optional USD limit for this agent within the tenant's `spendingLimitUsd`. |
+| `webDailyMessageLimit` | No | `null` | Optional 24-hour message limit per person on the Web Channel (`429 daily_limit` with `resetsAt`). |
+| `capabilities` | No | `{}` | Map of capability name to `{ enabled, settings?, rule? }`. |
+| `services` | No | `null` | Names of platform services this agent uses; `null` uses all services offered by the platform. |
 
-## Deactivating a tenant or disabling a capability
+## Connected apps and keys
 
-- **Deactivating a tenant (`status: "INACTIVE"`):** Nothing new starts. Work already in progress finishes, and the
-  tenant's people are still answered about it.
-- **Disabling a capability:** Nothing new starts with that capability, while work already in progress finishes with it.
+A platform connects apps to a tenant under `/v1/tenants/{externalTenantId}/apps` and grants each app access to selected
+agents via `PUT /v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgentId}`:
 
-In both cases, you can list open work with `GET /v1/tenants/{externalTenantId}/work` and tell Jarvix explicitly to
-finish or cancel it with `POST /v1/tenants/{externalTenantId}/work/settle` (`{ "decision": "FINISH" }` or
-`{ "decision": "CANCEL" }`, optionally scoped by `capability`).
+- **Grants:** `{ receivesUnrequested, changesAgent }`. Every granted app can send requests, read its work, answer
+  questions, and call MCP or A2A on that agent. `receivesUnrequested: true` also delivers work and questions started in
+  chat without a request from that app; `changesAgent: true` lets the app manage people, groups, conversations, numbers,
+  Web Channel accesses, and agent settings (without it, those routes return `403 agent_change_forbidden`).
+- **Keys:** `POST .../apps` and `POST .../apps/{appId}/keys` return `{ key, clientId, clientSecret, app }` once (Jarvix
+  never stores the raw key). Paste `key` directly as `Authorization: Bearer $JARVIX_TOKEN` in servers or tools, or
+  exchange `clientId` and `clientSecret` over OAuth 2.0. Rotate keys without downtime via
+  `POST .../keys/{keyId}/replace` (`daysTogether`: `1`, `7`, or `30`), or stop a key immediately via
+  `POST .../keys/{keyId}/revoke`.
 
-## Erasing a person or a tenant
+## What the tenant's agents know and use
 
-- **Erasing a person:** Cancels the person's open work first (letting contacted participants know it is no longer
-  needed), then removes the person's records and memory in that tenant. A person can ask the agent directly in private
-  chat to forget them, or an operator can run the Runtime's person-erasure command.
-- **Erasing a tenant:** The Runtime's tenant-erasure command shows matching IDs and counts before any deletion is
-  confirmed. Once confirmed, it closes the tenant to new messages, waits for active work to finish, releases its
-  WhatsApp number, erases its memory, removes its database records, and queues stored files for removal—safely
-  resuming from where it stopped if interrupted.
-- **WhatsApp copy of messages:** When a person asks an agent to erase their data (or is erased in the Runtime), the
-  agent warns that the WhatsApp connection keeps a copy of messages separately from the Runtime's per-person erasure
-  (currently with no automatic expiration deadline; releasing or erasing the whole number removes the account's data
-  from the connection).
+- **Knowledge Base, rules, and study (`/sources`, `/rules`, `/study`):** The owner provides site URLs, uploaded files
+  (PDFs up to 200 pages and 25 MB, photos, and transcribed audio up to 5 minutes), and team notes. The `knowledge-base`
+  service reads the entire site ahead of time—including script-rendered pages and the PDFs, Word documents, and
+  spreadsheets linked from the site—and keeps versioned passages checked on schedule. Every answer comes strictly from
+  found passages and names its source; when documents do not answer or conflict, the agent says so and routes the person
+  to `notFoundPlace`. Confirmed business rules (`/rules` or confirmed `/study` statements) stay in the agent's context
+  on every turn without relying on search.
+- **Sites (`/sites`):** Register a site once with its `address`, optional sealed `signIn` (`user`, `password`, and
+  optional `authenticatorKey`, never exposed to the model or returned by the API), audience (`usedBy`: `TEAM` or
+  `EVERYONE`), and open-text `guidance` (up to 4,000 characters) describing what to learn, look up, or do there. Each
+  person gets an isolated browser session: the agent looks things up, asks questions or fills one-page forms, checks
+  back when a reply on the site takes hours or days, and brings the answer back to the same conversation. Before
+  submitting anything on a site, the agent waits for an explicit OK for that exact page, fields, and button—unless the
+  owner pre-approved that form action (`allowAlways: true` on `POST .../sites/{siteId}/approvals/{approvalId}`, managed
+  under `freeActions`). Even on an allowed form, if a field mixes the requester's personal details into free text rather
+  than a pure lookup field, it still waits for an OK. Pages read behind a sign-in wait under `waiting-pages` until
+  confirmed unless the guidance allows immediate use.
+- **Team Help (`/team`, `/team-settings`, `/team-questions`):** Register team members once on the tenant (`mayAnswer`,
+  `mayApprove`, `mayTake`, and an optional `subject` such as `"pricing and payments"`). Each agent introduces itself
+  during its `contactHours` and sends no customer questions to a member until they confirm (`CONFIRMED`). When the agent
+  does not know something a customer asks—even with no app connected—it tells the customer it will check, strips the
+  customer's name, phone, and private details from the question, asks the matching team member (`SUBJECT_THEN_ORDER` or
+  `ORDER`, falling back to a confirmed tenant owner's WhatsApp if nobody on the list can answer), and brings the answer
+  back to the conversation. Waiting questions can also be listed and answered via
+  `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-questions`.
+
+## Deactivating an agent and erasing data
+
+- **Deactivating an agent (`status: "INACTIVE"`), turning off `workEnabled`, or disabling a capability:** Nothing new
+  starts, while work already in progress finishes. List open work with
+  `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/work` and finish or cancel it explicitly with
+  `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/work/settle`.
+- **Erasing a person:** `DELETE /v1/tenants/{externalTenantId}/agents/{externalAgentId}/people` erases a person from one
+  agent (or `DELETE /v1/tenants/{externalTenantId}/people` across every agent of the tenant that knows that
+  `externalPersonId`), canceling their open work first and emitting `PERSON_ERASED`. When someone asks an agent to erase
+  their data on WhatsApp, the agent notes that the WhatsApp connection keeps its own message copy separately from the
+  Runtime's per-person erasure.
 
 ## Next steps
 
-- Send work to a tenant in [Requests and work](./requests-and-work.md).
-- See all endpoints in the [API reference](./api-reference.md).
+- Send work to an agent in [Requests and work](./requests-and-work.md).
+- See every tenant, app, agent, site, knowledge, and team endpoint in the [API reference](./api-reference.md).
