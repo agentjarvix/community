@@ -152,7 +152,7 @@ cambios y cancelación.
 
 ## 5. Verifica y procesa el webhook
 
-Instala `@agentjarvix/sdk` versión `0.5.0` (`npm install @agentjarvix/sdk@0.5.0`; requiere Node.js 26.15.1 o superior,
+Instala `@agentjarvix/sdk` versión `0.6.0` (`npm install @agentjarvix/sdk@0.6.0`; requiere Node.js 26.15.1 o superior,
 módulos ES; otros entornos pueden usar cualquier librería Standard Webhooks). Verifica cada evento entrante sobre el
 **cuerpo crudo de la petición** antes de parsear el JSON, valídalo con `ReceivedOutboxEventSchema`, deduplica por
 `notice.id` y guarda el evento **antes** de responder `200`. Sube el límite por defecto de 100 KB de Express (por

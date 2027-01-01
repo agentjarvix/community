@@ -1,7 +1,7 @@
 ---
 id: api-reference
 title: API reference
-description: Complete HTTP, Web Channel, MCP, and A2A endpoint reference for Jarvix Runtime and @agentjarvix/sdk 0.5.0.
+description: Complete HTTP, Web Channel, MCP, and A2A endpoint reference for Jarvix Runtime and @agentjarvix/sdk 0.6.0.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/api-reference/
@@ -95,9 +95,9 @@ Always check the **error code**, never the error text:
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/v1/tenants/{externalTenantId}/team` | List the tenant's team members in asking order. |
-| `POST` | `/v1/tenants/{externalTenantId}/team` | Add a team member (`name`, `phone`, `mayAnswer`, `mayApprove`, `mayTake`, optional `subject`; `201`). |
+| `POST` | `/v1/tenants/{externalTenantId}/team` | Add a team member (`name`, `addresses`, `mayAnswer`, `mayApprove`, `mayTake`, optional `subject`; `201`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/team/order` | Reorder the tenant's team (`memberIds`, listing every member once). |
-| `PATCH` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Update a team member's fields (updating `phone` resets them to `INVITED` for a fresh introduction). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Update a team member's fields (a new number in `addresses` resets them to `INVITED` for a fresh introduction). |
 | `DELETE` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Remove a member from the team list (`204`). |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team` | Read each team member's confirmation `state` (`INVITED`, `CONFIRMED`, `WRONG_NUMBER`, `REFUSED`) with this agent. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-settings` | Read `routing` (`SUBJECT_THEN_ORDER` or `ORDER`), `waitMinutes`, `whenNoAnswer` (`NEXT` or `SAME`), `emailOwners`, and `ownerFallback`. |
@@ -131,7 +131,7 @@ Always check the **error code**, never the error text:
 | `POST` | `/v1/tenants/{externalTenantId}/sites` | Register a site (`address`, `guidance` up to 4,000 chars, `usedBy`: `TEAM` or `EVERYONE`, optional `externalAgentIds`, optional sealed `signIn`). |
 | `GET` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Read one registered site (never returns secret credentials). |
 | `PATCH` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Update `address`, `guidance`, `usedBy`, `externalAgentIds`, or `signIn` (changing `address` without a new `signIn` clears the stored sign-in). |
-| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Remove a site (`204`). Agents stop using it and answering from what was read there. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Remove a site (`204`). Agents stop using it, and what was read there is erased. What your team corrected is kept. |
 | `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/on` | Turn a site on or off for one agent (`{ externalAgentId, isOn }`, returning `{ canceledSends }`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in` | Replace the sealed `user`, `password`, and optional `authenticatorKey` (`204`). |
 | `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in/test` | Test signing in to the site (`202 Accepted`; result appears on `signInResult`). |
@@ -213,14 +213,14 @@ Always check the **error code**, never the error text:
 | `GET` | `/health` | Unauthenticated liveness check (`200`). |
 | `GET` | `/ready` | Unauthenticated readiness check (`200` or `503`). |
 
-## TypeScript SDK (`@agentjarvix/sdk` `0.5.0`)
+## TypeScript SDK (`@agentjarvix/sdk` `0.6.0`)
 
 The open-source TypeScript SDK ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk), Apache-2.0)
 provides typed contracts, Zod schemas, the browser Web Channel client, Standard Webhooks verification, OAuth/caller
 access checks, MCP file helpers, and capability definitions:
 
 ```sh
-npm install @agentjarvix/sdk@0.5.0
+npm install @agentjarvix/sdk@0.6.0
 ```
 
 It requires **Node.js 26.15.1 or later** (`@agentjarvix/sdk/web-channel` also runs in browsers) and ships ES modules

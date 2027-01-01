@@ -1,7 +1,7 @@
 ---
 id: api-reference
 title: Referencia de API
-description: Referencia completa de rutas HTTP, Web Channel, MCP y A2A de Jarvix Runtime y del paquete @agentjarvix/sdk 0.5.0.
+description: Referencia completa de rutas HTTP, Web Channel, MCP y A2A de Jarvix Runtime y del paquete @agentjarvix/sdk 0.6.0.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/api-reference/
@@ -95,9 +95,9 @@ Revisa siempre el **código de error**, nunca el texto del mensaje:
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/v1/tenants/{externalTenantId}/team` | Lista los miembros del equipo del tenant en orden de consulta. |
-| `POST` | `/v1/tenants/{externalTenantId}/team` | Agrega un miembro al equipo (`name`, `phone`, `mayAnswer`, `mayApprove`, `mayTake`, `subject` opcional; `201`). |
+| `POST` | `/v1/tenants/{externalTenantId}/team` | Agrega un miembro al equipo (`name`, `addresses`, `mayAnswer`, `mayApprove`, `mayTake`, `subject` opcional; `201`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/team/order` | Reordena el equipo del tenant (`memberIds`, listando cada miembro una vez). |
-| `PATCH` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Actualiza campos del miembro (cambiar `phone` lo devuelve a `INVITED` para una nueva presentación). |
+| `PATCH` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Actualiza campos del miembro (un número nuevo en `addresses` lo devuelve a `INVITED` para una nueva presentación). |
 | `DELETE` | `/v1/tenants/{externalTenantId}/team/{memberId}` | Quita al miembro de la lista del equipo (`204`). |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team` | Lee el `state` de confirmación (`INVITED`, `CONFIRMED`, `WRONG_NUMBER`, `REFUSED`) de cada miembro con este agente. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/team-settings` | Lee `routing` (`SUBJECT_THEN_ORDER` u `ORDER`), `waitMinutes`, `whenNoAnswer` (`NEXT` o `SAME`), `emailOwners` y `ownerFallback`. |
@@ -131,7 +131,7 @@ Revisa siempre el **código de error**, nunca el texto del mensaje:
 | `POST` | `/v1/tenants/{externalTenantId}/sites` | Registra un sitio (`address`, `guidance` hasta 4,000 caracteres, `usedBy`: `TEAM` o `EVERYONE`, `externalAgentIds` opcional y `signIn` sellado opcional). |
 | `GET` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Lee un sitio registrado (nunca devuelve credenciales secretas). |
 | `PATCH` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Actualiza `address`, `guidance`, `usedBy`, `externalAgentIds` o `signIn` (cambiar `address` sin nuevo `signIn` limpia el acceso guardado). |
-| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Elimina el sitio (`204`). Los agentes dejan de usarlo y de responder con lo leído en él. |
+| `DELETE` | `/v1/tenants/{externalTenantId}/sites/{siteId}` | Elimina el sitio (`204`). Los agentes dejan de usarlo y lo leído en él se elimina. Lo que tu equipo corrigió se conserva. |
 | `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/on` | Activa o desactiva el sitio para un agente (`{ externalAgentId, isOn }`, devuelve `{ canceledSends }`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in` | Reemplaza `user`, `password` y `authenticatorKey` opcional (`204`). |
 | `POST` | `/v1/tenants/{externalTenantId}/sites/{siteId}/sign-in/test` | Prueba el inicio de sesión en el sitio (`202 Accepted`; resultado en `signInResult`). |
@@ -213,14 +213,14 @@ Revisa siempre el **código de error**, nunca el texto del mensaje:
 | `GET` | `/health` | Comprobación pública de liveness (`200`). |
 | `GET` | `/ready` | Comprobación pública de readiness (`200` o `503`). |
 
-## SDK en TypeScript (`@agentjarvix/sdk` `0.5.0`)
+## SDK en TypeScript (`@agentjarvix/sdk` `0.6.0`)
 
 El SDK oficial de código abierto ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk), Apache-2.0)
 ofrece contratos tipados, esquemas Zod, cliente de navegador del Web Channel, verificación Standard Webhooks, validación
 OAuth y de cabeceras, utilidades de archivos MCP y definición de capabilities:
 
 ```sh
-npm install @agentjarvix/sdk@0.5.0
+npm install @agentjarvix/sdk@0.6.0
 ```
 
 Requiere **Node.js 26.15.1 o superior** (`@agentjarvix/sdk/web-channel` también corre en navegadores) y distribuye solo

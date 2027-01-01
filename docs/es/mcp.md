@@ -117,7 +117,7 @@ de unirse con comas, por lo que un ID puede incluir `%2C`. Siempre **divide prim
 elemento** con `decodeURIComponent` (una cabecera vacía `""` significa lista vacía `[]`; si no viene, no se envió
 lista).
 
-En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`) y usa `createAccessVerifier` y
+En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`) y usa `createAccessVerifier` y
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` en rutas llamadas solo por código de la
 plataforma para todo el tenant):
 

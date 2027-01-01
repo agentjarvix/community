@@ -13,7 +13,7 @@ Jarvix habla un único modelo portátil de mensajes entre canales. Tu plataforma
 webhooks de la misma manera tanto si la persona conversa con el agente por WhatsApp como en una conversación del Web
 Channel integrada en tu propio sitio.
 
-## Canales en el contrato `@agentjarvix/sdk` `0.5.0`
+## Canales en el contrato `@agentjarvix/sdk` `0.6.0`
 
 | Canal (`ChannelSchema`) | Modelo de conexión |
 | --- | --- |

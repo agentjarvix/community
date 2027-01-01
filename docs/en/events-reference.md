@@ -1,7 +1,7 @@
 ---
 id: events-reference
 title: Events reference
-description: Complete catalog of the 23 Jarvix Runtime webhook events in @agentjarvix/sdk 0.5.0, envelopes, payload fields, and headers.
+description: Complete catalog of the 23 Jarvix Runtime webhook events in @agentjarvix/sdk 0.6.0, envelopes, payload fields, and headers.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/events-reference/
@@ -11,7 +11,7 @@ canonicalUrl: https://agentjarvix.com/en/docs/events-reference/
 
 Every notice delivered by Jarvix Runtime—or fetched as an undelivered event from
 `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/events`—follows `OutboxEventSchema` in
-`@agentjarvix/sdk/contract` (`0.5.0`).
+`@agentjarvix/sdk/contract` (`0.6.0`).
 
 ## Common envelope and headers
 

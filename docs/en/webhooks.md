@@ -67,7 +67,7 @@ receives notices across its tenants' agents.
 
 ## Verify signatures with `@agentjarvix/sdk/webhook`
 
-Install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`, Node.js 26.15.1 or later, ES modules). Always verify
+Install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`, Node.js 26.15.1 or later, ES modules). Always verify
 the signature against the **raw request body** before parsing JSON, then parse the verified payload with
 `ReceivedOutboxEventSchema`. `verifyWebhook` throws `WebhookRefused` on tampered payloads and deliveries older than five
 minutes. In other languages or runtimes, use any Standard Webhooks library or verify HMAC-SHA256 directly over

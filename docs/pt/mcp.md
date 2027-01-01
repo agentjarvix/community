@@ -118,7 +118,7 @@ da junção por vírgula, de modo que um ID pode conter `%2C`. Sempre **divida p
 com `decodeURIComponent` (cabeçalho vazio `""` representa lista vazia `[]`; cabeçalho ausente indica que a lista não foi
 enviada).
 
-No Node.js 26.15.1+, instale `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`) e use `createAccessVerifier` e
+No Node.js 26.15.1+, instale `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`) e use `createAccessVerifier` e
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` nos endereços que apenas o código da plataforma
 chama para o tenant inteiro):
 

@@ -40,7 +40,7 @@ curl -X POST "$JARVIX_URL/v1/tenants" \
       {
         "externalPersonId": "owner-dana",
         "name": "Dana Reed",
-        "phone": "+12125550199"
+        "addresses": [{ "channel": "WHATSAPP", "address": "+12125550199" }]
       }
     ],
     "spendingLimitUsd": 250
@@ -104,8 +104,8 @@ answer people outside its team and open work:
 | `contactHours` | Before `leaveSetup` | `null` | Windows when the agent may initiate contact (`weekdays` 1=Mon to 7=Sun, `start` and `end` `HH:MM`). |
 | `teamHours` | No | `null` | Windows when the human team answers and the agent steps aside (finishing active conversations). |
 | `personality` | No | `{}` | Optional `name`, `tone`, `personality`, `disclosesVirtualAssistant`, `otherSubjects`, `does`, and `doesNot`. |
-| `answers` | No | `NAMED` | Whom the agent answers in private chats: `ANYONE`, `NAMED` (team, `agentDataPeople`, or `answeredNumbers`), or `REGISTERED` (also people marked `registered: true` by an app). Participants of open work are always answered. (`answersStrangers` is a boolean alias: `true` = `ANYONE`, `false` = `NAMED`.) |
-| `answeredNumbers` | No | `[]` | Extra channel addresses answered in private when `answers` is `NAMED` or `REGISTERED`. |
+| `answers` | No | `NAMED` | Whom the agent answers in private chats: `ANYONE`, `NAMED` (team, `agentDataPeople`, or `answeredPeople`), or `REGISTERED` (also people marked `registered: true` by an app). Participants of open work are always answered. (`answersStrangers` is a boolean alias: `true` = `ANYONE`, `false` = `NAMED`.) |
+| `answeredPeople` | No | `[]` | People answered in private when `answers` is `NAMED` or `REGISTERED`, each as `{ externalPersonId }`, `{ personId }`, or `{ channel, address }`. They are answered on every channel where the agent recognizes them. Sending the list replaces the earlier one, and whoever leaves it without ever having written to the agent is erased. |
 | `speaksFor` | No | `BUSINESS` | On whose behalf the agent writes to third parties when asked in chat: `BUSINESS` (hides the requester's phone and full name) or `REQUESTER`. |
 | `workEnabled` | No | `true` | When `false`, open work finishes, new work requests return `409 work_disabled`, and `MESSAGE` requests still go out. |
 | `memoryEnabled` | No | `true` | When `false`, the agent neither recalls nor learns per-person memories (existing memories stay intact for when it is re-enabled). |

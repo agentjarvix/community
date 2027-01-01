@@ -13,7 +13,7 @@ Jarvix speaks one portable message model across channels. Your platform or conne
 webhooks the same way whether a person talks with the agent on WhatsApp or in a Web Channel conversation embedded on
 your own site.
 
-## Supported channels in `@agentjarvix/sdk` `0.5.0`
+## Supported channels in `@agentjarvix/sdk` `0.6.0`
 
 | Channel (`ChannelSchema`) | Connection model |
 | --- | --- |

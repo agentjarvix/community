@@ -42,7 +42,7 @@ curl -X POST "$JARVIX_URL/v1/tenants" \
       {
         "externalPersonId": "owner-dana",
         "name": "Dana Reed",
-        "phone": "+525555550199"
+        "addresses": [{ "channel": "WHATSAPP", "address": "+525555550199" }]
       }
     ],
     "spendingLimitUsd": 250
@@ -106,8 +106,8 @@ cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 | `contactHours` | Antes de `leaveSetup` | `null` | Franjas en que el agente puede iniciar contacto (`weekdays` 1=Lun a 7=Dom, `start` y `end` `HH:MM`). |
 | `teamHours` | No | `null` | Franjas en que el equipo humano atiende y el agente se aparta (terminando las conversaciones ya iniciadas). |
 | `personality` | No | `{}` | Campos opcionales `name`, `tone`, `personality`, `disclosesVirtualAssistant`, `otherSubjects`, `does` y `doesNot`. |
-| `answers` | No | `NAMED` | A quién responde en privado: `ANYONE`, `NAMED` (equipo, `agentDataPeople` o `answeredNumbers`) o `REGISTERED` (también personas marcadas con `registered: true` por una app). Quienes participan en trabajos abiertos siempre reciben respuesta. (`answersStrangers` es el alias booleano: `true` = `ANYONE`, `false` = `NAMED`.) |
-| `answeredNumbers` | No | `[]` | Direcciones adicionales atendidas en privado cuando `answers` es `NAMED` o `REGISTERED`. |
+| `answers` | No | `NAMED` | A quién responde en privado: `ANYONE`, `NAMED` (equipo, `agentDataPeople` o `answeredPeople`) o `REGISTERED` (también personas marcadas con `registered: true` por una app). Quienes participan en trabajos abiertos siempre reciben respuesta. (`answersStrangers` es el alias booleano: `true` = `ANYONE`, `false` = `NAMED`.) |
+| `answeredPeople` | No | `[]` | Personas atendidas en privado cuando `answers` es `NAMED` o `REGISTERED`, cada una como `{ externalPersonId }`, `{ personId }` o `{ channel, address }`. Se las atiende en todos los canales donde el agente las reconoce. Enviar la lista reemplaza la anterior, y quien sale de ella sin haber escrito nunca al agente se elimina. |
 | `speaksFor` | No | `BUSINESS` | En nombre de quién escribe el agente a terceros cuando se le pide en el chat: `BUSINESS` (resguarda teléfono y nombre completo de quien pidió) o `REQUESTER`. |
 | `workEnabled` | No | `true` | Cuando es `false`, el trabajo abierto termina, nuevos pedidos de trabajo devuelven `409 work_disabled` y los pedidos `MESSAGE` siguen saliendo. |
 | `memoryEnabled` | No | `true` | Cuando es `false`, el agente no consulta ni guarda memoria por persona (lo que ya sabía se conserva para cuando vuelva a `true`). |

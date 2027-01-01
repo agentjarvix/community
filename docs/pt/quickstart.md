@@ -152,7 +152,7 @@ cancelamento.
 
 ## 5. Verifique e trate o webhook
 
-Instale o `@agentjarvix/sdk` na versão `0.5.0` (`npm install @agentjarvix/sdk@0.5.0`; requer Node.js 26.15.1 ou
+Instale o `@agentjarvix/sdk` na versão `0.6.0` (`npm install @agentjarvix/sdk@0.6.0`; requer Node.js 26.15.1 ou
 superior, módulos ES; outras linguagens podem usar qualquer biblioteca Standard Webhooks). Verifique cada evento sobre o
 **corpo bruto da requisição** antes de fazer `JSON.parse`, valide com `ReceivedOutboxEventSchema`, deduplicando por
 `notice.id`, e salve o evento **antes** de responder `200`. Aumente o limite padrão de 100 KB do Express (por exemplo

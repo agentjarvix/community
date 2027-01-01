@@ -1,7 +1,7 @@
 ---
 id: events-reference
 title: Referência de eventos
-description: Catálogo completo dos 23 eventos de webhook do Jarvix Runtime em @agentjarvix/sdk 0.5.0, envelopes, campos e cabeçalhos.
+description: Catálogo completo dos 23 eventos de webhook do Jarvix Runtime em @agentjarvix/sdk 0.6.0, envelopes, campos e cabeçalhos.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/events-reference/
@@ -11,7 +11,7 @@ canonicalUrl: https://agentjarvix.com/pt/docs/events-reference/
 
 Todo aviso entregue pelo Jarvix Runtime—ou buscado como evento não entregue em
 `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}/events`—segue `OutboxEventSchema` de
-`@agentjarvix/sdk/contract` (`0.5.0`).
+`@agentjarvix/sdk/contract` (`0.6.0`).
 
 ## Envelope comum e cabeçalhos
 

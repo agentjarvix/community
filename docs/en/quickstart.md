@@ -152,7 +152,7 @@ changes, and cancellation.
 
 ## 5. Verify and handle the webhook
 
-Install `@agentjarvix/sdk` version `0.5.0` (`npm install @agentjarvix/sdk@0.5.0`; requires Node.js 26.15.1 or later, ES
+Install `@agentjarvix/sdk` version `0.6.0` (`npm install @agentjarvix/sdk@0.6.0`; requires Node.js 26.15.1 or later, ES
 modules; other runtimes can use any Standard Webhooks library). Verify every incoming event against the **raw request
 body** before parsing JSON, parse it with `ReceivedOutboxEventSchema`, deduplicate on `notice.id`, and persist the
 event **before** answering `200`. Raise Express's default 100 KB body limit (for example `1mb`), because a `413`

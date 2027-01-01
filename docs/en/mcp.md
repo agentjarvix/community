@@ -117,7 +117,7 @@ before joining them with commas, so an ID can contain an encoded comma (`%2C`). 
 decode each item** with `decodeURIComponent` (an empty header `""` means an empty list `[]`; an absent header means no
 list was sent).
 
-In Node.js 26.15.1+, install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.5.0`) and use `createAccessVerifier`
+In Node.js 26.15.1+, install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`) and use `createAccessVerifier`
 and `readServiceCaller` from `@agentjarvix/sdk/access` (`readPlatformCaller` on endpoints that only platform code calls
 for a tenant as a whole):
 
