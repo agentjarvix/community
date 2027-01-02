@@ -15,16 +15,23 @@ machine-readable Developers page so it reads the exact API contract.
 
 ## Add Jarvix to an existing app
 
+First, at `console.agentjarvix.com`, create the account and the agent, connect WhatsApp and create the app's key. Your
+coding agent will also need the agent's address, which is under **Connected apps**. Creating tenants over the API is
+only for a platform registered by Jarvix.
+
 Paste this prompt into **Claude Code**, **Grok Build (Cursor)**, or **Codex**:
 
 ```text
 Add Jarvix to this app.
+I already created the account and the agent at console.agentjarvix.com
+and connected WhatsApp there.
 Read agentjarvix.com/llms.txt and:
-1. create my business's tenant and agent in Jarvix;
-2. connect WhatsApp;
-3. have the app send requests (confirm appointments,
+1. have the app send requests to the agent (confirm appointments,
    chase replies, notify customers);
-4. receive the result on a webhook.
+2. receive the result on a webhook, verifying the signature.
+The app's key is in the secrets as JARVIX_TOKEN.
+If it isn't there, ask me to add it. Never ask me to paste it here.
+The agent's address is under Connected apps, in the panel. Ask me for it if you need it.
 Ask me before any charge.
 ```
 
@@ -34,9 +41,11 @@ In **Lovable**, a deep link starts a new application, so use this prompt:
 
 ```text
 Build an app for my business with Jarvix.
-Read agentjarvix.com/llms.txt and connect WhatsApp.
-The app sends requests to Jarvix (confirm appointments, chase replies, notify customers)
-and receives the result on a webhook. Ask me before any charge.
+I already created the account and the agent at console.agentjarvix.com and connected WhatsApp there.
+Read agentjarvix.com/llms.txt. The app sends requests to the agent (confirm appointments, chase replies, notify customers)
+and receives the result on a webhook. The app's key goes in the secrets as JARVIX_TOKEN:
+ask me to add it there, never to paste it here.
+The agent's address is under Connected apps, in the panel. Ask me for it if you need it. Ask me before any charge.
 ```
 
 ## Plan your integration or write a capability

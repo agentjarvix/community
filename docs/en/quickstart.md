@@ -1,7 +1,7 @@
 ---
 id: quickstart
 title: Quickstart
-description: Configure your credentials, create a tenant and an agent, connect a channel, send your first request, and verify the webhook.
+description: Connect an app key from console.agentjarvix.com (or create tenants and agents as a registered platform), send your first request, and verify the webhook.
 kind: tutorial
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/quickstart/
@@ -11,19 +11,27 @@ canonicalUrl: https://agentjarvix.com/en/docs/quickstart/
 
 Follow these steps to go from configuring your credentials to receiving your first signed `WORK_CLOSED` event.
 
-Which address to use (`$JARVIX_URL` in the examples is the address that applies to you):
+Which path and address apply to you (`$JARVIX_URL` in the examples is the address for your case):
 
-- **With an app's key, or from a page with the Web Channel:** `https://api.agentjarvix.com`. An app's key reaches the
-  routes under `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. A page reaches `/web/v1/` with the access of
-  one person.
-- **As a platform:** the address that you receive from us. Every other `/v1/` route works only there.
+- **Customer with an app's key from `console.agentjarvix.com` (or a page with the Web Channel):** create your account
+  and agent at [console.agentjarvix.com](https://console.agentjarvix.com), connect WhatsApp there, and create the app's
+  key (`JARVIX_TOKEN`, kept in your app's secrets). Copy the agent's address
+  (`https://api.agentjarvix.com/v1/tenants/{externalTenantId}/agents/{externalAgentId}`) from **Connected apps** in the
+  panel, set `JARVIX_URL=https://api.agentjarvix.com`, **skip steps 2 and 3**, and go straight to **step 4** (an app key
+  granted permission to change the agent also updates settings with `PATCH` on that agent URL; a page reaches `/web/v1/`
+  with the access of one person).
+- **Platform registered by Jarvix:** use the platform address and credentials that you receive from us. Creating tenants
+  and agents over the API (step 2) and every other `/v1/` route outside
+  `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/` work only for a registered platform at its platform
+  address.
 
 If you use a coding agent (Claude Code, Grok Build / Cursor, Codex, or Lovable), you can also start with the
 [one-prompt setup](./coding-agent-skill.md).
 
 ## 1. Configure your credentials
 
-Create your account on [agentjarvix.com](https://agentjarvix.com/en/developers) to receive your credentials:
+Create your account, agent, WhatsApp connection, and app key at [console.agentjarvix.com](https://console.agentjarvix.com)
+(or use the platform credentials issued when Jarvix registers your platform):
 
 - **Platform or app key (`JARVIX_TOKEN`):** pass a connected app's key directly in `Authorization: Bearer $JARVIX_TOKEN`
   across the REST API, MCP, and A2A, or authenticate as a platform by exchanging your OAuth 2.0 client credentials for
@@ -37,8 +45,9 @@ agents, and connected apps; a connected app's key reaches only the agents of its
 
 ## 2. Create a tenant and an agent
 
-A **tenant** represents one customer of your platform, and an **agent** is who talks to people for that tenant. Using
-your platform credentials, create the tenant first:
+**Registered platforms only** (if you created your agent at `console.agentjarvix.com`, skip to step 4). A **tenant**
+represents one customer of your platform, and an **agent** is who talks to people for that tenant. Using your platform
+credentials, create the tenant first:
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants" \
@@ -90,9 +99,9 @@ agent settings.
 
 ## 3. Connect a channel
 
-Connect the agent's channel—pair a WhatsApp number via
-`PUT /v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` (using the returned QR code or pairing code), or
-issue a 10-minute Web Channel conversation token via
+If you already connected WhatsApp at `console.agentjarvix.com`, skip to step 4. Otherwise, connect the agent's
+channel—pair a WhatsApp number via `PUT /v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` (using the
+returned QR code or pairing code), or issue a 10-minute Web Channel conversation token via
 `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/web/accesses` so people can chat on your site. See
 [Channels](./channels.md) for pairing, sessions, and Web Channel streams.
 

@@ -16,7 +16,7 @@ web hasta resolver el trabajo, devolviendo el resultado estructurado y la eviden
 ## Empieza aquí
 
 - [Qué es Jarvix](./what-is-jarvix.md) — plataformas, tenants, agentes y apps, el modelo de trabajo de dos estados y qué incluye el runtime de fábrica.
-- [Inicio rápido](./quickstart.md) — configura tu clave, crea un tenant y un agente, envía un objetivo y verifica el webhook.
+- [Inicio rápido](./quickstart.md) — conecta una clave de app del Console (o crea tenants y agentes como plataforma registrada), envía un objetivo y verifica el webhook.
 - [Usa tu agente de código](./coding-agent-skill.md) — configuración en un prompt para Claude Code, Grok Build (Cursor), Codex y Lovable.
 - [Canales](./channels.md) — conecta WhatsApp e integra conversaciones del Web Channel en tus propias páginas.
 

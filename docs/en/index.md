@@ -16,7 +16,7 @@ until the work is resolved, returning the structured result and evidence to your
 ## Start here
 
 - [What is Jarvix](./what-is-jarvix.md) — platforms, tenants, agents, and apps, the two-state work model, and what is built into the runtime.
-- [Quickstart](./quickstart.md) — configure your key, create a tenant and an agent, send an objective, and verify a webhook.
+- [Quickstart](./quickstart.md) — connect an app key from the Console (or create tenants and agents as a registered platform), send an objective, and verify a webhook.
 - [Use your coding agent](./coding-agent-skill.md) — one-prompt setup for Claude Code, Grok Build (Cursor), Codex, and Lovable.
 - [Channels](./channels.md) — connect WhatsApp and embed Web Channel conversations on your own pages.
 

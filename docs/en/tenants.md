@@ -26,8 +26,9 @@ a new tenant or agent requires no manual changes in your OAuth provider.
 
 ## Create and update a tenant
 
-Only platform credentials manage tenants (`POST /v1/tenants`, `GET /v1/tenants`, `GET /v1/tenants/{externalTenantId}`,
-and `PATCH /v1/tenants/{externalTenantId}`):
+Only a platform registered by Jarvix manages tenants over the API (`POST /v1/tenants`, `GET /v1/tenants`,
+`GET /v1/tenants/{externalTenantId}`, and `PATCH /v1/tenants/{externalTenantId}`); Console customers create their
+account, agent, WhatsApp connection, and app keys at [console.agentjarvix.com](https://console.agentjarvix.com):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants" \
@@ -57,7 +58,9 @@ spending_limit_reached`), while work already in progress finishes.
 
 ## Create, activate, and update an agent
 
-Create an agent under a tenant with `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`:
+Creating an agent over the API (`POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`) is also only for a registered
+platform (an app key from `console.agentjarvix.com` updates an existing agent with `PATCH` at
+`https://api.agentjarvix.com` when granted `changesAgent: true`):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \

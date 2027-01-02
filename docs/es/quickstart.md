@@ -1,7 +1,7 @@
 ---
 id: quickstart
 title: Inicio rápido
-description: Configura tus credenciales, crea un tenant y un agente, conecta un canal, envía tu primer pedido y verifica el webhook.
+description: Conecta una clave de app creada en console.agentjarvix.com (o crea tenants y agentes como plataforma registrada), envía tu primer pedido y verifica el webhook.
 kind: tutorial
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/es/docs/quickstart/
@@ -11,19 +11,28 @@ canonicalUrl: https://agentjarvix.com/es/docs/quickstart/
 
 Sigue estos pasos para pasar de configurar tus credenciales a recibir tu primer evento firmado `WORK_CLOSED`.
 
-Qué dirección usar (`$JARVIX_URL` en los ejemplos es la dirección que te corresponde):
+Qué camino y dirección te corresponden (`$JARVIX_URL` en los ejemplos es la dirección de tu caso):
 
-- **Con la clave de una app, o desde una página con el Web Channel:** `https://api.agentjarvix.com`. La clave de una app
-  alcanza las rutas bajo `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. Una página alcanza `/web/v1/` con
-  el acceso de una persona.
-- **Como plataforma:** la dirección que recibes de nosotros. Todas las demás rutas `/v1/` funcionan únicamente allí.
+- **Cliente con clave de app de `console.agentjarvix.com` (o página con el Web Channel):** crea tu cuenta y el agente en
+  [console.agentjarvix.com](https://console.agentjarvix.com), conecta WhatsApp ahí y crea la clave de la app
+  (`JARVIX_TOKEN`, guardada en los secretos de la app). Copia la dirección del agente
+  (`https://api.agentjarvix.com/v1/tenants/{externalTenantId}/agents/{externalAgentId}`) en **Apps conectadas** en el
+  panel, usa `JARVIX_URL=https://api.agentjarvix.com`, **salta los pasos 2 y 3** y ve directo al **paso 4** (una clave
+  de app con permiso para modificar al agente también cambia ajustes con `PATCH` en esa dirección del agente; una página
+  alcanza `/web/v1/` con el acceso de una persona).
+- **Plataforma registrada por Jarvix:** usa la dirección y las credenciales de plataforma que recibes de nosotros. Crear
+  tenants y agentes por la API (paso 2) y todas las demás rutas `/v1/` fuera de
+  `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/` funcionan únicamente para una plataforma registrada, en su
+  propia dirección.
 
 Si usas un agente de código (Claude Code, Grok Build / Cursor, Codex o Lovable), también puedes empezar con la
 [configuración en un prompt](./coding-agent-skill.md).
 
 ## 1. Configura tus credenciales
 
-Crea tu cuenta en [agentjarvix.com](https://agentjarvix.com/es/desarrolladores) para recibir tus credenciales:
+Crea tu cuenta, el agente, la conexión de WhatsApp y la clave de la app en
+[console.agentjarvix.com](https://console.agentjarvix.com) (o usa las credenciales emitidas cuando Jarvix registra tu
+plataforma):
 
 - **Credencial de plataforma o clave de app (`JARVIX_TOKEN`):** pasa la clave de una app conectada directamente en
   `Authorization: Bearer $JARVIX_TOKEN` en la API REST, MCP y A2A, o autentícate como plataforma intercambiando tus
@@ -37,7 +46,8 @@ agentes y apps conectadas; la clave de una app conectada llega solo a los agente
 
 ## 2. Crea un tenant y un agente
 
-Un **tenant** representa a un cliente de tu plataforma, y un **agente** es quien habla con las personas para ese tenant.
+**Solo para plataformas registradas** (si creaste tu agente en `console.agentjarvix.com`, salta al paso 4). Un
+**tenant** representa a un cliente de tu plataforma, y un **agente** es quien habla con las personas para ese tenant.
 Con la credencial de plataforma, crea primero el tenant:
 
 ```bash
@@ -90,9 +100,9 @@ Equipo y todas las opciones del agente.
 
 ## 3. Conecta un canal
 
-Conecta el canal del agente—vincula un número de WhatsApp mediante
-`PUT /v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` (con el código QR o código de vinculación
-devuelto) o emite un token de conversación de 10 minutos del Web Channel con
+Si ya conectaste WhatsApp en `console.agentjarvix.com`, salta al paso 4. Si no, conecta el canal del agente—vincula un
+número de WhatsApp mediante `PUT /v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` (con el código QR o
+código de vinculación devuelto) o emite un token de conversación de 10 minutos del Web Channel con
 `POST /v1/tenants/{externalTenantId}/agents/{externalAgentId}/web/accesses` para conversar en tu propio sitio. Consulta
 [Canales](./channels.md) para vinculación, sesiones y streams del Web Channel.
 

@@ -28,8 +28,10 @@ OAuth.
 
 ## Crear y actualizar un tenant
 
-Solo las credenciales de la plataforma administran tenants (`POST /v1/tenants`, `GET /v1/tenants`,
-`GET /v1/tenants/{externalTenantId}` y `PATCH /v1/tenants/{externalTenantId}`):
+Solo una plataforma registrada por Jarvix administra tenants por la API (`POST /v1/tenants`, `GET /v1/tenants`,
+`GET /v1/tenants/{externalTenantId}` y `PATCH /v1/tenants/{externalTenantId}`); los clientes del Console crean su
+cuenta, su agente, la conexión de WhatsApp y las claves de app en
+[console.agentjarvix.com](https://console.agentjarvix.com):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants" \
@@ -59,7 +61,9 @@ nuevos (`409 spending_limit_reached`), mientras que el trabajo en curso termina.
 
 ## Crear, activar y actualizar un agente
 
-Crea un agente dentro del tenant con `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`:
+Crear un agente por la API (`POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`) también es exclusivo de una
+plataforma registrada (una clave de app creada en `console.agentjarvix.com` actualiza un agente ya existente con `PATCH`
+en `https://api.agentjarvix.com` cuando tiene `changesAgent: true`):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \

@@ -27,8 +27,9 @@ Os agentes de um mesmo tenant compartilham o que pertence ao negócio como um to
 
 ## Criar e atualizar um tenant
 
-Apenas credenciais da plataforma gerenciam tenants (`POST /v1/tenants`, `GET /v1/tenants`,
-`GET /v1/tenants/{externalTenantId}` e `PATCH /v1/tenants/{externalTenantId}`):
+Apenas uma plataforma registrada pelo Jarvix gerencia tenants pela API (`POST /v1/tenants`, `GET /v1/tenants`,
+`GET /v1/tenants/{externalTenantId}` e `PATCH /v1/tenants/{externalTenantId}`); clientes do Console criam a conta, o
+agente, a conexão do WhatsApp e as chaves de app em [console.agentjarvix.com](https://console.agentjarvix.com):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants" \
@@ -58,7 +59,9 @@ spending_limit_reached`), enquanto o trabalho já em andamento termina.
 
 ## Criar, ativar e atualizar um agente
 
-Crie um agente dentro do tenant com `POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`:
+Criar um agente pela API (`POST $JARVIX_URL/v1/tenants/{externalTenantId}/agents`) também é exclusivo de uma plataforma
+registrada (uma chave de app criada em `console.agentjarvix.com` atualiza um agente já existente com `PATCH` em
+`https://api.agentjarvix.com` quando recebe `changesAgent: true`):
 
 ```bash
 curl -X POST "$JARVIX_URL/v1/tenants/northside-fitness/agents" \

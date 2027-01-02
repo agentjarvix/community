@@ -15,16 +15,23 @@ Code, Grok Build (antes Cursor), Codex o Lovable. Cada prompt apunta a tu agente
 
 ## Agregar Jarvix a una app existente
 
+Antes, en `console.agentjarvix.com`, crea la cuenta y el agente, conecta WhatsApp y crea la clave de la app. Tu agente
+de código también va a necesitar la dirección del agente, que está en **Apps conectadas**. Crear tenants por la API es
+solo para una plataforma registrada por Jarvix.
+
 Pega este prompt en **Claude Code**, **Grok Build (Cursor)** o **Codex**:
 
 ```text
 Agrega Jarvix a esta app.
+Ya creé la cuenta y el agente en console.agentjarvix.com
+y conecté WhatsApp ahí.
 Lee agentjarvix.com/llms.txt y:
-1. crea el tenant y el agente de mi negocio en Jarvix;
-2. conecta WhatsApp;
-3. haz que la app mande pedidos (confirmar horarios,
+1. haz que la app mande pedidos al agente (confirmar horarios,
    insistir por una respuesta, avisar al cliente);
-4. recibe el resultado en un webhook.
+2. recibe el resultado en un webhook, verificando la firma.
+La clave de la app está en los secretos como JARVIX_TOKEN.
+Si no está, pídeme guardarla. Nunca me pidas pegarla aquí.
+La dirección del agente está en Apps conectadas, en el panel. Pídemela si la necesitas.
 Pregúntame antes de cualquier cobro.
 ```
 
@@ -34,9 +41,11 @@ En **Lovable**, el enlace inicia una aplicación nueva, así que usa este prompt
 
 ```text
 Crea una app para mi negocio con Jarvix.
-Lee agentjarvix.com/llms.txt y conecta WhatsApp.
-La app manda pedidos a Jarvix (confirmar horarios, insistir por una respuesta, avisar al cliente)
-y recibe el resultado en un webhook. Pregúntame antes de cualquier cobro.
+Ya creé la cuenta y el agente en console.agentjarvix.com y conecté WhatsApp ahí.
+Lee agentjarvix.com/llms.txt. La app manda pedidos al agente (confirmar horarios, insistir por una respuesta, avisar al cliente)
+y recibe el resultado en un webhook. La clave de la app va en los secretos como JARVIX_TOKEN:
+pídeme guardarla ahí, nunca pegarla aquí.
+La dirección del agente está en Apps conectadas, en el panel. Pídemela si la necesitas. Pregúntame antes de cualquier cobro.
 ```
 
 ## Planear tu integración o escribir una capability

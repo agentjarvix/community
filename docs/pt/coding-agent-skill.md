@@ -15,16 +15,23 @@ para a versão em Markdown da página de Devs para que ele leia o contrato exato
 
 ## Adicionar o Jarvix a um app existente
 
+Antes, em `console.agentjarvix.com`, crie a conta e o agente, ligue o WhatsApp e crie a chave do app. O seu agente de
+código também vai precisar do endereço do agente, que fica em **Apps ligados**. Criar tenants pela API é só para uma
+plataforma registrada pelo Jarvix.
+
 Cole este prompt no **Claude Code**, **Grok Build (Cursor)** ou **Codex**:
 
 ```text
 Adicione o Jarvix a este app.
+Já criei a conta e o agente em console.agentjarvix.com
+e liguei o WhatsApp lá.
 Leia agentjarvix.com/llms.txt e:
-1. crie o tenant e o agente do meu negócio no Jarvix;
-2. conecte o WhatsApp;
-3. faça o app mandar pedidos (confirmar horário,
+1. faça o app mandar pedidos ao agente (confirmar horário,
    cobrar resposta, avisar cliente);
-4. receba o resultado num webhook.
+2. receba o resultado num webhook, verificando a assinatura.
+A chave do app fica nos segredos, como JARVIX_TOKEN.
+Se não estiver lá, me peça para guardar. Nunca me peça para colar aqui.
+O endereço do agente fica em Apps ligados, no painel. Me peça se precisar.
 Me pergunte antes de qualquer cobrança.
 ```
 
@@ -34,9 +41,11 @@ No **Lovable**, o link inicia um aplicativo novo, então use este prompt:
 
 ```text
 Crie um app para o meu negócio com o Jarvix.
-Leia agentjarvix.com/llms.txt e conecte o WhatsApp.
-O app manda pedidos ao Jarvix (confirmar horário, cobrar resposta, avisar cliente)
-e recebe o resultado num webhook. Me pergunte antes de qualquer cobrança.
+Já criei a conta e o agente em console.agentjarvix.com e liguei o WhatsApp lá.
+Leia agentjarvix.com/llms.txt. O app manda pedidos ao agente (confirmar horário, cobrar resposta, avisar cliente)
+e recebe o resultado num webhook. A chave do app fica nos segredos, como JARVIX_TOKEN:
+me peça para guardar lá, nunca para colar aqui.
+O endereço do agente fica em Apps ligados, no painel. Me peça se precisar. Me pergunte antes de qualquer cobrança.
 ```
 
 ## Planejar sua integração ou escrever uma capability
