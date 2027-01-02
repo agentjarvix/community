@@ -54,7 +54,10 @@ Work has only two states: `OPEN` and `CLOSED`.
   that updates when facts change and erases on request, and survives restarts across multi-day waits.
 - **Knowledge Base with cited sources:** Reads registered sites end to end—including script-rendered pages and the PDFs,
   Word documents, and spreadsheets those pages link to—alongside PDFs, photos, transcribed audio, and notes sent by the
-  owner. Every answer comes strictly from found passages and names its source, never inventing missing facts.
+  owner. Every answer comes strictly from found passages and names its source, never inventing missing facts. When
+  `keptDocuments` is enabled on an agent, a person or a group can also ask in chat to keep documents and links of their
+  own (up to `keptDocumentsLimit`, default `50`) and get cited answers from them later in their own conversations (not
+  inside a work in progress).
 - **Registered Sites:** Uses websites registered by the owner (with an optional sealed sign-in and plain-text guidance
   saying what to look up or do there) in an isolated browser per person. Looks up records, asks questions on the site
   and checks back when answers arrive later, and waits for an explicit OK before submitting any form unless the owner

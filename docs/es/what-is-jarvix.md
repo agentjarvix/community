@@ -59,7 +59,9 @@ Todo trabajo tiene solo dos estados: `OPEN` y `CLOSED`.
 - **Base de Conocimiento con fuente citada:** Lee sitios enteros registrados—incluidas páginas renderizadas por script y
   los PDFs, documentos Word y hojas de cálculo a los que enlaza el sitio—junto con PDFs, fotos, audios transcritos y
   notas enviadas por el dueño. Cada respuesta proviene estrictamente de los pasajes encontrados y nombra su fuente, sin
-  inventar datos faltantes.
+  inventar datos faltantes. Cuando `keptDocuments` está activo en el agente, una persona o un grupo también puede pedir
+  en el chat que guarde documentos y enlaces propios (hasta `keptDocumentsLimit`, por defecto `50`) y recibir respuestas
+  con fuente citada después en sus propias conversaciones (no dentro de un trabajo en curso).
 - **Sitios registrados:** Utiliza sitios web registrados por el dueño (con inicio de sesión sellado opcional y un texto
   libre que explica qué consultar o hacer allí) en un navegador aislado por persona. Consulta datos, deja preguntas en
   el sitio y vuelve a revisar cuando las respuestas tardan, y espera un visto bueno explícito antes de enviar cualquier

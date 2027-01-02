@@ -99,7 +99,9 @@ Em toda chamada a um servidor MCP autenticado, **o Jarvix Runtime preenche os ca
 | `x-jarvix-runtime-person` | `personId` interno do Runtime (UUIDv7), enviado em toda chamada com pessoa—sempre o ID do Runtime, mesmo quando `x-jarvix-person` traz seu `externalPersonId`. |
 | `x-jarvix-time-zone` | Fuso horário IANA da pessoa (ou do agente quando o da pessoa não é conhecido). |
 | `x-jarvix-person-groups` | IDs dos grupos da pessoa separados por vírgula, em conversa privada (até 256 IDs). |
+| `x-jarvix-runtime-person-groups` | IDs internos dos grupos da pessoa no Runtime (UUIDv7), separados por vírgula em execução `CONVERSATION` privada (até 256 IDs). |
 | `x-jarvix-group` | ID do grupo quando a chamada parte de uma conversa em grupo. |
+| `x-jarvix-runtime-group` | ID interno do grupo no Runtime (UUIDv7) quando uma execução `CONVERSATION` parte de um chat em grupo. |
 | `x-jarvix-group-members` | IDs dos membros do grupo separados por vírgula (até 256 IDs). |
 | `x-jarvix-run` | Tipo da execução atual (`CONVERSATION`, `WORK`, `COMPOSITION` ou `CAPTURE`). |
 | `x-jarvix-work` | `workId` atual (UUIDv7), quando dentro de um trabalho. |
@@ -114,10 +116,10 @@ conferindo `iss`, `aud`, `exp` e `client_id`, e responda `401` quando ausente ou
 `x-jarvix-platform` nomeie outra plataforma quando o JWT verificado pertencer ao próprio Jarvix Runtime; caso contrário,
 vincule a chamada ao `platformId` do token.
 
-Nos cabeçalhos de lista (`x-jarvix-person-groups` e `x-jarvix-group-members`), cada ID é codificado separadamente antes
-da junção por vírgula, de modo que um ID pode conter `%2C`. Sempre **divida por `,` primeiro e decodifique cada item**
-com `decodeURIComponent` (cabeçalho vazio `""` representa lista vazia `[]`; cabeçalho ausente indica que a lista não foi
-enviada).
+Nos cabeçalhos de lista (`x-jarvix-person-groups`, `x-jarvix-runtime-person-groups` e `x-jarvix-group-members`), cada ID
+é codificado separadamente antes da junção por vírgula, de modo que um ID pode conter `%2C`. Sempre **divida por `,`
+primeiro e decodifique cada item** com `decodeURIComponent` (cabeçalho vazio `""` representa lista vazia `[]`; cabeçalho
+ausente indica que a lista não foi enviada).
 
 No Node.js 26.15.1+, instale `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`) e use `createAccessVerifier` e
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` nos endereços que apenas o código da plataforma

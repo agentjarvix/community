@@ -99,7 +99,9 @@ On every call to a non-public MCP server, **Jarvix Runtime fills the caller cont
 | `x-jarvix-runtime-person` | Runtime's own `personId` (UUIDv7), sent on every tool call that has a person—always Runtime's ID, even when `x-jarvix-person` carries your `externalPersonId`. |
 | `x-jarvix-time-zone` | Person's IANA time zone (or the agent's when the person's is unknown). |
 | `x-jarvix-person-groups` | Comma-separated group IDs of the person in a private chat (up to 256 IDs). |
+| `x-jarvix-runtime-person-groups` | Comma-separated Runtime group IDs (UUIDv7) of the person in a private `CONVERSATION` run (up to 256 IDs). |
 | `x-jarvix-group` | Group ID when the call originates from a group conversation. |
+| `x-jarvix-runtime-group` | Runtime's own group ID (UUIDv7) when a `CONVERSATION` call originates from a group chat. |
 | `x-jarvix-group-members` | Comma-separated member IDs in a group call (up to 256 IDs). |
 | `x-jarvix-run` | Current run type (`CONVERSATION`, `WORK`, `COMPOSITION`, or `CAPTURE`). |
 | `x-jarvix-work` | Current `workId` (UUIDv7), when inside a work. |
@@ -113,10 +115,10 @@ against the OAuth provider's JWKS (`RS256`, `ES256`, or `PS256`), verifying `iss
 return `401` whenever the credential is missing or invalid. Only trust `x-jarvix-platform` to name another platform when
 the verified JWT belongs to Jarvix Runtime; otherwise bind the call to the token's own `platformId`.
 
-For list headers (`x-jarvix-person-groups` and `x-jarvix-group-members`), Runtime percent-encodes each ID separately
-before joining them with commas, so an ID can contain an encoded comma (`%2C`). Always **split on `,` first, then
-decode each item** with `decodeURIComponent` (an empty header `""` means an empty list `[]`; an absent header means no
-list was sent).
+For list headers (`x-jarvix-person-groups`, `x-jarvix-runtime-person-groups`, and `x-jarvix-group-members`), Runtime
+percent-encodes each ID separately before joining them with commas, so an ID can contain an encoded comma (`%2C`). Always
+**split on `,` first, then decode each item** with `decodeURIComponent` (an empty header `""` means an empty list `[]`;
+an absent header means no list was sent).
 
 In Node.js 26.15.1+, install `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`) and use `createAccessVerifier`
 and `readServiceCaller` from `@agentjarvix/sdk/access` (`readPlatformCaller` on endpoints that only platform code calls

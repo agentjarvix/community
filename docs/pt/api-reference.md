@@ -49,7 +49,7 @@ Verifique sempre o **código de erro**, nunca o texto da mensagem:
 | `401` | `{ "error": "unauthorized" }` | Credencial Bearer ausente, inválida, revogada ou expirada. |
 | `403` | `{ "error": "only_platform" }`, `{ "error": "agent_change_forbidden" }` ou `{ "error": "another_platform" }` | App conectado chamou rota de plataforma/tenant, agente sem permissão ou rota de gestão do agente sem `changesAgent: true`, ou `x-jarvix-platform` indicou outra plataforma. |
 | `404` | `{ "error": "unknown_agent" }` (ou `unknown_tenant`, `unknown_app`, `unknown_key`, `unknown_webhook_secret`, `unknown_member`, `unknown_site`, `unknown_free_action`, `unknown_source`, `unknown_rule`, `unknown_study`, `unknown_statement`, `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | Recurso inexistente (ou pertencente a outra plataforma, tenant ou agente sem permissão). |
-| `409` | `{ "error": "tenant_exists" }` (ou `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflito com o estado atual do recurso ou regra de domínio. |
+| `409` | `{ "error": "tenant_exists" }` (ou `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `knowledge_base_not_registered`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflito com o estado atual do recurso ou regra de domínio. |
 | `413` | `{ "error": "request_too_large" }` | Corpo JSON maior que 1 MiB. |
 | `422` | `{ "error": "address_invalid" }` (ou `address_not_public`, `same_number`, `unknown_grant_agent`, `unknown_site_agent`) | Endereço inválido/não público ou referência a agente fora do tenant. |
 | `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "key_provider_unavailable" }`, `{ "error": "whatsapp_unavailable" }`, `{ "error": "knowledge_base_unavailable" }`, `{ "error": "channel_unavailable" }` ou `{ "error": "conversation_busy" }` (com `Retry-After: 30`) | Indisponibilidade temporária ou conversa ativa bloqueando exclusão—repita após o intervalo. |
@@ -238,6 +238,12 @@ A versão `0.7.0` continua aceitando tudo o que um app enviava com `0.6.0` e acr
   `TenantPage`), permitindo que o limite de uso conte o custo acumulado de modelos e máquinas desde o primeiro dia
   (`"TOTAL"`, padrão quando omitido) ou apenas o mês UTC corrente (`"MONTH"`, retomando automaticamente no mês
   seguinte).
+- **`keptDocuments` (padrão `false`) e `keptDocumentsLimit` (`1`–`10000`, padrão `50`)** nos agentes, permitindo que uma
+  pessoa ou grupo peça na conversa para o agente guardar documentos e links, listá-los ou esquecê-los e responder com
+  base neles depois nas próprias conversas (não dentro de um trabalho em andamento; apenas links quando o agente usa
+  armazenamento de arquivos próprio; ativar `keptDocuments` exige o `knowledge-base` registrado para todos os agentes da
+  plataforma—ou retorna `409 knowledge_base_not_registered`—além das quatro ações de leitura declaradas como `FREE` em
+  `PUT /v1/actions`).
 - **`sitesByConversation`** nos agentes (padrão `false`), permitindo que uma pessoa peça na conversa para o agente usar
   um site indicado por ela—digitando o próprio login por um link de uso único no chat privado quando preciso e
   aguardando o OK dela antes de qualquer envio lá.

@@ -118,6 +118,8 @@ com `leaveSetup: true` (passando `status` para `"ACTIVE"`, ou `409 setup_incompl
 | `workEnabled` | Não | `true` | Quando `false`, trabalhos abertos terminam, novos pedidos de trabalho retornam `409 work_disabled` e pedidos `MESSAGE` continuam saindo. |
 | `memoryEnabled` | Não | `true` | Quando `false`, o agente não consulta nem grava memória por pessoa (o que já sabia fica guardado para quando voltar a `true`). |
 | `personalAccountsEnabled` | Não | `false` | Permite que uma pessoa conecte seu próprio número de WhatsApp pedindo ao agente no privado. |
+| `keptDocuments` | Não | `false` | Permite que uma pessoa ou grupo peça na conversa para o agente guardar documentos (PDFs de até 200 páginas, Word, Excel e fotos JPEG/PNG, até 25 MB) e links, listá-los ou esquecê-los e responder com fonte citada depois nas conversas (não dentro de um trabalho em andamento). Agentes com armazenamento próprio de arquivos guardam apenas links. Enquanto `false`, o agente não guarda nada nem lista ou esquece o que guardou. Definir `true` exige o `knowledge-base` registrado para todos os agentes da plataforma (`409 knowledge_base_not_registered`), com `knowledge-base_search`, `knowledge-base_read`, `knowledge-base_read_document` e `knowledge-base_list_documents` declaradas como `FREE` para `CONVERSATION` e `WORK` em `PUT /v1/actions` (junto com as demais ações da plataforma). |
+| `keptDocumentsLimit` | Não | `50` | Máximo de documentos e links (`1`–`10000`) que cada pessoa ou grupo pode manter guardados com o agente por vez. Reduzir o valor não apaga o que já foi guardado; quem estiver acima mantém o que tem e não guarda novos itens. |
 | `sitesByConversation` | Não | `false` | Permite que uma pessoa peça na conversa para o agente usar um site indicado por ela, informando o login por um link único no chat privado quando necessário (apenas ela usa esse site, e todo envio lá aguarda o OK dela). |
 | `retentionDays` | Não | `null` | Dias de retenção de conversas e memória; `null` mantém até pedido de exclusão. |
 | `maximumActiveContacts` | Não | `3` | Máximo de pessoas com quem o agente fala em paralelo em um mesmo trabalho. |
@@ -160,7 +162,15 @@ A plataforma conecta apps a um tenant em `/v1/tenants/{externalTenantId}/apps` e
   arquivos Word e planilhas para os quais o site aponta—e mantém trechos versionados verificados periodicamente. Toda
   resposta sai apenas dos trechos encontrados e cita a fonte; quando os documentos não respondem ou divergem, o agente
   informa isso e encaminha para `notFoundPlace`. Regras confirmadas (`/rules` ou declarações confirmadas em `/study`)
-  acompanham o agente em todos os turnos sem depender de busca.
+  acompanham o agente em todos os turnos sem depender de busca. Para que o agente responda pela Base de Conhecimento, a
+  plataforma também precisa declarar as quatro ações de leitura `knowledge-base_*` como `FREE` em `PUT /v1/actions`
+  (veja [Services](./services-overview.md)). Além disso, quando `keptDocuments` é `true` em um agente (exigindo o
+  `knowledge-base` registrado para todos os agentes da plataforma, ou `409 knowledge_base_not_registered`), uma pessoa
+  ou grupo pode pedir na conversa para guardar até `keptDocumentsLimit` documentos e links próprios (apenas links quando
+  o agente usa armazenamento de arquivos próprio), respondendo nas conversas e não dentro de um trabalho em andamento: o
+  que uma pessoa guarda no privado responde apenas a ela no privado e nunca aparece em `/sources`, o que é guardado em
+  um grupo responde naquele grupo e no privado dos membros atuais, e esquecer um item—ou apagar a pessoa, o grupo ou o
+  agente—apaga também seus trechos.
 - **Sites (`/sites`):** Registre um site uma única vez com `address`, `signIn` selado opcional (`user`, `password` e
   `authenticatorKey` opcional, nunca vistos pelo modelo nem devolvidos pela API), público (`usedBy`: `TEAM` ou
   `EVERYONE`) e `guidance` em texto livre (até 4.000 caracteres) dizendo o que aprender, consultar ou fazer lá. Cada

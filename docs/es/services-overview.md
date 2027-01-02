@@ -55,6 +55,53 @@ escribió** como **usar los sistemas que el dueño registró**:
   responder, el agente usa estrictamente los pasajes encontrados y nombra la fuente exacta (sin completar con
   conocimiento general; las preguntas sin respuesta en los documentos se registran y se dirigen al `notFoundPlace` del
   agente).
+- **Declarar las acciones de lectura de la Base de Conocimiento (`PUT /v1/actions`):** Con el servidor registrado como
+  `knowledge-base`, tu plataforma debe declarar `knowledge-base_search`, `knowledge-base_read`,
+  `knowledge-base_read_document` y `knowledge-base_list_documents` en `PUT /v1/actions`, cada una con
+  `approval: "FREE"` y `runs: ["CONVERSATION", "WORK"]`. Las cuatro herramientas solo leen; sin esta declaración, cada
+  búsqueda exige un visto bueno y no se ejecuta en la conversación, por lo que el agente nunca responde desde la Base de
+  Conocimiento. Como `PUT /v1/actions` reemplaza toda la lista de la plataforma, inclúyelas junto con las demás acciones
+  de tu plataforma:
+
+  ```json
+  {
+    "actions": [
+      {
+        "name": "knowledge-base_search",
+        "description": "Searches the customer's documents and sites for what answers the question.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_read",
+        "description": "Reads a passage that the search returned, with its source.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_read_document",
+        "description": "Reads a whole document of the business, page by page.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_list_documents",
+        "description": "Lists the documents of the business that this agent may read.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      }
+    ]
+  }
+  ```
+
+- **Documentos y enlaces guardados en la conversación (`keptDocuments`):** Cuando un agente activa `keptDocuments`, una
+  persona o un grupo puede pedir explícitamente en el chat guardar un archivo (PDF de hasta 200 páginas, Word, Excel o
+  foto JPEG/PNG, hasta 25 MB; solo enlaces cuando el agente usa almacenamiento propio) o un enlace web (hasta
+  `keptDocumentsLimit`, por defecto `50`), listar lo guardado u olvidarlo. Lo que alguien pide guardar responde en las
+  conversaciones, y no dentro de un trabajo en curso. Las fuentes guardadas permanecen estrictamente aisladas en
+  `knowledge-base`: lo privado responde solo a esa persona en privado, lo grupal responde al grupo y a sus miembros
+  actuales en privado, nada aparece en las fuentes del negocio, y olvidar un elemento o borrar a la persona, el grupo o
+  el agente elimina sus pasajes.
 - **Uso de un sitio registrado:** Un sitio se registra una sola vez con su dirección, inicio de sesión sellado opcional
   (usuario, contraseña y clave de autenticador, nunca expuestos al modelo), si atiende solo a `TEAM` o a `EVERYONE`, y
   hasta 4,000 caracteres de guía en texto libre indicando qué buscar o hacer allí. Cada persona recibe una sesión de

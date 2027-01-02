@@ -49,7 +49,7 @@ Revisa siempre el **código de error**, nunca el texto del mensaje:
 | `401` | `{ "error": "unauthorized" }` | Credencial Bearer faltante, inválida, revocada o vencida. |
 | `403` | `{ "error": "only_platform" }`, `{ "error": "agent_change_forbidden" }` o `{ "error": "another_platform" }` | Una app conectada llamó a una ruta de plataforma/tenant, a un agente sin permiso o a una ruta de gestión del agente sin `changesAgent: true`, o `x-jarvix-platform` indicó otra plataforma. |
 | `404` | `{ "error": "unknown_agent" }` (o `unknown_tenant`, `unknown_app`, `unknown_key`, `unknown_webhook_secret`, `unknown_member`, `unknown_site`, `unknown_free_action`, `unknown_source`, `unknown_rule`, `unknown_study`, `unknown_statement`, `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | El recurso no existe (o pertenece a otra plataforma, tenant o agente sin permiso). |
-| `409` | `{ "error": "tenant_exists" }` (o `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflicto con el estado actual del recurso o regla de negocio. |
+| `409` | `{ "error": "tenant_exists" }` (o `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `knowledge_base_not_registered`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflicto con el estado actual del recurso o regla de negocio. |
 | `413` | `{ "error": "request_too_large" }` | El cuerpo JSON superó 1 MiB. |
 | `422` | `{ "error": "address_invalid" }` (o `address_not_public`, `same_number`, `unknown_grant_agent`, `unknown_site_agent`) | Dirección inválida/no pública o referencia a un agente fuera del tenant. |
 | `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "key_provider_unavailable" }`, `{ "error": "whatsapp_unavailable" }`, `{ "error": "knowledge_base_unavailable" }`, `{ "error": "channel_unavailable" }` o `{ "error": "conversation_busy" }` (con `Retry-After: 30`) | Indisponibilidad temporal o conversación activa que bloquea el borrado—reintenta tras la espera. |
@@ -238,6 +238,12 @@ La versión `0.7.0` sigue aceptando todo lo que una app enviaba con `0.6.0` y a�
   `TenantPage`), para que el límite de uso cuente el costo acumulado de modelos y máquinas desde el primer día
   (`"TOTAL"`, por defecto cuando se omite) o el mes UTC en curso (`"MONTH"`, reanudándose automáticamente al comenzar el
   mes siguiente).
+- **`keptDocuments` (por defecto `false`) y `keptDocumentsLimit` (`1`–`10000`, por defecto `50`)** en los agentes,
+  permitiendo que una persona o un grupo pida en la conversación que el agente guarde documentos y enlaces, los liste o
+  los olvide y responda a partir de ellos después en sus propias conversaciones (no dentro de un trabajo en curso; solo
+  enlaces cuando el agente usa almacenamiento de archivos propio; activar `keptDocuments` requiere `knowledge-base`
+  registrado para todos los agentes de la plataforma—o devuelve `409 knowledge_base_not_registered`—junto con sus cuatro
+  acciones de lectura declaradas como `FREE` en `PUT /v1/actions`).
 - **`sitesByConversation`** en los agentes (por defecto `false`), que permite a una persona pedir en la conversación que
   el agente use un sitio indicado por ella—ingresando su propio inicio de sesión mediante un enlace de un solo uso en el
   chat privado cuando haga falta y esperando su visto bueno antes de enviar nada allí.

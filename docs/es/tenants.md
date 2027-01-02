@@ -120,6 +120,8 @@ cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 | `workEnabled` | No | `true` | Cuando es `false`, el trabajo abierto termina, nuevos pedidos de trabajo devuelven `409 work_disabled` y los pedidos `MESSAGE` siguen saliendo. |
 | `memoryEnabled` | No | `true` | Cuando es `false`, el agente no consulta ni guarda memoria por persona (lo que ya sabía se conserva para cuando vuelva a `true`). |
 | `personalAccountsEnabled` | No | `false` | Permite que una persona conecte su propio número de WhatsApp pidiéndolo al agente en privado. |
+| `keptDocuments` | No | `false` | Permite que una persona o un grupo pida en la conversación que el agente guarde documentos (PDFs de hasta 200 páginas, Word, Excel y fotos JPEG/PNG, hasta 25 MB) y enlaces web, los liste u olvide y responda citando la fuente después en las conversaciones (no dentro de un trabajo en curso). Un agente con almacenamiento de archivos propio guarda solo enlaces. Mientras es `false`, no guarda nada ni lista u olvida lo guardado. Definir `true` requiere `knowledge-base` registrado para todos los agentes de la plataforma (`409 knowledge_base_not_registered`), con `knowledge-base_search`, `knowledge-base_read`, `knowledge-base_read_document` y `knowledge-base_list_documents` declaradas como `FREE` para `CONVERSATION` y `WORK` en `PUT /v1/actions` (junto con las demás acciones de la plataforma). |
+| `keptDocumentsLimit` | No | `50` | Máximo de documentos y enlaces (`1`–`10000`) que cada persona o grupo puede mantener guardados con el agente a la vez. Reducirlo no borra lo ya guardado; quien supere el nuevo límite conserva lo suyo y no guarda elementos nuevos. |
 | `sitesByConversation` | No | `false` | Permite que una persona pida en la conversación que el agente use un sitio nombrado por ella, ingresando su inicio de sesión mediante un enlace de un solo uso en el chat privado cuando haga falta (solo ella lo usa, y todo envío allí espera su visto bueno). |
 | `retentionDays` | No | `null` | Días de retención de conversaciones y memoria; `null` los conserva hasta que se solicite su borrado. |
 | `maximumActiveContacts` | No | `3` | Máximo de personas con las que habla en paralelo para un mismo trabajo. |
@@ -162,7 +164,16 @@ La plataforma conecta apps a un tenant en `/v1/tenants/{externalTenantId}/apps` 
   PDFs, documentos Word y hojas de cálculo a los que enlaza—y mantiene pasajes versionados revisados periódicamente.
   Cada respuesta proviene estrictamente de los pasajes encontrados y nombra su fuente; cuando los documentos no
   responden o discrepan, el agente lo indica y dirige a `notFoundPlace`. Las reglas confirmadas (`/rules` o
-  declaraciones confirmadas en `/study`) acompañan al agente en cada turno sin depender de búsqueda.
+  declaraciones confirmadas en `/study`) acompañan al agente en cada turno sin depender de búsqueda. Para que el agente
+  responda desde la Base de Conocimiento, la plataforma también debe declarar las cuatro acciones de lectura
+  `knowledge-base_*` como `FREE` en `PUT /v1/actions` (consulta [Services](./services-overview.md)). Además, cuando
+  `keptDocuments` es `true` en un agente (lo que exige `knowledge-base` registrado para todos los agentes de la
+  plataforma, o `409 knowledge_base_not_registered`), una persona o un grupo puede pedir en la conversación guardar
+  hasta `keptDocumentsLimit` documentos y enlaces propios (solo enlaces cuando el agente usa almacenamiento de archivos
+  propio), respondiendo en las conversaciones y no dentro de un trabajo en curso: lo que una persona guarda en privado
+  le responde solo a ella en privado y nunca aparece en `/sources`, lo guardado en un grupo responde en ese grupo y en
+  el chat privado de sus miembros actuales, y olvidar un elemento—o borrar a la persona, el grupo o el agente—borra
+  también sus pasajes.
 - **Sitios (`/sites`):** Registra un sitio una sola vez con `address`, `signIn` sellado opcional (`user`, `password` y
   `authenticatorKey` opcional, nunca expuestos al modelo ni devueltos por la API), audiencia (`usedBy`: `TEAM` o
   `EVERYONE`) y `guidance` en texto libre (hasta 4,000 caracteres) explicando qué aprender, buscar o hacer allí. Cada

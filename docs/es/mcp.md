@@ -99,7 +99,9 @@ En cada llamada a un servidor MCP autenticado, **Jarvix Runtime completa las cab
 | `x-jarvix-runtime-person` | `personId` interno del Runtime (UUIDv7), enviado en toda llamada con persona—siempre el ID del Runtime, aunque `x-jarvix-person` lleve tu `externalPersonId`. |
 | `x-jarvix-time-zone` | Zona horaria IANA de la persona (o del agente cuando no se conoce la de la persona). |
 | `x-jarvix-person-groups` | IDs de los grupos de la persona separados por comas en chat privado (hasta 256 IDs). |
+| `x-jarvix-runtime-person-groups` | IDs internos de los grupos de la persona en el Runtime (UUIDv7), separados por comas en una ejecución `CONVERSATION` privada (hasta 256 IDs). |
 | `x-jarvix-group` | ID del grupo cuando la llamada nace en una conversación grupal. |
+| `x-jarvix-runtime-group` | ID interno del grupo en el Runtime (UUIDv7) cuando una ejecución `CONVERSATION` nace en un chat grupal. |
 | `x-jarvix-group-members` | IDs de los miembros del grupo separados por comas (hasta 256 IDs). |
 | `x-jarvix-run` | Tipo de ejecución actual (`CONVERSATION`, `WORK`, `COMPOSITION` o `CAPTURE`). |
 | `x-jarvix-work` | `workId` actual (UUIDv7), cuando está dentro de un trabajo. |
@@ -113,10 +115,10 @@ ese JWT contra el JWKS del proveedor OAuth (`RS256`, `ES256` o `PS256`), validan
 responde `401` si falta o es inválido. Solo acepta que `x-jarvix-platform` nombre a otra plataforma cuando el JWT
 verificado pertenezca a Jarvix Runtime; de lo contrario, vincula la llamada al `platformId` del propio token.
 
-En las cabeceras de lista (`x-jarvix-person-groups` y `x-jarvix-group-members`), cada ID se codifica por separado antes
-de unirse con comas, por lo que un ID puede incluir `%2C`. Siempre **divide primero por `,` y luego decodifica cada
-elemento** con `decodeURIComponent` (una cabecera vacía `""` significa lista vacía `[]`; si no viene, no se envió
-lista).
+En las cabeceras de lista (`x-jarvix-person-groups`, `x-jarvix-runtime-person-groups` y `x-jarvix-group-members`), cada
+ID se codifica por separado antes de unirse con comas, por lo que un ID puede incluir `%2C`. Siempre **divide primero
+por `,` y luego decodifica cada elemento** con `decodeURIComponent` (una cabecera vacía `""` significa lista vacía `[]`;
+si no viene, no se envió lista).
 
 En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`) y usa `createAccessVerifier` y
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` en rutas llamadas solo por código de la

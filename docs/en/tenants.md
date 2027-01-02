@@ -117,6 +117,8 @@ answer people outside its team and open work:
 | `workEnabled` | No | `true` | When `false`, open work finishes, new work requests return `409 work_disabled`, and `MESSAGE` requests still go out. |
 | `memoryEnabled` | No | `true` | When `false`, the agent neither recalls nor learns per-person memories (existing memories stay intact for when it is re-enabled). |
 | `personalAccountsEnabled` | No | `false` | Whether a person may link their own WhatsApp number by asking the agent in private. |
+| `keptDocuments` | No | `false` | Whether a person or a group may ask the agent in conversation to keep documents (PDFs up to 200 pages, Word, Excel, JPEG/PNG photos, up to 25 MB) and web links, list or forget them, and get cited answers from them later in conversations (not inside a work in progress). An agent with its own file storage keeps links only. While `false`, the agent neither keeps anything nor lists or forgets what it kept. Setting `true` requires `knowledge-base` registered for all agents of the platform (`409 knowledge_base_not_registered`), with `knowledge-base_search`, `knowledge-base_read`, `knowledge-base_read_document`, and `knowledge-base_list_documents` declared `FREE` for `CONVERSATION` and `WORK` in `PUT /v1/actions` (together with the platform's other actions). |
+| `keptDocumentsLimit` | No | `50` | Maximum documents and links (`1`–`10000`) each person or group may keep with the agent at a time. Lowering it erases nothing already kept; anyone above the new limit keeps theirs and adds nothing new. |
 | `sitesByConversation` | No | `false` | Whether a person may ask the agent in conversation to use a site that they name, entering their own sign-in via a one-time link in private chat when needed (only they use it, and every send there waits for their OK). |
 | `retentionDays` | No | `null` | Days to retain conversations and memory; `null` keeps them until erasure is requested. |
 | `maximumActiveContacts` | No | `3` | Maximum people the agent talks to in parallel for a single piece of work. |
@@ -158,7 +160,14 @@ agents via `PUT /v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgen
   spreadsheets linked from the site—and keeps versioned passages checked on schedule. Every answer comes strictly from
   found passages and names its source; when documents do not answer or conflict, the agent says so and routes the person
   to `notFoundPlace`. Confirmed business rules (`/rules` or confirmed `/study` statements) stay in the agent's context
-  on every turn without relying on search.
+  on every turn without relying on search. For the agent to answer from the Knowledge Base, the platform must also
+  declare the four `knowledge-base_*` read actions as `FREE` in `PUT /v1/actions` (see
+  [Services](./services-overview.md)). Separately, when `keptDocuments` is `true` on an agent (requiring
+  `knowledge-base` registered for all agents of the platform, or `409 knowledge_base_not_registered`), a person or group
+  can ask in conversation to keep up to `keptDocumentsLimit` documents and links of their own (links only when the agent
+  uses its own file storage), answering in conversations and not inside a work in progress: what a person keeps in
+  private answers only them in private and never appears in `/sources`, what is kept in a group answers that group and
+  its current members in private, and forgetting an item—or erasing the person, group, or agent—erases its passages too.
 - **Sites (`/sites`):** Register a site once with its `address`, optional sealed `signIn` (`user`, `password`, and
   optional `authenticatorKey`, never exposed to the model or returned by the API), audience (`usedBy`: `TEAM` or
   `EVERYONE`), and open-text `guidance` (up to 4,000 characters) describing what to learn, look up, or do there. Each

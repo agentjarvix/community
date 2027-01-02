@@ -57,7 +57,10 @@ Todo trabalho tem apenas dois estados: `OPEN` e `CLOSED`.
   padrão `true`) que se atualiza quando os fatos mudam e apaga sob pedido, e sobrevive a reinícios em esperas de dias.
 - **Base de Conhecimento com fonte citada:** Lê sites inteiros registrados—incluindo páginas carregadas por script e os
   PDFs, arquivos Word e planilhas para os quais o site aponta—além de PDFs, fotos, áudios transcritos e notas enviadas
-  pelo dono. Toda resposta vem estritamente dos trechos encontrados e cita a fonte, sem nunca inventar fatos.
+  pelo dono. Toda resposta vem estritamente dos trechos encontrados e cita a fonte, sem nunca inventar fatos. Quando
+  `keptDocuments` está ligado no agente, uma pessoa ou grupo também pode pedir no chat para guardar documentos e links
+  próprios (até `keptDocumentsLimit`, padrão `50`) e receber respostas com fonte citada depois nas próprias conversas
+  (não dentro de um trabalho em andamento).
 - **Sites registrados:** Usa sites registrados pelo dono (com login selado opcional e um texto livre dizendo o que
   consultar ou fazer ali) em um navegador isolado por pessoa. Consulta informações, faz perguntas no site e volta depois
   para buscar respostas que demoram, e aguarda um OK explícito antes de enviar qualquer formulário, a menos que o dono

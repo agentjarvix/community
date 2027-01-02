@@ -52,6 +52,51 @@ Jarvix Services work with **any** agent or application, with or without Jarvix R
   when plain fetching comes back empty—and keeps versioned passages by document structure. At question time, the agent
   answers strictly from found passages and names the exact source (never completing a missing answer from general
   knowledge; unanswered questions are recorded and routed to the agent's `notFoundPlace`).
+- **Declaring the Knowledge Base's read actions (`PUT /v1/actions`):** With the server registered as `knowledge-base`,
+  your platform must declare `knowledge-base_search`, `knowledge-base_read`, `knowledge-base_read_document`, and
+  `knowledge-base_list_documents` in `PUT /v1/actions`, each with `approval: "FREE"` and
+  `runs: ["CONVERSATION", "WORK"]`. All four tools only read; without this declaration, every search requires an OK and
+  does not run in a conversation, so the agent never answers from the Knowledge Base. Because `PUT /v1/actions` replaces
+  the platform's entire list, send these four together with your platform's other actions:
+
+  ```json
+  {
+    "actions": [
+      {
+        "name": "knowledge-base_search",
+        "description": "Searches the customer's documents and sites for what answers the question.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_read",
+        "description": "Reads a passage that the search returned, with its source.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_read_document",
+        "description": "Reads a whole document of the business, page by page.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      },
+      {
+        "name": "knowledge-base_list_documents",
+        "description": "Lists the documents of the business that this agent may read.",
+        "approval": "FREE",
+        "runs": ["CONVERSATION", "WORK"]
+      }
+    ]
+  }
+  ```
+
+- **Documents and links kept in conversation (`keptDocuments`):** When an agent turns `keptDocuments` on, a person or a
+  group can explicitly ask in chat to keep a file (PDF up to 200 pages, Word, Excel, or JPEG/PNG photo, up to 25 MB;
+  links only when the agent uses its own file storage) or a web link (up to `keptDocumentsLimit`, default `50`), list
+  what is kept, or forget it. What someone asks to keep answers in conversations, and not inside a work in progress.
+  Kept sources stay strictly isolated in `knowledge-base`: private items answer only that person in private, group items
+  answer that group and its current members in private, none appear in the tenant's business sources, and forgetting an
+  item or erasing the person, group, or agent erases its passages.
 - **Using a registered site:** A site is registered once with its address, an optional sealed sign-in (user, password,
   and authenticator key, never exposed to the model), whether it serves `TEAM` only or `EVERYONE`, and up to 4,000
   characters of plain-text guidance saying what to look up or do there. Each person gets an isolated browser session:
