@@ -1,7 +1,7 @@
 ---
 id: api-reference
 title: Referência da API
-description: Referência completa de rotas HTTP, Web Channel, MCP e A2A do Jarvix Runtime e do pacote @agentjarvix/sdk 0.6.0.
+description: Referência completa de rotas HTTP, Web Channel, MCP e A2A do Jarvix Runtime e do pacote @agentjarvix/sdk 0.7.0.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/pt/docs/api-reference/
@@ -9,7 +9,13 @@ canonicalUrl: https://agentjarvix.com/pt/docs/api-reference/
 
 # Referência da API
 
-`$JARVIX_URL` nos exemplos é o endereço do serviço. Ele vem com o seu acesso.
+Qual endereço usar:
+
+- **Com a chave de um app, ou a partir de uma página com o Web Channel:** `https://api.agentjarvix.com`. A chave de um
+  app alcança as rotas sob `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. Uma página alcança `/web/v1/` com
+  o acesso de uma pessoa.
+- **Como plataforma:** o endereço que você recebe de nós. Todas as demais rotas `/v1/` funcionam apenas lá.
+- `$JARVIX_URL` nos exemplos é o endereço que vale para o seu caso.
 
 Todas as rotas `/v1/*` autenticam com `Authorization: Bearer $JARVIX_TOKEN` e corpos JSON
 (`Content-Type: application/json`, até **1 MiB** por chamada JSON; corpos maiores retornam `413 request_too_large`, e
@@ -41,9 +47,9 @@ Verifique sempre o **código de erro**, nunca o texto da mensagem:
 | --- | --- | --- |
 | `400` | `{ "error": "invalid_request", "fields": [{ "field", "message" }] }` (ou `path_mismatch`, `number_invalid`, `invalid_phone`, `order_mismatch`, `type_not_accepted`, `too_large`, `too_long`, `length_unknown`, `not_heard`) | Falha de validação de schema, divergência com a URL ou formato inválido de arquivo/entrada. |
 | `401` | `{ "error": "unauthorized" }` | Credencial Bearer ausente, inválida, revogada ou expirada. |
-| `403` | `{ "error": "only_platform" }` ou `{ "error": "agent_change_forbidden" }` | App conectado chamou rota de plataforma/tenant, agente sem permissão ou rota de gestão do agente sem `changesAgent: true`. |
+| `403` | `{ "error": "only_platform" }`, `{ "error": "agent_change_forbidden" }` ou `{ "error": "another_platform" }` | App conectado chamou rota de plataforma/tenant, agente sem permissão ou rota de gestão do agente sem `changesAgent: true`, ou `x-jarvix-platform` indicou outra plataforma. |
 | `404` | `{ "error": "unknown_agent" }` (ou `unknown_tenant`, `unknown_app`, `unknown_key`, `unknown_webhook_secret`, `unknown_member`, `unknown_site`, `unknown_free_action`, `unknown_source`, `unknown_rule`, `unknown_study`, `unknown_statement`, `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | Recurso inexistente (ou pertencente a outra plataforma, tenant ou agente sem permissão). |
-| `409` | `{ "error": "tenant_exists" }` (ou `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_tenant_number`, `address_already_theirs`, `address_of_tenant`, `address_not_registered`) | Conflito com o estado atual do recurso ou regra de domínio. |
+| `409` | `{ "error": "tenant_exists" }` (ou `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflito com o estado atual do recurso ou regra de domínio. |
 | `413` | `{ "error": "request_too_large" }` | Corpo JSON maior que 1 MiB. |
 | `422` | `{ "error": "address_invalid" }` (ou `address_not_public`, `same_number`, `unknown_grant_agent`, `unknown_site_agent`) | Endereço inválido/não público ou referência a agente fora do tenant. |
 | `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "key_provider_unavailable" }`, `{ "error": "whatsapp_unavailable" }`, `{ "error": "knowledge_base_unavailable" }`, `{ "error": "channel_unavailable" }` ou `{ "error": "conversation_busy" }` (com `Retry-After: 30`) | Indisponibilidade temporária ou conversa ativa bloqueando exclusão—repita após o intervalo. |
@@ -52,10 +58,11 @@ Verifique sempre o **código de erro**, nunca o texto da mensagem:
 
 | Método | Caminho | Descrição |
 | --- | --- | --- |
-| `GET` | `/v1/tenants` | Lista os tenants da plataforma (cursor `after`). |
-| `POST` | `/v1/tenants` | Cria um tenant (`externalTenantId`, `name`, `owners` opcional, `spendingLimitUsd` opcional; `201 Created` ou `409 tenant_exists`). |
-| `GET` | `/v1/tenants/{externalTenantId}` | Lê dados do tenant, donos, `spendingLimitUsd` e `spentUsd`. |
-| `PATCH` | `/v1/tenants/{externalTenantId}` | Atualiza `name`, `owners` (substitui a lista) ou `spendingLimitUsd` (`null` limpa campos opcionais). |
+| `GET` | `/v1/platform` | Lê `{ key, name }` da plataforma em nome da qual a chamada atua. |
+| `GET` | `/v1/tenants` | Lista os tenants da plataforma (cursor `after`), incluindo `spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd` e `spentThisMonthUsd` de cada tenant. |
+| `POST` | `/v1/tenants` | Cria um tenant (`externalTenantId`, `name`, `owners` opcional, `spendingLimitUsd` opcional, `spendingLimitPeriod` opcional: `TOTAL` ou `MONTH`; `201 Created` ou `409 tenant_exists`). |
+| `GET` | `/v1/tenants/{externalTenantId}` | Lê dados do tenant, donos (com `addresses` e `confirmedAt`), `spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd` e `spentThisMonthUsd`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}` | Atualiza `name`, `owners` (substitui a lista), `spendingLimitUsd` (`null` limpa campos opcionais) ou `spendingLimitPeriod` (`TOTAL` ou `MONTH`). |
 | `DELETE` | `/v1/tenants/{externalTenantId}/people` | Apaga uma pessoa (`{ "externalTenantId", "externalPersonId" }`) em todos os agentes do tenant que a conhecem. |
 
 ## Apps conectados e chaves
@@ -83,12 +90,14 @@ Verifique sempre o **código de erro**, nunca o texto da mensagem:
 | `GET` | `/v1/tenants/{externalTenantId}/agents` | Lista os agentes do tenant (cursor `after`). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents` | Cria um agente em `SETUP` (`201 Created`). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents/summaries` | Lê configuração completa mais `workInProgress`, `activeToday` e `hasConversations` de até 50 agentes do tenant. |
-| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Lê as opções completas do agente e `spentUsd`. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Lê as opções completas do agente, `spendingLimitPeriod`, `spentUsd` e `spentThisMonthUsd`. |
 | `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Atualiza opções do agente, sai do setup (`leaveSetup: true`) ou alterna `status` (`ACTIVE` / `INACTIVE`) e `open`. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/capabilities` | Lista as capabilities disponíveis e a configuração atual do agente em cada uma. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Lê o estado do número de WhatsApp do agente, QR code e código de pareamento (`Cache-Control: no-store`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Conecta ou reconecta o número de WhatsApp do agente (`{ "number": "+..." }`). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number/disconnect` | Desconecta o número de WhatsApp do agente sem liberá-lo (`DISCONNECTED`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Libera o número de WhatsApp, que deixa de ser do agente. |
+| `GET` | `/v1/numbers` | Lista os números de WhatsApp dos tenants da plataforma que já estiveram conectados e não estão conectados agora, de agentes não desativados (cursor `after`; percorra páginas até `next` ser `null`, `Cache-Control: no-store`). |
 
 ## Ajuda da Equipe
 
@@ -213,15 +222,27 @@ Verifique sempre o **código de erro**, nunca o texto da mensagem:
 | `GET` | `/health` | Verificação pública de liveness (`200`). |
 | `GET` | `/ready` | Verificação pública de readiness (`200` ou `503`). |
 
-## SDK em TypeScript (`@agentjarvix/sdk` `0.6.0`)
+## SDK em TypeScript (`@agentjarvix/sdk` `0.7.0`)
 
 O SDK oficial em código aberto ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk), Apache-2.0) traz
 contratos tipados, schemas Zod, cliente de navegador do Web Channel, verificação Standard Webhooks, validação OAuth e de
 cabeçalhos, utilitários de arquivos MCP e definição de capabilities:
 
 ```sh
-npm install @agentjarvix/sdk@0.6.0
+npm install @agentjarvix/sdk@0.7.0
 ```
+
+A versão `0.7.0` continua aceitando tudo o que um app enviava com `0.6.0` e acrescenta:
+
+- **`spendingLimitPeriod` (`"TOTAL"` ou `"MONTH"`) e `spentThisMonthUsd`** em tenants e agentes (e em cada item de
+  `TenantPage`), permitindo que o limite de uso conte o custo acumulado de modelos e máquinas desde o primeiro dia
+  (`"TOTAL"`, padrão quando omitido) ou apenas o mês UTC corrente (`"MONTH"`, retomando automaticamente no mês
+  seguinte).
+- **`sitesByConversation`** nos agentes (padrão `false`), permitindo que uma pessoa peça na conversa para o agente usar
+  um site indicado por ela—digitando o próprio login por um link de uso único no chat privado quando preciso e
+  aguardando o OK dela antes de qualquer envio lá.
+- **`addresses` em `Tenant.owners`**, além dos contratos `NamedPlatform` (`GET /v1/platform`) e `StoppedNumberPage`
+  (`GET /v1/numbers`).
 
 Requer **Node.js 26.15.1 ou superior** (`@agentjarvix/sdk/web-channel` também roda no navegador) e usa apenas módulos ES
 com importações por subcaminho (`./contract`, `./web-channel`, `./webhook`, `./access`, `./mcp`, `./capability`,

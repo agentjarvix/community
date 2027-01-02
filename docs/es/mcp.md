@@ -17,7 +17,8 @@ dirección), y Jarvix puede llamar a los servidores MCP de tu plataforma (y a lo
 ## Llamar a un agente por MCP
 
 Cada agente expone un endpoint MCP Streamable HTTP sin estado (`POST`) en
-`$JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp`:
+`$JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp` (`https://api.agentjarvix.com` con la clave de
+una app conectada, o la dirección de tu plataforma como plataforma):
 
 ```json
 {
@@ -117,7 +118,7 @@ de unirse con comas, por lo que un ID puede incluir `%2C`. Siempre **divide prim
 elemento** con `decodeURIComponent` (una cabecera vacía `""` significa lista vacía `[]`; si no viene, no se envió
 lista).
 
-En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`) y usa `createAccessVerifier` y
+En Node.js 26.15.1+, instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`) y usa `createAccessVerifier` y
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` en rutas llamadas solo por código de la
 plataforma para todo el tenant):
 

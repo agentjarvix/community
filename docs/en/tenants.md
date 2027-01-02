@@ -47,9 +47,12 @@ curl -X POST "$JARVIX_URL/v1/tenants" \
   }'
 ```
 
-Returns `201 Created` with the `Tenant` object (`externalTenantId`, `name`, `owners`, `spendingLimitUsd`, `spentUsd`,
-and `createdAt`), or `409 Conflict` (`tenant_exists`) if that `externalTenantId` already exists on your platform. Once
-`spentUsd` reaches `spendingLimitUsd` across all of the tenant's agents, no new conversations or work start (`409
+Returns `201 Created` with the `Tenant` object (`externalTenantId`, `name`, `owners` with their `addresses` and
+`confirmedAt`, `spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd`, `spentThisMonthUsd`, and `createdAt`), or `409
+Conflict` (`tenant_exists`) if that `externalTenantId` already exists on your platform. `spendingLimitPeriod` chooses
+what `spendingLimitUsd` counts across all of the tenant's agents (model and machine usage in USD): `"TOTAL"` (everything
+since day one, the default when omitted) or `"MONTH"` (usage since the current UTC month began, resuming automatically
+with the next month). Once the applicable usage reaches `spendingLimitUsd`, no new conversations or work start (`409
 spending_limit_reached`), while work already in progress finishes.
 
 ## Create, activate, and update an agent
@@ -85,7 +88,8 @@ answer people outside its team and open work:
 - `GET /v1/tenants/{externalTenantId}/agents` — paginated list of the tenant's agents.
 - `POST /v1/tenants/{externalTenantId}/agents/summaries` — batch-read up to 50 agents with `workInProgress`,
   `activeToday`, and `hasConversations` (platform credentials only).
-- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — full agent settings and usage (`spentUsd`).
+- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — full agent settings and usage (`spentUsd` and
+  `spentThisMonthUsd`).
 - `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — partial update (`null` resets an optional field to
   its default; `personality` updates field by field; under `capabilities`, each sent key replaces that capability's
   entry).
@@ -110,6 +114,7 @@ answer people outside its team and open work:
 | `workEnabled` | No | `true` | When `false`, open work finishes, new work requests return `409 work_disabled`, and `MESSAGE` requests still go out. |
 | `memoryEnabled` | No | `true` | When `false`, the agent neither recalls nor learns per-person memories (existing memories stay intact for when it is re-enabled). |
 | `personalAccountsEnabled` | No | `false` | Whether a person may link their own WhatsApp number by asking the agent in private. |
+| `sitesByConversation` | No | `false` | Whether a person may ask the agent in conversation to use a site that they name, entering their own sign-in via a one-time link in private chat when needed (only they use it, and every send there waits for their OK). |
 | `retentionDays` | No | `null` | Days to retain conversations and memory; `null` keeps them until erasure is requested. |
 | `maximumActiveContacts` | No | `3` | Maximum people the agent talks to in parallel for a single piece of work. |
 | `appAnswerMinutes` | No | `30` | Minutes Jarvix waits for an app to answer `QUESTION_ASKED` before asking the tenant's team. |
@@ -121,7 +126,8 @@ answer people outside its team and open work:
 | `memoryExcludedSubjects` | No | `[]` | Plain-language topics never stored in memory (for example `"anything clinical"`). |
 | `agentDataPeople` | No | `[]` | People allowed to read agent-wide data in private chats (`x-jarvix-agent-access: true`). |
 | `notFoundPlace` | No | `null` | Where the agent directs someone when the Knowledge Base has no answer: `{ kind: "TEAM" }`, `{ kind: "PHONE", number }`, or `{ kind: "LINK", url }`. |
-| `spendingLimitUsd` | No | `null` | Optional USD limit for this agent within the tenant's `spendingLimitUsd`. |
+| `spendingLimitUsd` | No | `null` | Optional USD limit (models and machines) for this agent within the tenant's `spendingLimitUsd`. |
+| `spendingLimitPeriod` | No | `TOTAL` | What `spendingLimitUsd` counts: `TOTAL` (since day one, default when omitted) or `MONTH` (current UTC month, resuming next month). |
 | `webDailyMessageLimit` | No | `null` | Optional 24-hour message limit per person on the Web Channel (`429 daily_limit` with `resetsAt`). |
 | `capabilities` | No | `{}` | Map of capability name to `{ enabled, settings?, rule? }`. |
 | `services` | No | `null` | Names of platform services this agent uses; `null` uses all services offered by the platform. |
@@ -159,7 +165,9 @@ agents via `PUT /v1/tenants/{externalTenantId}/apps/{appId}/grants/{externalAgen
   owner pre-approved that form action (`allowAlways: true` on `POST .../sites/{siteId}/approvals/{approvalId}`, managed
   under `freeActions`). Even on an allowed form, if a field mixes the requester's personal details into free text rather
   than a pure lookup field, it still waits for an OK. Pages read behind a sign-in wait under `waiting-pages` until
-  confirmed unless the guidance allows immediate use.
+  confirmed unless the guidance allows immediate use. Separately, when `sitesByConversation` is `true` on an agent, a
+  person can also ask in conversation to use a site that they name (entering any sign-in through a one-time link sent to
+  their private chat; only they use that site, and everything sent there waits for their OK).
 - **Team Help (`/team`, `/team-settings`, `/team-questions`):** Register team members once on the tenant (`mayAnswer`,
   `mayApprove`, `mayTake`, and an optional `subject` such as `"pricing and payments"`). Each agent introduces itself
   during its `contactHours` and sends no customer questions to a member until they confirm (`CONFIRMED`). When the agent

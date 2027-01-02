@@ -13,7 +13,7 @@ Jarvix habla un único modelo portátil de mensajes entre canales. Tu plataforma
 webhooks de la misma manera tanto si la persona conversa con el agente por WhatsApp como en una conversación del Web
 Channel integrada en tu propio sitio.
 
-## Canales en el contrato `@agentjarvix/sdk` `0.6.0`
+## Canales en el contrato `@agentjarvix/sdk` `0.7.0`
 
 | Canal (`ChannelSchema`) | Modelo de conexión |
 | --- | --- |
@@ -33,7 +33,8 @@ y memoria permanecen aislados por agente—dos agentes del mismo tenant nunca co
   noveno dígito en Brasil; otro teléfono marca `WRONG_PHONE` con `wrongPhoneEnding`).
 - **Sesión duradera y desconexión:** Las credenciales de sesión se guardan de forma duradera para reconectar tras
   reinicios sin escanear de nuevo. Los cortes temporales (`NO_CONNECTION`) reintentan automáticamente mientras los
-  mensajes entrantes esperan respuesta. Puedes pausar la conexión con `POST .../number/disconnect` (`DISCONNECTED`). Si
+  mensajes entrantes esperan respuesta. Puedes pausar la conexión con `POST .../number/disconnect` (`DISCONNECTED`) o
+  liberar el número por completo con `DELETE .../number` cuando ya no pertenezca al agente. Si
   se desvincula en el teléfono (`UNLINKED`) o se agotan los intentos tras horas (`GAVE_UP`), el Runtime emite el evento
   opcional `NUMBER_STOPPED`.
 - **Ritmo y calentamiento:** Los envíos de un mismo número nunca se solapan y siguen topes diarios de calentamiento. Un

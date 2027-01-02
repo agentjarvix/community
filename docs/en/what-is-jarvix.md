@@ -58,7 +58,8 @@ Work has only two states: `OPEN` and `CLOSED`.
 - **Registered Sites:** Uses websites registered by the owner (with an optional sealed sign-in and plain-text guidance
   saying what to look up or do there) in an isolated browser per person. Looks up records, asks questions on the site
   and checks back when answers arrive later, and waits for an explicit OK before submitting any form unless the owner
-  allowed that button on the site's action list.
+  allowed that button on the site's action list. When `sitesByConversation` is enabled on an agent, a person can also
+  ask in chat to use a site they name (always waiting for their OK before sending anything).
 - **Team Help:** When a customer asks something the agent does not know—even when no app is connected—the agent tells
   the person it will check, asks the right member of the tenant's team (with the customer's personal details stripped),
   and brings the team's answer back to the conversation.

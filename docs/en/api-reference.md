@@ -1,7 +1,7 @@
 ---
 id: api-reference
 title: API reference
-description: Complete HTTP, Web Channel, MCP, and A2A endpoint reference for Jarvix Runtime and @agentjarvix/sdk 0.6.0.
+description: Complete HTTP, Web Channel, MCP, and A2A endpoint reference for Jarvix Runtime and @agentjarvix/sdk 0.7.0.
 kind: reference
 lastReviewedAt: 2027-01-01
 canonicalUrl: https://agentjarvix.com/en/docs/api-reference/
@@ -9,7 +9,13 @@ canonicalUrl: https://agentjarvix.com/en/docs/api-reference/
 
 # API reference
 
-`$JARVIX_URL` in the examples is the address of the service. It comes with your access.
+Which address to use:
+
+- **With an app's key, or from a page with the Web Channel:** `https://api.agentjarvix.com`. An app's key reaches the
+  routes under `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. A page reaches `/web/v1/` with the access of
+  one person.
+- **As a platform:** the address that you receive from us. Every other `/v1/` route works only there.
+- `$JARVIX_URL` in the examples is the address that applies to you.
 
 All `/v1/*` routes authenticate with `Authorization: Bearer $JARVIX_TOKEN` and JSON request/response bodies
 (`Content-Type: application/json`, up to **1 MiB** per JSON call; larger JSON bodies return `413 request_too_large`, and
@@ -41,9 +47,9 @@ Always check the **error code**, never the error text:
 | --- | --- | --- |
 | `400` | `{ "error": "invalid_request", "fields": [{ "field", "message" }] }` (or `path_mismatch`, `number_invalid`, `invalid_phone`, `order_mismatch`, `type_not_accepted`, `too_large`, `too_long`, `length_unknown`, `not_heard`) | Schema validation failed, body disagrees with URL path, or uploaded file/input violated format rules. |
 | `401` | `{ "error": "unauthorized" }` | Missing, invalid, revoked, or expired Bearer credential. |
-| `403` | `{ "error": "only_platform" }` or `{ "error": "agent_change_forbidden" }` | Connected app called a platform/tenant route, an ungranted agent, or an agent-management route without `changesAgent: true`. |
+| `403` | `{ "error": "only_platform" }`, `{ "error": "agent_change_forbidden" }`, or `{ "error": "another_platform" }` | Connected app called a platform/tenant route, an ungranted agent, or an agent-management route without `changesAgent: true`, or `x-jarvix-platform` named another platform. |
 | `404` | `{ "error": "unknown_agent" }` (or `unknown_tenant`, `unknown_app`, `unknown_key`, `unknown_webhook_secret`, `unknown_member`, `unknown_site`, `unknown_free_action`, `unknown_source`, `unknown_rule`, `unknown_study`, `unknown_statement`, `unknown_request`, `unknown_work`, `unknown_person`, `unknown_group`, `unknown_question`, `unknown_approval`, `unknown_capability`) | Resource does not exist (or belongs to another platform, tenant, or ungranted agent). |
-| `409` | `{ "error": "tenant_exists" }` (or `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_tenant_number`, `address_already_theirs`, `address_of_tenant`, `address_not_registered`) | Conflict with current resource or domain state. |
+| `409` | `{ "error": "tenant_exists" }` (or `agent_exists`, `app_exists`, `site_exists`, `source_exists`, `agent_in_setup`, `setup_incomplete`, `agent_inactive`, `agent_turned_off`, `work_disabled`, `spending_limit_reached`, `rules_full`, `reading_off`, `request_conflict`, `already_answered`, `superseded`, `no_sign_in`, `no_webhook_url`, `still_ending`, `phone_taken`, `own_number`, `number_in_use`, `number_is_contact`, `number_managed_by_operator`, `capability_installed`, `capability_in_use`, `missing_model`, `group_not_on_agent_number`, `address_already_theirs`, `address_of_agent`, `address_not_registered`) | Conflict with current resource or domain state. |
 | `413` | `{ "error": "request_too_large" }` | JSON request body exceeded 1 MiB. |
 | `422` | `{ "error": "address_invalid" }` (or `address_not_public`, `same_number`, `unknown_grant_agent`, `unknown_site_agent`) | Unprocessable target address or reference to an agent outside the tenant. |
 | `503` | `{ "error": "access_check_unavailable" }`, `{ "error": "key_provider_unavailable" }`, `{ "error": "whatsapp_unavailable" }`, `{ "error": "knowledge_base_unavailable" }`, `{ "error": "channel_unavailable" }`, or `{ "error": "conversation_busy" }` (with `Retry-After: 30`) | Temporary upstream or active-conversation lock—retry after the delay. |
@@ -52,10 +58,11 @@ Always check the **error code**, never the error text:
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/v1/tenants` | List tenants of the platform (`after` cursor). |
-| `POST` | `/v1/tenants` | Create a tenant (`externalTenantId`, `name`, optional `owners`, optional `spendingLimitUsd`; `201 Created` or `409 tenant_exists`). |
-| `GET` | `/v1/tenants/{externalTenantId}` | Read tenant details, owners, `spendingLimitUsd`, and `spentUsd`. |
-| `PATCH` | `/v1/tenants/{externalTenantId}` | Update `name`, `owners` (replaces list), or `spendingLimitUsd` (`null` clears optional fields). |
+| `GET` | `/v1/platform` | Read `{ key, name }` of the platform that the call acts for. |
+| `GET` | `/v1/tenants` | List tenants of the platform (`after` cursor), including each tenant's `spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd`, and `spentThisMonthUsd`. |
+| `POST` | `/v1/tenants` | Create a tenant (`externalTenantId`, `name`, optional `owners`, optional `spendingLimitUsd`, optional `spendingLimitPeriod`: `TOTAL` or `MONTH`; `201 Created` or `409 tenant_exists`). |
+| `GET` | `/v1/tenants/{externalTenantId}` | Read tenant details, owners (with `addresses` and `confirmedAt`), `spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd`, and `spentThisMonthUsd`. |
+| `PATCH` | `/v1/tenants/{externalTenantId}` | Update `name`, `owners` (replaces list), `spendingLimitUsd` (`null` clears optional fields), or `spendingLimitPeriod` (`TOTAL` or `MONTH`). |
 | `DELETE` | `/v1/tenants/{externalTenantId}/people` | Erase a person (`{ "externalTenantId", "externalPersonId" }`) across every agent of the tenant that knows them. |
 
 ## Connected apps and keys
@@ -83,12 +90,14 @@ Always check the **error code**, never the error text:
 | `GET` | `/v1/tenants/{externalTenantId}/agents` | List agents of the tenant (`after` cursor). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents` | Create an agent in `SETUP` (`201 Created`). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents/summaries` | Read full configuration plus `workInProgress`, `activeToday`, and `hasConversations` for up to 50 agents of the tenant. |
-| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Read full agent settings and `spentUsd`. |
+| `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Read full agent settings, `spendingLimitPeriod`, `spentUsd`, and `spentThisMonthUsd`. |
 | `PATCH` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}` | Update agent settings, transition out of setup (`leaveSetup: true`), or toggle `status` (`ACTIVE` / `INACTIVE`) and `open`. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/capabilities` | List available capabilities and the agent's current settings for each. |
 | `GET` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Read the agent's WhatsApp number state, QR image, and pairing code (`Cache-Control: no-store`). |
 | `PUT` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Connect or reconnect the agent's WhatsApp number (`{ "number": "+..." }`). |
 | `POST` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number/disconnect` | Disconnect the agent's WhatsApp number without releasing it (`DISCONNECTED`). |
+| `DELETE` | `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/number` | Release the WhatsApp number, which is no longer the agent's. |
+| `GET` | `/v1/numbers` | List WhatsApp numbers across the platform's tenants that had connected and are not connected now, for agents that are not turned off (`after` cursor; keep paging until `next` is `null`, `Cache-Control: no-store`). |
 
 ## Team Help
 
@@ -213,15 +222,26 @@ Always check the **error code**, never the error text:
 | `GET` | `/health` | Unauthenticated liveness check (`200`). |
 | `GET` | `/ready` | Unauthenticated readiness check (`200` or `503`). |
 
-## TypeScript SDK (`@agentjarvix/sdk` `0.6.0`)
+## TypeScript SDK (`@agentjarvix/sdk` `0.7.0`)
 
 The open-source TypeScript SDK ([agentjarvix/jarvix-sdk](https://github.com/agentjarvix/jarvix-sdk), Apache-2.0)
 provides typed contracts, Zod schemas, the browser Web Channel client, Standard Webhooks verification, OAuth/caller
 access checks, MCP file helpers, and capability definitions:
 
 ```sh
-npm install @agentjarvix/sdk@0.6.0
+npm install @agentjarvix/sdk@0.7.0
 ```
+
+Version `0.7.0` accepts everything an app sent with `0.6.0` and adds:
+
+- **`spendingLimitPeriod` (`"TOTAL"` or `"MONTH"`) and `spentThisMonthUsd`** on tenants and agents (and on each item of
+  `TenantPage`), so a spending limit can count either total model and machine usage since day one (`"TOTAL"`, the
+  default when omitted) or usage in the current UTC month (`"MONTH"`, resuming automatically when the next month begins).
+- **`sitesByConversation`** on agents (default `false`), allowing a person in conversation to ask the agent to use a
+  site that they name—entering their own sign-in via a one-time link in private chat when needed, and waiting for their
+  OK before sending anything there.
+- **`addresses` on `Tenant.owners`**, plus `NamedPlatform` (`GET /v1/platform`) and `StoppedNumberPage`
+  (`GET /v1/numbers`).
 
 It requires **Node.js 26.15.1 or later** (`@agentjarvix/sdk/web-channel` also runs in browsers) and ships ES modules
 only, with subpath imports (`./contract`, `./web-channel`, `./webhook`, `./access`, `./mcp`, `./capability`,

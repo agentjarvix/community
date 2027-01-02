@@ -63,7 +63,9 @@ Todo trabajo tiene solo dos estados: `OPEN` y `CLOSED`.
 - **Sitios registrados:** Utiliza sitios web registrados por el dueño (con inicio de sesión sellado opcional y un texto
   libre que explica qué consultar o hacer allí) en un navegador aislado por persona. Consulta datos, deja preguntas en
   el sitio y vuelve a revisar cuando las respuestas tardan, y espera un visto bueno explícito antes de enviar cualquier
-  formulario, salvo que el dueño haya autorizado ese botón en la lista del sitio.
+  formulario, salvo que el dueño haya autorizado ese botón en la lista del sitio. Cuando `sitesByConversation` está
+  activo en el agente, una persona también puede pedir en el chat que use un sitio indicado por ella (esperando siempre
+  su visto bueno antes de enviar datos).
 - **Ayuda del Equipo:** Cuando un cliente pregunta algo que el agente no sabe—incluso sin ninguna app conectada—el
   agente avisa que lo va a consultar, pregunta a la persona indicada del equipo del tenant (sin datos personales de
   quien preguntó) y lleva la respuesta de vuelta a la conversación.

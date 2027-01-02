@@ -10,7 +10,13 @@ canonicalUrl: https://agentjarvix.com/en/docs/quickstart/
 # Quickstart
 
 Follow these steps to go from configuring your credentials to receiving your first signed `WORK_CLOSED` event.
-`$JARVIX_URL` in the examples is the address of the service, which comes with your access.
+
+Which address to use (`$JARVIX_URL` in the examples is the address that applies to you):
+
+- **With an app's key, or from a page with the Web Channel:** `https://api.agentjarvix.com`. An app's key reaches the
+  routes under `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. A page reaches `/web/v1/` with the access of
+  one person.
+- **As a platform:** the address that you receive from us. Every other `/v1/` route works only there.
 
 If you use a coding agent (Claude Code, Grok Build / Cursor, Codex, or Lovable), you can also start with the
 [one-prompt setup](./coding-agent-skill.md).
@@ -152,7 +158,7 @@ changes, and cancellation.
 
 ## 5. Verify and handle the webhook
 
-Install `@agentjarvix/sdk` version `0.6.0` (`npm install @agentjarvix/sdk@0.6.0`; requires Node.js 26.15.1 or later, ES
+Install `@agentjarvix/sdk` version `0.7.0` (`npm install @agentjarvix/sdk@0.7.0`; requires Node.js 26.15.1 or later, ES
 modules; other runtimes can use any Standard Webhooks library). Verify every incoming event against the **raw request
 body** before parsing JSON, parse it with `ReceivedOutboxEventSchema`, deduplicate on `notice.id`, and persist the
 event **before** answering `200`. Raise Express's default 100 KB body limit (for example `1mb`), because a `413`

@@ -48,9 +48,12 @@ curl -X POST "$JARVIX_URL/v1/tenants" \
   }'
 ```
 
-Retorna `201 Created` com o objeto `Tenant` (`externalTenantId`, `name`, `owners`, `spendingLimitUsd`, `spentUsd` e
-`createdAt`), ou `409 Conflict` (`tenant_exists`) se esse `externalTenantId` já existir na sua plataforma. Quando
-`spentUsd` atinge `spendingLimitUsd` somando todos os agentes do tenant, nenhuma nova conversa ou trabalho começa (`409
+Retorna `201 Created` com o objeto `Tenant` (`externalTenantId`, `name`, `owners` com seus `addresses` e `confirmedAt`,
+`spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd`, `spentThisMonthUsd` e `createdAt`), ou `409 Conflict`
+(`tenant_exists`) se esse `externalTenantId` já existir na sua plataforma. `spendingLimitPeriod` define o que
+`spendingLimitUsd` soma entre todos os agentes do tenant (custo de modelos e máquinas em USD): `"TOTAL"` (tudo desde o
+primeiro dia, padrão quando omitido) ou `"MONTH"` (o mês UTC atual, retomando automaticamente quando o mês seguinte
+começa). Quando o uso correspondente atinge `spendingLimitUsd`, nenhuma nova conversa ou trabalho começa (`409
 spending_limit_reached`), enquanto o trabalho já em andamento termina.
 
 ## Criar, ativar e atualizar um agente
@@ -86,7 +89,8 @@ com `leaveSetup: true` (passando `status` para `"ACTIVE"`, ou `409 setup_incompl
 - `GET /v1/tenants/{externalTenantId}/agents` — lista paginada dos agentes do tenant.
 - `POST /v1/tenants/{externalTenantId}/agents/summaries` — leitura em lote de até 50 agentes com `workInProgress`,
   `activeToday` e `hasConversations` (apenas credencial da plataforma).
-- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — configuração completa do agente e uso (`spentUsd`).
+- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — configuração completa do agente e uso (`spentUsd` e
+  `spentThisMonthUsd`).
 - `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — atualização parcial (`null` restaura o padrão de um
   campo opcional; `personality` muda campo a campo; em `capabilities`, cada chave enviada substitui toda a entrada
   daquela capability).
@@ -111,6 +115,7 @@ com `leaveSetup: true` (passando `status` para `"ACTIVE"`, ou `409 setup_incompl
 | `workEnabled` | Não | `true` | Quando `false`, trabalhos abertos terminam, novos pedidos de trabalho retornam `409 work_disabled` e pedidos `MESSAGE` continuam saindo. |
 | `memoryEnabled` | Não | `true` | Quando `false`, o agente não consulta nem grava memória por pessoa (o que já sabia fica guardado para quando voltar a `true`). |
 | `personalAccountsEnabled` | Não | `false` | Permite que uma pessoa conecte seu próprio número de WhatsApp pedindo ao agente no privado. |
+| `sitesByConversation` | Não | `false` | Permite que uma pessoa peça na conversa para o agente usar um site indicado por ela, informando o login por um link único no chat privado quando necessário (apenas ela usa esse site, e todo envio lá aguarda o OK dela). |
 | `retentionDays` | Não | `null` | Dias de retenção de conversas e memória; `null` mantém até pedido de exclusão. |
 | `maximumActiveContacts` | Não | `3` | Máximo de pessoas com quem o agente fala em paralelo em um mesmo trabalho. |
 | `appAnswerMinutes` | Não | `30` | Minutos que o Jarvix espera o app responder `QUESTION_ASKED` antes de perguntar à equipe do tenant. |
@@ -122,7 +127,8 @@ com `leaveSetup: true` (passando `status` para `"ACTIVE"`, ou `409 setup_incompl
 | `memoryExcludedSubjects` | Não | `[]` | Assuntos em linguagem simples que nunca entram na memória (por exemplo `"dados clínicos"`). |
 | `agentDataPeople` | Não | `[]` | Pessoas autorizadas a consultar dados gerais do agente no privado (`x-jarvix-agent-access: true`). |
 | `notFoundPlace` | Não | `null` | Para onde encaminhar quando a Base de Conhecimento não tem a resposta: `{ kind: "TEAM" }`, `{ kind: "PHONE", number }` ou `{ kind: "LINK", url }`. |
-| `spendingLimitUsd` | Não | `null` | Limite opcional em dólares deste agente dentro do `spendingLimitUsd` do tenant. |
+| `spendingLimitUsd` | Não | `null` | Limite opcional em dólares (modelos e máquinas) deste agente dentro do `spendingLimitUsd` do tenant. |
+| `spendingLimitPeriod` | Não | `TOTAL` | O que `spendingLimitUsd` conta: `TOTAL` (desde o primeiro dia, padrão quando omitido) ou `MONTH` (mês UTC atual, retomando no mês seguinte). |
 | `webDailyMessageLimit` | Não | `null` | Limite opcional de mensagens por pessoa em 24 horas no Web Channel (`429 daily_limit` com `resetsAt`). |
 | `capabilities` | Não | `{}` | Mapa de capability para `{ enabled, settings?, rule? }`. |
 | `services` | Não | `null` | Lista de services da plataforma usados por este agente; `null` usa todos os oferecidos pela plataforma. |
@@ -161,7 +167,9 @@ A plataforma conecta apps a um tenant em `/v1/tenants/{externalTenantId}/apps` e
   o dono tenha liberado essa ação (`allowAlways: true` em `POST .../sites/{siteId}/approvals/{approvalId}`, listada em
   `freeActions`). Mesmo em uma ação liberada, se um campo de texto livre contiver dados pessoais de quem pediu, o envio
   ainda aguarda OK. Páginas lidas atrás de login aguardam confirmação em `waiting-pages`, salvo orientação expressa no
-  `guidance`.
+  `guidance`. Além disso, quando `sitesByConversation` é `true` em um agente, uma pessoa também pode pedir na conversa
+  para o agente usar um site indicado por ela (informando o login por um link único enviado no privado; apenas ela usa
+  esse site, e tudo o que é enviado lá aguarda o OK dela).
 - **Ajuda da Equipe (`/team`, `/team-settings`, `/team-questions`):** Cadastre a equipe no tenant (`mayAnswer`,
   `mayApprove`, `mayTake` e um `subject` opcional como `"preços e pagamentos"`). Cada agente se apresenta dentro do seu
   `contactHours` e não envia dúvidas de clientes antes da confirmação (`CONFIRMED`). Quando o agente não sabe responder

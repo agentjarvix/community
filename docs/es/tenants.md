@@ -49,10 +49,13 @@ curl -X POST "$JARVIX_URL/v1/tenants" \
   }'
 ```
 
-Devuelve `201 Created` con el objeto `Tenant` (`externalTenantId`, `name`, `owners`, `spendingLimitUsd`, `spentUsd` y
-`createdAt`), o `409 Conflict` (`tenant_exists`) si ese `externalTenantId` ya existe en tu plataforma. Cuando `spentUsd`
-alcanza `spendingLimitUsd` entre todos los agentes del tenant, no se inician conversaciones ni trabajos nuevos (`409
-spending_limit_reached`), mientras que el trabajo en curso termina.
+Devuelve `201 Created` con el objeto `Tenant` (`externalTenantId`, `name`, `owners` con sus `addresses` y `confirmedAt`,
+`spendingLimitUsd`, `spendingLimitPeriod`, `spentUsd`, `spentThisMonthUsd` y `createdAt`), o `409 Conflict`
+(`tenant_exists`) si ese `externalTenantId` ya existe en tu plataforma. `spendingLimitPeriod` indica qué cuenta
+`spendingLimitUsd` entre todos los agentes del tenant (uso de modelos y máquinas en USD): `"TOTAL"` (todo desde el
+primer día, valor por defecto al omitirse) o `"MONTH"` (el mes UTC en curso, reanudándose automáticamente al iniciar el
+mes siguiente). Cuando el uso correspondiente alcanza `spendingLimitUsd`, no se inician conversaciones ni trabajos
+nuevos (`409 spending_limit_reached`), mientras que el trabajo en curso termina.
 
 ## Crear, activar y actualizar un agente
 
@@ -87,7 +90,8 @@ cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 - `GET /v1/tenants/{externalTenantId}/agents` — lista paginada de los agentes del tenant.
 - `POST /v1/tenants/{externalTenantId}/agents/summaries` — lectura por lote de hasta 50 agentes con `workInProgress`,
   `activeToday` y `hasConversations` (solo credenciales de plataforma).
-- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — configuración completa del agente y uso (`spentUsd`).
+- `GET /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — configuración completa del agente y uso (`spentUsd` y
+  `spentThisMonthUsd`).
 - `PATCH /v1/tenants/{externalTenantId}/agents/{externalAgentId}` — actualización parcial (`null` restablece un campo
   opcional a su valor por defecto; `personality` cambia campo por campo; en `capabilities`, cada clave enviada reemplaza
   la entrada completa de esa capability).
@@ -112,6 +116,7 @@ cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 | `workEnabled` | No | `true` | Cuando es `false`, el trabajo abierto termina, nuevos pedidos de trabajo devuelven `409 work_disabled` y los pedidos `MESSAGE` siguen saliendo. |
 | `memoryEnabled` | No | `true` | Cuando es `false`, el agente no consulta ni guarda memoria por persona (lo que ya sabía se conserva para cuando vuelva a `true`). |
 | `personalAccountsEnabled` | No | `false` | Permite que una persona conecte su propio número de WhatsApp pidiéndolo al agente en privado. |
+| `sitesByConversation` | No | `false` | Permite que una persona pida en la conversación que el agente use un sitio nombrado por ella, ingresando su inicio de sesión mediante un enlace de un solo uso en el chat privado cuando haga falta (solo ella lo usa, y todo envío allí espera su visto bueno). |
 | `retentionDays` | No | `null` | Días de retención de conversaciones y memoria; `null` los conserva hasta que se solicite su borrado. |
 | `maximumActiveContacts` | No | `3` | Máximo de personas con las que habla en paralelo para un mismo trabajo. |
 | `appAnswerMinutes` | No | `30` | Minutos que Jarvix espera la respuesta de la app a `QUESTION_ASKED` antes de preguntar al equipo del tenant. |
@@ -123,7 +128,8 @@ cuando esté listo para responder fuera del equipo y de los trabajos abiertos:
 | `memoryExcludedSubjects` | No | `[]` | Temas en lenguaje natural que nunca se guardan en memoria (por ejemplo `"datos clínicos"`). |
 | `agentDataPeople` | No | `[]` | Personas autorizadas a consultar datos generales del agente en privado (`x-jarvix-agent-access: true`). |
 | `notFoundPlace` | No | `null` | Adónde dirigir cuando la Base de Conocimiento no tiene respuesta: `{ kind: "TEAM" }`, `{ kind: "PHONE", number }` o `{ kind: "LINK", url }`. |
-| `spendingLimitUsd` | No | `null` | Límite opcional en dólares de este agente dentro del `spendingLimitUsd` del tenant. |
+| `spendingLimitUsd` | No | `null` | Límite opcional en dólares (modelos y máquinas) de este agente dentro del `spendingLimitUsd` del tenant. |
+| `spendingLimitPeriod` | No | `TOTAL` | Qué cuenta `spendingLimitUsd`: `TOTAL` (desde el primer día, por defecto al omitirse) o `MONTH` (mes UTC actual, reanudándose el mes siguiente). |
 | `webDailyMessageLimit` | No | `null` | Límite opcional de mensajes por persona cada 24 horas en el Web Channel (`429 daily_limit` con `resetsAt`). |
 | `capabilities` | No | `{}` | Mapa de capability a `{ enabled, settings?, rule? }`. |
 | `services` | No | `null` | Nombres de services de la plataforma que usa este agente; `null` usa todos los ofrecidos por la plataforma. |
@@ -162,7 +168,10 @@ La plataforma conecta apps a un tenant en `/v1/tenants/{externalTenantId}/apps` 
   haya autorizado esa acción (`allowAlways: true` en `POST .../sites/{siteId}/approvals/{approvalId}`, listada en
   `freeActions`). Aun en un formulario autorizado, si un campo de texto libre incluye datos personales de quien pidió,
   sigue esperando visto bueno. Las páginas leídas tras inicio de sesión esperan confirmación en `waiting-pages`, salvo
-  que el `guidance` autorice su uso inmediato.
+  que el `guidance` autorice su uso inmediato. Además, cuando `sitesByConversation` es `true` en un agente, una persona
+  también puede pedir en la conversación que el agente use un sitio indicado por ella (ingresando su acceso mediante un
+  enlace de un solo uso enviado a su chat privado; solo ella usa ese sitio, y todo lo que se envíe allí espera su visto
+  bueno).
 - **Ayuda del Equipo (`/team`, `/team-settings`, `/team-questions`):** Registra al equipo en el tenant (`mayAnswer`,
   `mayApprove`, `mayTake` y un `subject` opcional como `"precios y pagos"`). Cada agente se presenta dentro de su
   `contactHours` y no envía consultas de clientes antes de recibir confirmación (`CONFIRMED`). Cuando el agente desconoce

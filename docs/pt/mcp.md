@@ -17,7 +17,8 @@ executar ações aprovadas.
 ## Chamar um agente via MCP
 
 Cada agente expõe um endpoint MCP Streamable HTTP sem sessão (`POST`) em
-`$JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp`:
+`$JARVIX_URL/v1/tenants/{externalTenantId}/agents/{externalAgentId}/mcp` (`https://api.agentjarvix.com` com a chave de um
+app conectado, ou o endereço da plataforma como plataforma):
 
 ```json
 {
@@ -118,7 +119,7 @@ da junção por vírgula, de modo que um ID pode conter `%2C`. Sempre **divida p
 com `decodeURIComponent` (cabeçalho vazio `""` representa lista vazia `[]`; cabeçalho ausente indica que a lista não foi
 enviada).
 
-No Node.js 26.15.1+, instale `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`) e use `createAccessVerifier` e
+No Node.js 26.15.1+, instale `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`) e use `createAccessVerifier` e
 `readServiceCaller` de `@agentjarvix/sdk/access` (`readPlatformCaller` nos endereços que apenas o código da plataforma
 chama para o tenant inteiro):
 

@@ -67,7 +67,7 @@ recibe los avisos de los agentes de sus tenants.
 
 ## Verificar firmas con `@agentjarvix/sdk/webhook`
 
-Instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.6.0`, Node.js 26.15.1 o superior, módulos ES). Verifica
+Instala `@agentjarvix/sdk` (`npm install @agentjarvix/sdk@0.7.0`, Node.js 26.15.1 o superior, módulos ES). Verifica
 siempre la firma sobre el **cuerpo crudo de la petición** antes de parsear el JSON y luego valida el contenido con
 `ReceivedOutboxEventSchema`. `verifyWebhook` lanza `WebhookRefused` ante cargas alteradas o entregas de más de cinco
 minutos. En otros lenguajes, usa cualquier librería Standard Webhooks o valida HMAC-SHA256 sobre

@@ -13,7 +13,7 @@ Jarvix speaks one portable message model across channels. Your platform or conne
 webhooks the same way whether a person talks with the agent on WhatsApp or in a Web Channel conversation embedded on
 your own site.
 
-## Supported channels in `@agentjarvix/sdk` `0.6.0`
+## Supported channels in `@agentjarvix/sdk` `0.7.0`
 
 | Channel (`ChannelSchema`) | Connection model |
 | --- | --- |
@@ -32,7 +32,8 @@ per agent—two agents of the same tenant never share people or chat history.
   match the number (including Brazilian ninth-digit aliases; a mismatch reports `WRONG_PHONE` with `wrongPhoneEnding`).
 - **Durable authentication and disconnection:** Session credentials are stored durably so restarts reconnect without a
   new scan. Temporary drops (`NO_CONNECTION`) retry automatically while inbound messages wait to be answered. You can
-  pause the connection via `POST .../number/disconnect` (`DISCONNECTED`). If the number is unlinked on the phone
+  pause the connection via `POST .../number/disconnect` (`DISCONNECTED`), or release the number completely via
+  `DELETE .../number` when it is no longer the agent's. If the number is unlinked on the phone
   (`UNLINKED`) or retries give up after hours (`GAVE_UP`), Runtime emits the opt-in `NUMBER_STOPPED` event.
 - **Pacing and warm-up:** Sends from a single number never overlap and follow daily warm-up caps. A new number starts
   with a lower daily volume and ramps up over its first week, reserving capacity for replies to people who write in.

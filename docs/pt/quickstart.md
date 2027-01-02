@@ -10,7 +10,13 @@ canonicalUrl: https://agentjarvix.com/pt/docs/quickstart/
 # Início rápido
 
 Siga estes passos para sair da configuração das credenciais até receber seu primeiro evento assinado `WORK_CLOSED`.
-`$JARVIX_URL` nos exemplos é o endereço do serviço, que vem com o seu acesso.
+
+Qual endereço usar (`$JARVIX_URL` nos exemplos é o endereço que vale para o seu caso):
+
+- **Com a chave de um app, ou a partir de uma página com o Web Channel:** `https://api.agentjarvix.com`. A chave de um
+  app alcança as rotas sob `/v1/tenants/{externalTenantId}/agents/{externalAgentId}/`. Uma página alcança `/web/v1/` com
+  o acesso de uma pessoa.
+- **Como plataforma:** o endereço que você recebe de nós. Todas as demais rotas `/v1/` funcionam apenas lá.
 
 Se você usa um agente de código (Claude Code, Grok Build / Cursor, Codex ou Lovable), também pode começar pela
 [configuração em um prompt](./coding-agent-skill.md).
@@ -152,7 +158,7 @@ cancelamento.
 
 ## 5. Verifique e trate o webhook
 
-Instale o `@agentjarvix/sdk` na versão `0.6.0` (`npm install @agentjarvix/sdk@0.6.0`; requer Node.js 26.15.1 ou
+Instale o `@agentjarvix/sdk` na versão `0.7.0` (`npm install @agentjarvix/sdk@0.7.0`; requer Node.js 26.15.1 ou
 superior, módulos ES; outras linguagens podem usar qualquer biblioteca Standard Webhooks). Verifique cada evento sobre o
 **corpo bruto da requisição** antes de fazer `JSON.parse`, valide com `ReceivedOutboxEventSchema`, deduplicando por
 `notice.id`, e salve o evento **antes** de responder `200`. Aumente o limite padrão de 100 KB do Express (por exemplo

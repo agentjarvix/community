@@ -1,6 +1,6 @@
 schemaVersion: 1
-releaseId: docs-2027-01-01.2
-previousReleaseId: docs-2027-01-01.1
+releaseId: docs-2027-01-01.3
+previousReleaseId: docs-2027-01-01.2
 sourceRepository: agentjarvix/community
 locales:
   - slug: en
